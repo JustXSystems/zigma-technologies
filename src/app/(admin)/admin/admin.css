@@ -6795,3 +6795,364 @@
   .abl-fig-tools{opacity:1;}
   .abl-fig:not(.is-selected) .abl-fig-tools{display:none;}
 }
+
+/* ==========================================================================
+   Media Library — Futuristic Download & Smart Export Studio
+   ========================================================================== */
+.admin-media-lib-card {
+  border: 1px solid var(--admin-border, #e5e7eb);
+  border-radius: 12px;
+  padding: 0.72rem;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background 160ms ease;
+}
+
+.admin-media-lib-card:hover {
+  border-color: color-mix(in srgb, var(--admin-accent, #2563eb) 38%, #cbd5e1);
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.22);
+}
+
+.admin-media-lib-card.is-selected {
+  border-color: var(--admin-accent, #2563eb);
+  background: color-mix(in srgb, var(--admin-accent, #2563eb) 5%, #fff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-accent, #2563eb) 18%, transparent);
+}
+
+.admin-media-lib-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.admin-media-select-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--admin-muted, #64748b);
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-media-lib-card.is-selected .admin-media-select-toggle {
+  color: var(--admin-accent, #2563eb);
+}
+
+.admin-media-quick-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.admin-media-kind-pill {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #475569;
+}
+
+.admin-media-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.admin-media-icon-btn:hover:not(:disabled) {
+  border-color: var(--admin-accent, #2563eb);
+  color: var(--admin-accent, #2563eb);
+  background: color-mix(in srgb, var(--admin-accent, #2563eb) 8%, #fff);
+  transform: translateY(-1px);
+}
+
+.admin-media-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.admin-media-export-btn {
+  border-color: color-mix(in srgb, var(--admin-accent, #2563eb) 35%, #cbd5e1);
+  color: var(--admin-accent, #2563eb);
+}
+
+/* Floating Glassmorphic Batch Command Dock */
+.admin-media-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.1rem, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.65rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow:
+    0 20px 44px -12px rgba(2, 6, 23, 0.55),
+    0 0 0 1px rgba(56, 189, 248, 0.14) inset;
+  animation: adminMediaDockIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes adminMediaDockIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.admin-media-dock-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.admin-media-dock-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.admin-media-dock-size {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.admin-media-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.admin-media-dock-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  white-space: nowrap;
+}
+
+.admin-media-dock-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.admin-media-dock-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-media-dock-btn--primary {
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.7);
+}
+
+.admin-media-dock-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.admin-media-dock-btn--glow {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.32) 0%, rgba(14, 165, 233, 0.32) 100%);
+  border-color: rgba(129, 140, 248, 0.55);
+  color: #e0f2fe;
+}
+
+.admin-media-dock-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #94a3b8;
+}
+
+.admin-media-dock-btn--ghost:hover:not(:disabled) {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Smart Export Studio Modal */
+.admin-media-export-modal {
+  max-width: 560px;
+  width: min(560px, calc(100vw - 1.5rem));
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.admin-media-export-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+
+.admin-media-export-hero h2 {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 1.12rem;
+  color: #fff;
+}
+
+.admin-media-export-hero p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  word-break: break-all;
+}
+
+.admin-media-export-hero .admin-modal-close {
+  color: #cbd5e1;
+}
+
+.admin-media-export-eyebrow {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #38bdf8;
+}
+
+.admin-media-export-body {
+  padding: 1.15rem 1.25rem 0.35rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-media-export-section {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-media-export-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.admin-media-export-label span {
+  font-weight: 400;
+  color: var(--admin-muted, #64748b);
+}
+
+.admin-media-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.45rem;
+}
+
+.admin-media-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.52rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  text-align: left;
+  transition: all 140ms ease;
+}
+
+.admin-media-pill strong {
+  font-size: 0.8rem;
+}
+
+.admin-media-pill span {
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+.admin-media-pill:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--admin-accent, #2563eb) 45%, #cbd5e1);
+  background: #fff;
+}
+
+.admin-media-pill.is-active {
+  border-color: var(--admin-accent, #2563eb);
+  background: color-mix(in srgb, var(--admin-accent, #2563eb) 10%, #fff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-accent, #2563eb) 18%, transparent);
+}
+
+.admin-media-pill.is-active strong {
+  color: var(--admin-accent, #2563eb);
+}
+
+.admin-media-export-range-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-media-export-range-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--admin-accent, #2563eb);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-media-export-range {
+  width: 100%;
+  accent-color: var(--admin-accent, #2563eb);
+  cursor: pointer;
+}
+
+.admin-media-export-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.admin-media-export-modal .admin-modal-actions {
+  padding: 0.9rem 1.25rem 1.1rem;
+  margin-top: 0.4rem;
+}

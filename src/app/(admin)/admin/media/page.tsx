@@ -104,6 +104,54 @@ type CompressApiResult = ApiErrorBody & {
   }>;
 };
 
+type DownloadFormat = 'original' | 'webp' | 'png' | 'jpeg' | 'avif';
+
+const DOWNLOAD_FORMAT_OPTIONS: Array<{ value: DownloadFormat; label: string; hint: string }> = [
+  { value: 'original', label: 'Original', hint: 'Exact source' },
+  { value: 'webp', label: 'WebP', hint: 'Modern web' },
+  { value: 'avif', label: 'AVIF', hint: 'Next-gen' },
+  { value: 'png', label: 'PNG', hint: 'Lossless' },
+  { value: 'jpeg', label: 'JPEG', hint: 'Universal' },
+];
+
+const DOWNLOAD_WIDTH_PRESETS: Array<{ value: number | null; label: string; hint: string }> = [
+  { value: null, label: 'Original', hint: 'Full res' },
+  { value: 1920, label: '1920px', hint: 'HD / Hero' },
+  { value: 1200, label: '1200px', hint: 'Web' },
+  { value: 800, label: '800px', hint: 'Card' },
+  { value: 480, label: '480px', hint: 'Thumb' },
+];
+
+function isRasterImageAsset(mime: string | null | undefined, assetPath: string): boolean {
+  if (mime === 'image/svg+xml' || /\.svg$/i.test(assetPath)) return false;
+  return (mime != null && mime.startsWith('image/')) || /\.(png|jpe?g|webp|gif|avif)$/i.test(assetPath);
+}
+
+function filenameFromContentDisposition(header: string | null, fallback: string): string {
+  if (!header) return fallback;
+  const utf8Match = header.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+      // fall through
+    }
+  }
+  const basicMatch = header.match(/filename="([^"]+)"/i);
+  return basicMatch?.[1] || fallback;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 export default function MediaPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [usage, setUsage] = useState<UsageSummary | null>(null);
@@ -121,6 +169,13 @@ export default function MediaPage() {
   const [preview, setPreview] = useState<Asset | null>(null);
   const [editAlt, setEditAlt] = useState('');
   const [editTags, setEditTags] = useState('');
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [exportModal, setExportModal] = useState<{ items: Asset[]; mode: 'single' | 'batch' } | null>(null);
+  const [exportFormat, setExportFormat] = useState<DownloadFormat>('original');
+  const [exportWidth, setExportWidth] = useState<number | null>(null);
+  const [exportQuality, setExportQuality] = useState(85);
+  const [exportBundleName, setExportBundleName] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   async function load(q = query) {
     setLoading(true);
@@ -155,22 +210,31 @@ export default function MediaPage() {
     [assets, unusedOnly]
   );
 
-  const selectableAssets = useMemo(
+  const compressibleAssets = useMemo(
     () => visibleAssets.filter((a) => isCompressibleMedia(a.mime, a.path)),
     [visibleAssets]
   );
 
   const selectedAssets = useMemo(
-    () => selectableAssets.filter((a) => selected[a.path]),
-    [selectableAssets, selected]
+    () => visibleAssets.filter((a) => selected[a.path]),
+    [visibleAssets, selected]
+  );
+
+  const selectedCompressible = useMemo(
+    () => selectedAssets.filter((a) => isCompressibleMedia(a.mime, a.path)),
+    [selectedAssets]
   );
 
   const selectedImages = useMemo(
-    () => selectedAssets.filter((a) => mediaCompressUiKind(a.mime, a.path) === 'image'),
-    [selectedAssets]
+    () => selectedCompressible.filter((a) => mediaCompressUiKind(a.mime, a.path) === 'image'),
+    [selectedCompressible]
   );
   const selectedVideos = useMemo(
-    () => selectedAssets.filter((a) => mediaCompressUiKind(a.mime, a.path) === 'video'),
+    () => selectedCompressible.filter((a) => mediaCompressUiKind(a.mime, a.path) === 'video'),
+    [selectedCompressible]
+  );
+  const selectedTotalBytes = useMemo(
+    () => selectedAssets.reduce((sum, a) => sum + (a.size_bytes || 0), 0),
     [selectedAssets]
   );
 
@@ -185,14 +249,148 @@ export default function MediaPage() {
     });
   }
 
+  function selectAllVisible() {
+    const next: Record<string, boolean> = {};
+    for (const asset of visibleAssets) next[asset.path] = true;
+    setSelected(next);
+  }
+
   function selectAllCompressible() {
     const next: Record<string, boolean> = {};
-    for (const asset of selectableAssets) next[asset.path] = true;
+    for (const asset of compressibleAssets) next[asset.path] = true;
     setSelected(next);
   }
 
   function clearSelection() {
     setSelected({});
+  }
+
+  function openExportModal(items: Asset[], mode: 'single' | 'batch') {
+    setExportFormat('original');
+    setExportWidth(null);
+    setExportQuality(85);
+    setExportBundleName('');
+    setExportModal({ items, mode });
+  }
+
+  async function downloadSingleAsset(
+    asset: Asset,
+    opts?: { format?: DownloadFormat; width?: number | null; quality?: number }
+  ) {
+    const key = asset.path;
+    setError('');
+    setDownloadingKey(key);
+    try {
+      const params = new URLSearchParams();
+      if (asset.id) params.set('id', String(asset.id));
+      else params.set('path', asset.path);
+      if (opts?.format && opts.format !== 'original') params.set('format', opts.format);
+      if (opts?.width) params.set('width', String(opts.width));
+      if (opts?.quality && (opts.format !== 'original' || opts.width)) {
+        params.set('quality', String(opts.quality));
+      }
+
+      const res = await fetch(`/api/admin/media/download?${params.toString()}`);
+      if (!res.ok) {
+        let data: ApiErrorBody = {};
+        try {
+          data = await res.json();
+        } catch {
+          // non-JSON error
+        }
+        throw new Error(formatApiError(data, 'Download failed', res.status));
+      }
+
+      const blob = await res.blob();
+      const fallbackName = asset.original_name || asset.path.split('/').pop() || 'media-asset';
+      const filename = filenameFromContentDisposition(res.headers.get('Content-Disposition'), fallbackName);
+      triggerBlobDownload(blob, filename);
+      setMessage(`Downloaded ${filename}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Download failed');
+    } finally {
+      setDownloadingKey(null);
+    }
+  }
+
+  async function downloadBatchAssets(
+    items: Asset[],
+    opts?: { format?: DownloadFormat; width?: number | null; quality?: number; bundleName?: string }
+  ) {
+    if (!items.length) return;
+    if (items.length === 1 && !opts?.bundleName) {
+      await downloadSingleAsset(items[0], opts);
+      return;
+    }
+
+    setError('');
+    setDownloadingKey('__batch__');
+    try {
+      const res = await fetch('/api/admin/media/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((a) => ({
+            id: a.id,
+            path: a.path,
+            original_name: a.original_name ?? null,
+            mime: a.mime ?? null,
+          })),
+          format: opts?.format || 'original',
+          width: opts?.width ?? null,
+          quality: opts?.quality ?? 85,
+          bundleName: opts?.bundleName?.trim() || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        let data: ApiErrorBody = {};
+        try {
+          data = await res.json();
+        } catch {
+          // non-JSON error
+        }
+        throw new Error(formatApiError(data, 'Batch download failed', res.status));
+      }
+
+      const blob = await res.blob();
+      const filename = filenameFromContentDisposition(
+        res.headers.get('Content-Disposition'),
+        'zigma-media-bundle.zip'
+      );
+      const count = res.headers.get('X-Bundle-Count') || String(items.length);
+      triggerBlobDownload(blob, filename);
+      setMessage(`Downloaded ${filename} (${count} ${count === '1' ? 'file' : 'files'})`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Batch download failed');
+    } finally {
+      setDownloadingKey(null);
+    }
+  }
+
+  async function runSmartExport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!exportModal || !exportModal.items.length) return;
+    setExporting(true);
+    try {
+      if (exportModal.items.length === 1) {
+        await downloadSingleAsset(exportModal.items[0], {
+          format: exportFormat,
+          width: exportWidth,
+          quality: exportQuality,
+        });
+      } else {
+        await downloadBatchAssets(exportModal.items, {
+          format: exportFormat,
+          width: exportWidth,
+          quality: exportQuality,
+          bundleName: exportBundleName,
+        });
+      }
+      setExportModal(null);
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function postCompress(items: Asset[], label: string): Promise<CompressApiResult> {
@@ -218,7 +416,7 @@ export default function MediaPage() {
   }
 
   async function compressSelected() {
-    if (!selectedAssets.length) {
+    if (!selectedCompressible.length) {
       setError('Select one or more images (JPEG/PNG/WebP/GIF) or videos (MP4/WebM) to compress.');
       return;
     }
@@ -496,7 +694,15 @@ export default function MediaPage() {
           <button
             type="button"
             className="admin-btn admin-btn-secondary"
-            disabled={!selectableAssets.length || compressing}
+            disabled={!visibleAssets.length || compressing}
+            onClick={selectAllVisible}
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            className="admin-btn admin-btn-secondary"
+            disabled={!compressibleAssets.length || compressing}
             onClick={selectAllCompressible}
           >
             Select compressible
@@ -524,13 +730,13 @@ export default function MediaPage() {
           <button
             type="button"
             className="admin-btn admin-btn-primary"
-            disabled={!selectedAssets.length || compressing || uploading}
+            disabled={!selectedCompressible.length || compressing || uploading}
             onClick={() => void compressSelected()}
             title="Creates a smaller copy (WebP for images, H.264 MP4 for video). Originals and CMS references stay unchanged."
           >
             {compressing
               ? compressProgress || 'Compressing…'
-              : selectedAssets.length
+              : selectedCompressible.length
                 ? `Compress selected (${selectedImages.length} img · ${selectedVideos.length} vid)`
                 : 'Compress selected'}
           </button>
@@ -625,32 +831,41 @@ export default function MediaPage() {
           >
             {visibleAssets.map((asset) => {
               const kind = mediaCompressUiKind(asset.mime, asset.path);
-              const compressible = kind != null;
               const isSelected = !!selected[asset.path];
+              const isDownloadingThis = downloadingKey === asset.path;
+              const isRaster = isRasterImageAsset(asset.mime, asset.path);
               return (
               <div
                 key={asset.id ?? asset.path}
-                style={{
-                  border: isSelected ? '1px solid var(--admin-accent, #2563eb)' : '1px solid var(--admin-border, #e5e7eb)',
-                  borderRadius: 8,
-                  padding: '0.7rem',
-                  background: isSelected ? 'color-mix(in srgb, var(--admin-accent, #2563eb) 6%, #fff)' : '#fff',
-                }}
+                className={`admin-media-lib-card${isSelected ? ' is-selected' : ''}`}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.4rem', marginBottom: '0.45rem' }}>
-                  {compressible ? (
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        disabled={compressing}
-                        onChange={(e) => toggleSelected(asset.path, e.target.checked)}
-                      />
-                      Compress{kind === 'video' ? ' (video)' : ''}
-                    </label>
-                  ) : (
-                    <span style={{ fontSize: '0.72rem', color: 'var(--admin-muted)' }}>Not compressible</span>
-                  )}
+                <div className="admin-media-lib-card-head">
+                  <label className="admin-media-select-toggle">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={compressing}
+                      onChange={(e) => toggleSelected(asset.path, e.target.checked)}
+                    />
+                    <span>{isSelected ? 'Selected' : 'Select'}</span>
+                  </label>
+                  <div className="admin-media-quick-tools">
+                    {kind === 'video' ? (
+                      <span className="admin-media-kind-pill">Video</span>
+                    ) : asset.category === 'svg' ? (
+                      <span className="admin-media-kind-pill">SVG</span>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="admin-media-icon-btn"
+                      disabled={isDownloadingThis}
+                      onClick={() => void downloadSingleAsset(asset)}
+                      title="Instant download (original file)"
+                      aria-label={`Download ${asset.original_name || asset.path}`}
+                    >
+                      {isDownloadingThis ? '…' : '↓'}
+                    </button>
+                  </div>
                 </div>
                 {canPreview(asset.mime, asset.path) ? (
                   <button
@@ -711,6 +926,25 @@ export default function MediaPage() {
                       title={isVideo(asset.mime, asset.path) ? 'Play full preview' : 'Open full preview'}
                     >
                       {isVideo(asset.mime, asset.path) ? 'Play' : 'Preview'}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-secondary"
+                    disabled={isDownloadingThis}
+                    onClick={() => void downloadSingleAsset(asset)}
+                    title="Download original file"
+                  >
+                    {isDownloadingThis ? 'Saving…' : 'Download'}
+                  </button>
+                  {isRaster ? (
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-secondary admin-media-export-btn"
+                      onClick={() => openExportModal([asset], 'single')}
+                      title="Convert format (WebP/AVIF/PNG/JPEG) or resize on download"
+                    >
+                      Export…
                     </button>
                   ) : null}
                   <button type="button" className="admin-btn admin-btn-secondary" onClick={() => copyPath(asset.path)}>
@@ -824,6 +1058,23 @@ export default function MediaPage() {
               </p>
             </div>
             <div className="admin-modal-footer">
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                disabled={downloadingKey === preview.path}
+                onClick={() => void downloadSingleAsset(preview)}
+              >
+                {downloadingKey === preview.path ? 'Downloading…' : 'Download original'}
+              </button>
+              {isRasterImageAsset(preview.mime, preview.path) ? (
+                <button
+                  type="button"
+                  className="admin-btn admin-btn-secondary admin-media-export-btn"
+                  onClick={() => openExportModal([preview], 'single')}
+                >
+                  Smart Export…
+                </button>
+              ) : null}
               <button type="button" className="admin-btn admin-btn-secondary" onClick={() => copyPath(preview.path)}>
                 Copy URL
               </button>
@@ -832,6 +1083,234 @@ export default function MediaPage() {
               </button>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {selectedAssets.length > 0 ? (
+        <div className="admin-media-dock" role="region" aria-label="Selected media actions">
+          <div className="admin-media-dock-info">
+            <span className="admin-media-dock-pulse" aria-hidden="true" />
+            <strong>
+              {selectedAssets.length} {selectedAssets.length === 1 ? 'asset' : 'assets'} selected
+            </strong>
+            {selectedTotalBytes > 0 ? (
+              <span className="admin-media-dock-size">{formatMediaBytes(selectedTotalBytes)}</span>
+            ) : null}
+          </div>
+          <div className="admin-media-dock-actions">
+            <button
+              type="button"
+              className="admin-media-dock-btn admin-media-dock-btn--primary"
+              disabled={downloadingKey != null || compressing}
+              onClick={() => void downloadBatchAssets(selectedAssets)}
+            >
+              {downloadingKey === '__batch__'
+                ? 'Bundling ZIP…'
+                : selectedAssets.length === 1
+                  ? '↓ Download'
+                  : `↓ Download ZIP (${selectedAssets.length})`}
+            </button>
+            <button
+              type="button"
+              className="admin-media-dock-btn admin-media-dock-btn--glow"
+              disabled={downloadingKey != null || compressing}
+              onClick={() => openExportModal(selectedAssets, selectedAssets.length === 1 ? 'single' : 'batch')}
+            >
+              ✦ Smart Export
+            </button>
+            {selectedCompressible.length > 0 ? (
+              <button
+                type="button"
+                className="admin-media-dock-btn"
+                disabled={compressing || uploading}
+                onClick={() => void compressSelected()}
+              >
+                {compressing ? 'Compressing…' : `Compress (${selectedCompressible.length})`}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="admin-media-dock-btn admin-media-dock-btn--ghost"
+              disabled={compressing}
+              onClick={clearSelection}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {exportModal ? (
+        <div
+          className="admin-modal-backdrop"
+          onClick={() => {
+            if (!exporting) setExportModal(null);
+          }}
+          role="presentation"
+        >
+          <form
+            className="admin-modal admin-media-export-modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={runSmartExport}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Smart media export"
+          >
+            <div className="admin-media-export-hero">
+              <div>
+                <span className="admin-media-export-eyebrow">SMART MEDIA EXPORT</span>
+                <h2>
+                  {exportModal.items.length === 1
+                    ? 'Export & Transform Asset'
+                    : `Export ${exportModal.items.length} Assets as ZIP`}
+                </h2>
+                <p>
+                  {exportModal.items.length === 1
+                    ? exportModal.items[0].original_name || exportModal.items[0].path
+                    : 'Convert raster images on-the-fly and package everything into a clean ZIP archive.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-modal-close"
+                disabled={exporting}
+                onClick={() => setExportModal(null)}
+                aria-label="Close export studio"
+              >
+                ×
+              </button>
+            </div>
+
+            {(() => {
+              const rasterCount = exportModal.items.filter((a) => isRasterImageAsset(a.mime, a.path)).length;
+              const nonRasterCount = exportModal.items.length - rasterCount;
+              const isLossyTarget =
+                exportFormat === 'webp' || exportFormat === 'jpeg' || exportFormat === 'avif' || exportWidth != null;
+
+              return (
+                <div className="admin-media-export-body">
+                  {rasterCount > 0 ? (
+                    <>
+                      <div className="admin-media-export-section">
+                        <label className="admin-media-export-label">
+                          Output format
+                          {nonRasterCount > 0 ? (
+                            <span> ({rasterCount} raster converted · {nonRasterCount} video/SVG kept original)</span>
+                          ) : null}
+                        </label>
+                        <div className="admin-media-pill-grid">
+                          {DOWNLOAD_FORMAT_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              className={`admin-media-pill${exportFormat === opt.value ? ' is-active' : ''}`}
+                              disabled={exporting}
+                              onClick={() => setExportFormat(opt.value)}
+                            >
+                              <strong>{opt.label}</strong>
+                              <span>{opt.hint}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="admin-media-export-section">
+                        <label className="admin-media-export-label">Max width (aspect ratio preserved)</label>
+                        <div className="admin-media-pill-grid">
+                          {DOWNLOAD_WIDTH_PRESETS.map((preset) => (
+                            <button
+                              key={String(preset.value)}
+                              type="button"
+                              className={`admin-media-pill${exportWidth === preset.value ? ' is-active' : ''}`}
+                              disabled={exporting}
+                              onClick={() => setExportWidth(preset.value)}
+                            >
+                              <strong>{preset.label}</strong>
+                              <span>{preset.hint}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {isLossyTarget && exportFormat !== 'png' ? (
+                        <div className="admin-media-export-section">
+                          <div className="admin-media-export-range-head">
+                            <label className="admin-media-export-label" htmlFor="export-quality-range">
+                              Compression quality
+                            </label>
+                            <span className="admin-media-export-range-val">{exportQuality}%</span>
+                          </div>
+                          <input
+                            id="export-quality-range"
+                            type="range"
+                            min={55}
+                            max={100}
+                            step={5}
+                            value={exportQuality}
+                            disabled={exporting}
+                            onChange={(e) => setExportQuality(Number(e.target.value))}
+                            className="admin-media-export-range"
+                          />
+                        </div>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="admin-hint" style={{ margin: 0 }}>
+                      Selected items are videos or SVGs and will be packaged at original quality without re-encoding.
+                    </p>
+                  )}
+
+                  {exportModal.items.length > 1 ? (
+                    <div className="admin-media-export-section">
+                      <label className="admin-media-export-label" htmlFor="export-bundle-name">
+                        ZIP archive name (optional)
+                      </label>
+                      <input
+                        id="export-bundle-name"
+                        className="admin-input"
+                        placeholder="zigma-media-bundle"
+                        value={exportBundleName}
+                        disabled={exporting}
+                        onChange={(e) => setExportBundleName(e.target.value)}
+                      />
+                    </div>
+                  ) : null}
+
+                  <div className="admin-media-export-summary">
+                    <span>
+                      {exportModal.items.length === 1
+                        ? 'Single file download'
+                        : `${exportModal.items.length} files → ZIP archive`}
+                    </span>
+                    <span>·</span>
+                    <span>{exportFormat === 'original' ? 'Original format' : exportFormat.toUpperCase()}</span>
+                    <span>·</span>
+                    <span>{exportWidth ? `Max ${exportWidth}px` : 'Full resolution'}</span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <div className="admin-modal-actions">
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                disabled={exporting}
+                onClick={() => setExportModal(null)}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="admin-btn admin-btn-primary" disabled={exporting}>
+                {exporting
+                  ? exportModal.items.length > 1
+                    ? 'Building ZIP…'
+                    : 'Preparing file…'
+                  : exportModal.items.length > 1
+                    ? `Download ZIP (${exportModal.items.length})`
+                    : 'Download file'}
+              </button>
+            </div>
+          </form>
         </div>
       ) : null}
     </div>
