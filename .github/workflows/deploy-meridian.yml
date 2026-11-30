@@ -151,7 +151,18 @@ jobs:
           rsync -a --partial --info=progress2 dist/meridian.tgz "$DEST_HOST:/tmp/meridian.tgz"
           "${SSH[@]}" "$DEST_HOST" "set -euo pipefail
             TARGET='${TARGET_DIR}'
-            mkdir -p \"\$TARGET\"
+            if [ ! -d \"\$TARGET\" ]; then
+              if ! mkdir -p \"\$TARGET\" 2>/dev/null; then
+                if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+                  sudo -n mkdir -p \"\$TARGET\"
+                  sudo -n chown \"\$(id -un):\$(id -gn)\" \"\$TARGET\"
+                else
+                  echo \"ERROR: Cannot create \$TARGET as \$(id -un) (no write permission on parent dir and no passwordless sudo).\" >&2
+                  echo \"Run once on the VPS as root: sudo mkdir -p '\$TARGET' && sudo chown \$(id -un):\$(id -gn) '\$TARGET'\" >&2
+                  exit 1
+                fi
+              fi
+            fi
             tar -xzf /tmp/meridian.tgz -C \"\$TARGET\"
             test -f \"\$TARGET/bin/meridian.mjs\"
             rm -f /tmp/meridian.tgz
