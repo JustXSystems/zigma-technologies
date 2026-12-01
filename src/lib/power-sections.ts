@@ -1,4 +1,5 @@
-import type { CtaButton, TextEl } from '@/lib/about-sections';
+import type { CtaButton, ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 import type { PowerGuideArtKey, PowerHeroSlideArtKey } from '@/lib/power-illustrations';
 
 /**
@@ -41,16 +42,37 @@ export type PowerHead = {
   align?: 'center' | 'left';
 };
 
-export type PowerBox = {
+export type PowerBox = SectionBox & {
+  /** Legacy shorthand background override (still honored alongside bgColor/bgGradient/bgImage) */
   bg?: string;
-  paddingTop?: string;
-  paddingBottom?: string;
+  /** Multi-slide background image/video engine with Ken Burns / Zoom / Pan / Drift motion & overlay */
+  bgMedia?: LegacyBgMedia;
+  /** Futuristic per-section theme token overrides */
+  accentPrimary?: string;
+  accentSecondary?: string;
+  accentHighlight?: string;
+  fontDisplay?: string;
+  fontBody?: string;
+  fontMono?: string;
+  /** Backdrop blur applied to glassmorphic surfaces inside this section (e.g. "14px") */
+  glassBlur?: string;
+};
+
+export type PowerSurfaceStyle = LegacyCardStyle & {
+  bgGradient?: string;
+  bgImage?: string;
+  bgVideo?: string;
+  overlay?: string;
+  textColor?: string;
+  backdropBlur?: string;
 };
 
 export type PowerCta = {
   label?: string;
   href?: string;
   hidden?: boolean;
+  variant?: 'primary' | 'ghost';
+  style?: ElementStyle;
 };
 
 export type PowerOrb = {
@@ -169,7 +191,13 @@ export type PowerHeroSlide = {
   textLinkHref?: string;
   artKey?: PowerHeroSlideArtKey;
   image?: string;
+  video?: string;
+  artFit?: 'cover' | 'contain';
   customSvg?: string;
+  /** Optional per-slide full-bleed background image / video / overlay */
+  bgImage?: string;
+  bgVideo?: string;
+  bgOverlay?: string;
   hidden?: boolean;
 };
 
@@ -189,6 +217,8 @@ export type PowerHeroPanel = {
   statusFailText?: string;
   customSvg?: string;
   customImage?: string;
+  customVideo?: string;
+  accentColor?: string;
   readings?: PowerHeroReading[];
 };
 
@@ -199,13 +229,32 @@ export type PowerHeroStat = {
   hidden?: boolean;
 };
 
+export type PowerHeroStyles = {
+  pill?: ElementStyle;
+  title?: ElementStyle;
+  titleAccent?: ElementStyle;
+  chip?: ElementStyle;
+  description?: ElementStyle;
+  primaryBtn?: ElementStyle;
+  sizingBtn?: ElementStyle;
+  textLink?: ElementStyle;
+  statValue?: ElementStyle;
+  statLabel?: ElementStyle;
+  panelTitle?: ElementStyle;
+  panelLive?: ElementStyle;
+  readingLabel?: ElementStyle;
+  readingValue?: ElementStyle;
+};
+
 export type PowerHeroContent = {
   slides?: PowerHeroSlide[];
   autoplayMs?: number;
   showDots?: boolean;
   panel?: PowerHeroPanel;
+  panelStyle?: PowerSurfaceStyle;
   stats?: PowerHeroStat[];
   showStats?: boolean;
+  styles?: PowerHeroStyles;
   box?: PowerBox;
 };
 
@@ -216,7 +265,11 @@ export type PowerHeroContent = {
 export type PowerLaneCard = {
   num?: string;
   icon?: string;
+  iconImage?: string;
   accentColor?: string;
+  bgImage?: string;
+  bgGradient?: string;
+  textColor?: string;
   title?: string;
   subtitle?: string;
   bullets?: string[];
@@ -225,12 +278,29 @@ export type PowerLaneCard = {
   hidden?: boolean;
 };
 
+export type PowerLanesStyles = {
+  num?: ElementStyle;
+  title?: ElementStyle;
+  subtitle?: ElementStyle;
+  bullet?: ElementStyle;
+  link?: ElementStyle;
+  note?: ElementStyle;
+  iconBg?: string;
+  iconColor?: string;
+  iconRadius?: string;
+};
+
 export type PowerLanesContent = {
   head?: PowerHead;
   lanes?: PowerLaneCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: PowerSurfaceStyle;
   noteStrong?: string;
   noteBody?: string;
   noteHidden?: boolean;
+  noteStyle?: PowerSurfaceStyle;
+  styles?: PowerLanesStyles;
   cta?: PowerCta;
   box?: PowerBox;
 };
@@ -258,6 +328,18 @@ export type PowerE2eStep = {
   hidden?: boolean;
 };
 
+export type PowerE2eStyles = {
+  statValue?: ElementStyle;
+  statLabel?: ElementStyle;
+  stepNum?: ElementStyle;
+  stepTitle?: ElementStyle;
+  stepDesc?: ElementStyle;
+  chip?: ElementStyle;
+  getText?: ElementStyle;
+  promiseHeading?: ElementStyle;
+  promiseItem?: ElementStyle;
+};
+
 export type PowerE2eContent = {
   variant?: PowerE2eVariant;
   anchorAlias?: string;
@@ -272,6 +354,9 @@ export type PowerE2eContent = {
   promiseHeading?: string;
   promisePoints?: string[];
   promiseHidden?: boolean;
+  cardStyle?: PowerSurfaceStyle;
+  promiseStyle?: PowerSurfaceStyle;
+  styles?: PowerE2eStyles;
   box?: PowerBox;
 };
 
@@ -291,6 +376,8 @@ export type PowerGuideItem = {
   tabSubtitle?: string;
   artKey?: PowerGuideArtKey;
   image?: string;
+  video?: string;
+  artFit?: 'cover' | 'contain';
   customSvg?: string;
   badge?: string;
   kicker?: string;
@@ -345,10 +432,31 @@ export type PowerSizingBanner = {
   modal?: PowerSizingModalConfig;
 };
 
+export type PowerGuideStyles = {
+  tabTitle?: ElementStyle;
+  tabSubtitle?: ElementStyle;
+  badge?: ElementStyle;
+  kicker?: ElementStyle;
+  title?: ElementStyle;
+  description?: ElementStyle;
+  specLabel?: ElementStyle;
+  specValue?: ElementStyle;
+  tag?: ElementStyle;
+  itemCta?: ElementStyle;
+  bannerTitle?: ElementStyle;
+  bannerDesc?: ElementStyle;
+  bannerPoint?: ElementStyle;
+  bannerBtn?: ElementStyle;
+};
+
 export type PowerGuideContent = {
   head?: PowerHead;
   items?: PowerGuideItem[];
   autoplayMs?: number;
+  stageStyle?: PowerSurfaceStyle;
+  bannerStyle?: PowerSurfaceStyle;
+  modalStyle?: PowerSurfaceStyle;
+  styles?: PowerGuideStyles;
   sizer?: PowerSizingBanner;
   cta?: PowerCta;
   box?: PowerBox;
@@ -364,10 +472,24 @@ export type PowerAmcRow = {
   hidden?: boolean;
 };
 
+export type PowerAmcTableStyles = {
+  headerBg?: string;
+  headerText?: ElementStyle;
+  featureText?: ElementStyle;
+  cellText?: ElementStyle;
+  yesColor?: string;
+  optColor?: string;
+  noColor?: string;
+  rowHoverBg?: string;
+  rowBorder?: string;
+};
+
 export type PowerAmcTableContent = {
   head?: PowerHead;
   columns?: string[];
   rows?: PowerAmcRow[];
+  tableStyle?: PowerSurfaceStyle;
+  styles?: PowerAmcTableStyles;
   cta?: PowerCta;
   box?: PowerBox;
 };
@@ -379,15 +501,31 @@ export type PowerAmcTableContent = {
 export type PowerSolutionCard = {
   num?: string;
   icon?: string;
+  iconImage?: string;
   accentColor?: string;
+  bgImage?: string;
+  bgGradient?: string;
   title?: string;
   bullets?: string[];
   hidden?: boolean;
 };
 
+export type PowerSolutionsStyles = {
+  num?: ElementStyle;
+  title?: ElementStyle;
+  bullet?: ElementStyle;
+  iconBg?: string;
+  iconColor?: string;
+  iconRadius?: string;
+};
+
 export type PowerSolutionsContent = {
   head?: PowerHead;
   cards?: PowerSolutionCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: PowerSurfaceStyle;
+  styles?: PowerSolutionsStyles;
   cta?: PowerCta;
   box?: PowerBox;
 };
@@ -403,17 +541,38 @@ export type PowerExpertiseCard = {
   hidden?: boolean;
 };
 
+export type PowerExpertiseStyles = {
+  cardNum?: ElementStyle;
+  cardTitle?: ElementStyle;
+  cardDesc?: ElementStyle;
+  chip?: ElementStyle;
+  chipHoverColor?: string;
+  caption?: ElementStyle;
+};
+
 export type PowerExpertiseContent = {
   eyebrow?: PowerEyebrow;
   title?: TextEl;
   description?: TextEl;
   photo?: string;
+  photoVideo?: string;
   photoAlt?: string;
   photoCaption?: string;
   photoHidden?: boolean;
+  photoFit?: 'cover' | 'contain';
+  photoPosition?: string;
+  photoRadius?: string;
+  photoOverlay?: string;
+  photoFilter?: string;
+  photoBorder?: string;
+  photoShadow?: string;
   bgImage?: string;
   cards?: PowerExpertiseCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: PowerSurfaceStyle;
   techChips?: string[];
+  styles?: PowerExpertiseStyles;
   cta?: PowerCta;
   box?: PowerBox;
 };
@@ -422,10 +581,20 @@ export type PowerExpertiseContent = {
 /* 8. power_industries                                                 */
 /* ------------------------------------------------------------------ */
 
+export type PowerIndustriesStyles = {
+  pill?: ElementStyle;
+  pillShadow?: string;
+};
+
 export type PowerIndustriesContent = {
   head?: PowerHead;
   items?: string[];
   durationSec?: number;
+  direction?: 'left' | 'right';
+  pauseOnHover?: boolean;
+  gap?: string;
+  maskFade?: boolean;
+  styles?: PowerIndustriesStyles;
   cta?: PowerCta;
   box?: PowerBox;
 };
@@ -435,9 +604,13 @@ export type PowerIndustriesContent = {
 /* ------------------------------------------------------------------ */
 
 export type PowerCtaContent = {
+  eyebrow?: PowerEyebrow;
   title?: TextEl;
   body?: TextEl;
   buttons?: CtaButton[];
+  align?: 'left' | 'center' | 'right';
+  maxWidth?: string;
+  glassCard?: PowerSurfaceStyle;
   orb?: PowerOrb;
   box?: PowerBox;
 };

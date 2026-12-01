@@ -12,7 +12,17 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { elementCss, svgMarkup, type TextEl } from '@/lib/about-sections';
+import { AzVideo } from '@/components/sections/AboutSections';
+import { LgBackground } from '@/components/sections/LegacySections';
+import {
+  elementCss,
+  mediaSrc,
+  orbCss,
+  sectionBoxCss,
+  svgMarkup,
+  type ElementStyle,
+  type TextEl,
+} from '@/lib/about-sections';
 import { appHref } from '@/lib/base-path';
 import {
   POWER_GUIDE_SVGS,
@@ -37,6 +47,7 @@ import {
   type PowerSectionType,
   type PowerSizingModalConfig,
   type PowerSolutionsContent,
+  type PowerSurfaceStyle,
 } from '@/lib/power-sections';
 
 const OPEN_SIZER_EVENT = 'zigma:open-ups-sizer';
@@ -73,13 +84,156 @@ function hrefOf(value: unknown, fallback = '#'): string {
   return appHref(s);
 }
 
+const PATTERN_CLASS: Record<string, string> = {
+  grid: ' az-pattern-grid',
+  'grid-fade': ' az-pattern-grid-fade',
+  'grid-fade-top': ' az-pattern-grid-fade-top',
+};
+
+function hasBackdrop(box?: PowerBox): boolean {
+  if (!box) return false;
+  if (mediaSrc(box.bgVideo)) return true;
+  if (box.bgMedia && !box.bgMedia.hidden && ((box.bgMedia.items?.length ?? 0) > 0 || (box.bgMedia.mobileItems?.length ?? 0) > 0)) {
+    return true;
+  }
+  if (box.pattern && box.pattern !== 'none') return true;
+  if ((box.orbs?.length ?? 0) > 0) return true;
+  return false;
+}
+
 function boxStyle(box?: PowerBox): CSSProperties {
   if (!box) return {};
+  const css = { ...sectionBoxCss(box) } as Record<string, unknown>;
+  for (const k of Object.keys(css)) if (k.startsWith('--az-')) delete css[k];
+  if (box.bg?.trim()) css.background = box.bg.trim();
+  if (box.paddingTop?.trim()) css.paddingTop = box.paddingTop.trim();
+  if (box.paddingBottom?.trim()) css.paddingBottom = box.paddingBottom.trim();
+  if (box.paddingTopMobile?.trim()) css['--pwr-pt-m'] = box.paddingTopMobile.trim();
+  if (box.paddingBottomMobile?.trim()) css['--pwr-pb-m'] = box.paddingBottomMobile.trim();
+  if (box.bgPositionMobile?.trim()) css['--pwr-bg-pos-m'] = box.bgPositionMobile.trim();
+  if (box.accentPrimary?.trim()) css['--orange'] = box.accentPrimary.trim();
+  if (box.accentSecondary?.trim()) css['--green'] = box.accentSecondary.trim();
+  if (box.accentHighlight?.trim()) css['--cyan'] = box.accentHighlight.trim();
+  if (box.fontDisplay?.trim()) css['--font-display'] = box.fontDisplay.trim();
+  if (box.fontBody?.trim()) css['--font-body'] = box.fontBody.trim();
+  if (box.fontMono?.trim()) css['--font-mono'] = box.fontMono.trim();
+  if (box.glassBlur?.trim()) css['--pwr-glass-blur'] = box.glassBlur.trim();
+  return css as CSSProperties;
+}
+
+function boxDataAttrs(box?: PowerBox): Record<string, string | undefined> {
+  if (!box) return {};
   return {
-    ...(box.bg ? { background: box.bg } : null),
-    ...(box.paddingTop ? { paddingTop: box.paddingTop } : null),
-    ...(box.paddingBottom ? { paddingBottom: box.paddingBottom } : null),
+    ...(box.paddingTopMobile?.trim() ? { 'data-pwr-mob-pt': '1' } : null),
+    ...(box.paddingBottomMobile?.trim() ? { 'data-pwr-mob-pb': '1' } : null),
+    ...(box.bgPositionMobile?.trim() ? { 'data-pwr-mob-pos': '1' } : null),
   };
+}
+
+function containerStyle(box?: PowerBox): CSSProperties | undefined {
+  return box?.containerMaxWidth?.trim() ? { maxWidth: box.containerMaxWidth.trim() } : undefined;
+}
+
+function PowerBackdrop({ box }: { box?: PowerBox }) {
+  if (!box) return null;
+  const video = mediaSrc(box.bgVideo);
+  const pattern = box.pattern && box.pattern !== 'none' ? box.pattern : null;
+  const orbs = box.orbs || [];
+  return (
+    <>
+      {video ? (
+        <div aria-hidden="true" className="az-bg-video">
+          <AzVideo src={video} poster={mediaSrc(box.bgImage)} />
+          {box.bgGradient?.trim() ? (
+            <span className="az-bg-video-overlay" style={{ background: box.bgGradient }} />
+          ) : null}
+        </div>
+      ) : null}
+      <LgBackground bg={box.bgMedia} />
+      {pattern ? (
+        <div
+          aria-hidden="true"
+          className={`az-pattern${PATTERN_CLASS[pattern] ?? ''}`}
+          style={
+            {
+              ...(box.patternColor ? { '--az-pattern-color': box.patternColor } : null),
+              ...(box.patternSize ? { '--az-pattern-size': box.patternSize } : null),
+            } as CSSProperties
+          }
+        />
+      ) : null}
+      {orbs.map((orb, i) => (
+        <div key={i} aria-hidden="true" className={`az-orb${orb.drift ? ' az-orb--drift' : ''}`} style={orbCss(orb)} />
+      ))}
+    </>
+  );
+}
+
+function surfaceCss(s?: PowerSurfaceStyle, extraBg?: { bgImage?: string; bgGradient?: string; textColor?: string }): CSSProperties {
+  if (!s && !extraBg) return {};
+  const css: Record<string, unknown> = {};
+  const bgImg = mediaSrc(extraBg?.bgImage || s?.bgImage);
+  const bgGrad = extraBg?.bgGradient?.trim() || s?.bgGradient?.trim();
+  const layers: string[] = [];
+  if (bgGrad) layers.push(bgGrad);
+  if (bgImg) layers.push(`url("${bgImg.replace(/"/g, '%22')}") center/cover no-repeat`);
+  if (layers.length) {
+    css.background = layers.join(', ');
+  } else if (s?.background?.trim()) {
+    css.background = s.background.trim();
+  }
+  if (s?.hoverBackground?.trim()) css['--pwr-hover-bg'] = s.hoverBackground.trim();
+  if (s?.border?.trim()) css.border = s.border.trim();
+  if (s?.radius?.trim()) css.borderRadius = s.radius.trim();
+  if (s?.padding?.trim()) css.padding = s.padding.trim();
+  if (s?.shadow?.trim()) css.boxShadow = s.shadow.trim();
+  if (s?.backdropBlur?.trim()) {
+    css.backdropFilter = `blur(${s.backdropBlur.trim()})`;
+    css.WebkitBackdropFilter = `blur(${s.backdropBlur.trim()})`;
+  }
+  const tc = extraBg?.textColor?.trim() || s?.textColor?.trim();
+  if (tc) css.color = tc;
+  return css as CSSProperties;
+}
+
+function surfaceClass(s?: PowerSurfaceStyle): string {
+  if (!s) return '';
+  const parts: string[] = [];
+  if (s.bgVideo?.trim() || s.overlay?.trim()) parts.push('pwr-surface-bg');
+  if (s.hoverLift) parts.push('pwr-hover-lift');
+  if (s.hoverBackground?.trim()) parts.push('pwr-hover-bg');
+  return parts.length ? ` ${parts.join(' ')}` : '';
+}
+
+function SurfaceMedia({ s }: { s?: PowerSurfaceStyle }) {
+  if (!s) return null;
+  const vid = mediaSrc(s.bgVideo);
+  if (!vid && !s.overlay?.trim()) return null;
+  return (
+    <>
+      {vid ? (
+        <video
+          className="pwr-surface-video"
+          src={vid}
+          poster={mediaSrc(s.bgImage) || undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+        />
+      ) : null}
+      {s.overlay?.trim() ? (
+        <span className="pwr-surface-overlay" aria-hidden="true" style={{ background: s.overlay }} />
+      ) : null}
+    </>
+  );
+}
+
+function elStyle(s?: ElementStyle): CSSProperties | undefined {
+  if (!s) return undefined;
+  const css = elementCss(s);
+  return css && Object.keys(css).length ? css : undefined;
 }
 
 function eyebrowClass(tone?: PowerEyebrow['tone']): string {
@@ -100,7 +254,7 @@ function Eyebrow({ el }: { el?: PowerEyebrow }) {
 
 function Heading({ el, as = 'h2' }: { el?: TextEl; as?: 'h2' | 'h3' }) {
   if (!el || el.style?.hidden || !el.text) return null;
-  const Tag = as;
+  const Tag = (el.tag || as) as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'p' | 'div';
   return <Tag style={elementCss(el.style)}>{el.text}</Tag>;
 }
 
@@ -125,9 +279,10 @@ function PowerSectionHead({ head }: { head?: PowerHead }) {
 
 function PowerSectionCta({ cta }: { cta?: PowerCta }) {
   if (!cta || cta.hidden || !cta.label) return null;
+  const cls = cta.variant === 'ghost' ? 'btn btn-ghost' : 'btn btn-primary';
   return (
     <div className="sec-cta">
-      <a href={hrefOf(cta.href, '#contact')} className="btn btn-primary">
+      <a href={hrefOf(cta.href, '#contact')} className={cls} style={elStyle(cta.style)}>
         {cta.label}
       </a>
     </div>
@@ -232,22 +387,64 @@ function PowerHeroSection({
 
   const panel = c.panel;
   const panelSvg = panel?.customSvg?.trim() || POWER_HERO_PANEL_SVG;
+  const st = c.styles;
+  const panelVid = mediaSrc(panel?.customVideo);
 
   return (
     <div className="pwr-page">
-      <section className="uh" id={sectionKey || 'top'} style={boxStyle(c.box)}>
+      <section
+        className={`uh${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'top'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
         <div className="uh-bg" />
+        <PowerBackdrop box={c.box} />
         <div className="uh-slides">
           {slides.map((slide, i) => {
+            const slideVid = mediaSrc(slide.video);
+            const slideBgVid = mediaSrc(slide.bgVideo);
+            const slideBgImg = mediaSrc(slide.bgImage);
             const artSvg =
               slide.customSvg?.trim() ||
-              (!slide.image && slide.artKey ? POWER_HERO_SLIDE_SVGS[slide.artKey] : '') ||
-              (!slide.image ? POWER_HERO_SLIDE_SVGS.ups_room : '');
+              (!slide.image && !slideVid && slide.artKey ? POWER_HERO_SLIDE_SVGS[slide.artKey] : '') ||
+              (!slide.image && !slideVid ? POWER_HERO_SLIDE_SVGS.ups_room : '');
             return (
               <div key={i} className={`uh-slide${i === cur ? ' on' : ''}`}>
-                {slide.image ? (
+                {slideBgVid || slideBgImg || slide.bgOverlay ? (
+                  <div className="pwr-slide-bg" aria-hidden="true">
+                    {slideBgVid ? (
+                      <video src={slideBgVid} poster={slideBgImg || undefined} autoPlay muted loop playsInline />
+                    ) : slideBgImg ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={slideBgImg} alt="" />
+                    ) : null}
+                    {slide.bgOverlay ? (
+                      <span className="pwr-slide-bg-overlay" style={{ background: slide.bgOverlay }} />
+                    ) : null}
+                  </div>
+                ) : null}
+                {slideVid ? (
+                  <video
+                    src={slideVid}
+                    poster={mediaSrc(slide.image) || undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: slide.artFit || 'cover',
+                    }}
+                  />
+                ) : slide.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={slide.image} alt="" />
+                  <img
+                    src={mediaSrc(slide.image)}
+                    alt=""
+                    style={slide.artFit ? { objectFit: slide.artFit } : undefined}
+                  />
                 ) : (
                   <div
                     style={{ width: '100%', height: '100%' }}
@@ -260,46 +457,56 @@ function PowerHeroSection({
         </div>
         <div className="uh-shade" />
 
-        <div className="container uh-main">
+        <div className="container uh-main" style={containerStyle(c.box)}>
           <div className="uh-copy-stack">
             {slides.map((slide, i) => (
               <div key={i} className={`uh-copy${i === cur ? ' on' : ''}`}>
                 {slide.pill ? (
-                  <div className="uh-pill">
+                  <div className="uh-pill" style={elStyle(st?.pill)}>
                     <i />
                     {slide.pill}
                   </div>
                 ) : null}
                 {i === 0 ? (
-                  <h1>
+                  <h1 style={elStyle(st?.title)}>
                     {slide.titleBefore}
-                    {slide.titleAccent ? <em>{slide.titleAccent}</em> : null}
+                    {slide.titleAccent ? <em style={elStyle(st?.titleAccent)}>{slide.titleAccent}</em> : null}
                     {slide.titleAfter}
                   </h1>
                 ) : (
-                  <h1 aria-hidden={i !== cur}>
+                  <h1 aria-hidden={i !== cur} style={elStyle(st?.title)}>
                     {slide.titleBefore}
-                    {slide.titleAccent ? <em>{slide.titleAccent}</em> : null}
+                    {slide.titleAccent ? <em style={elStyle(st?.titleAccent)}>{slide.titleAccent}</em> : null}
                     {slide.titleAfter}
                   </h1>
                 )}
                 {slide.chips?.length ? (
                   <div className="uh-chips">
                     {slide.chips.map((chip, ci) => (
-                      <span key={ci}>{chip}</span>
+                      <span key={ci} style={elStyle(st?.chip)}>
+                        {chip}
+                      </span>
                     ))}
                   </div>
                 ) : null}
-                {slide.description ? <p>{slide.description}</p> : null}
+                {slide.description ? <p style={elStyle(st?.description)}>{slide.description}</p> : null}
                 <div className="uh-btns">
                   {slide.primaryLabel ? (
-                    <a href={hrefOf(slide.primaryHref, '#contact')} className="btn btn-primary">
+                    <a
+                      href={hrefOf(slide.primaryHref, '#contact')}
+                      className="btn btn-primary"
+                      style={elStyle(st?.primaryBtn)}
+                    >
                       {slide.primaryLabel}
                     </a>
                   ) : null}
                   {slide.sizingLabel ? (
                     slide.sizingAction === 'link' ? (
-                      <a href={hrefOf(slide.sizingHref, '#sizing')} className="btn uh-ghost">
+                      <a
+                        href={hrefOf(slide.sizingHref, '#sizing')}
+                        className="btn uh-ghost"
+                        style={elStyle(st?.sizingBtn)}
+                      >
                         {slide.sizingLabel}
                       </a>
                     ) : (
@@ -307,6 +514,7 @@ function PowerHeroSection({
                         type="button"
                         className="btn uh-ghost"
                         data-open-size=""
+                        style={elStyle(st?.sizingBtn)}
                         onClick={openSizer}
                       >
                         {slide.sizingLabel}
@@ -314,7 +522,11 @@ function PowerHeroSection({
                     )
                   ) : null}
                   {slide.textLinkLabel ? (
-                    <a href={hrefOf(slide.textLinkHref, '#ups')} className="uh-textlink">
+                    <a
+                      href={hrefOf(slide.textLinkHref, '#ups')}
+                      className="uh-textlink"
+                      style={elStyle(st?.textLink)}
+                    >
                       {slide.textLinkLabel}
                     </a>
                   ) : null}
@@ -324,17 +536,37 @@ function PowerHeroSection({
           </div>
 
           {panel && !panel.hidden ? (
-            <div className="uh-panel" aria-label={panel.ariaLabel || 'UPS live illustration'}>
+            <div
+              className={`uh-panel${surfaceClass(c.panelStyle)}`}
+              aria-label={panel.ariaLabel || 'UPS live illustration'}
+              style={{
+                ...surfaceCss(c.panelStyle),
+                ...(panel.accentColor ? { ['--orange' as string]: panel.accentColor } : null),
+              }}
+            >
+              <SurfaceMedia s={c.panelStyle} />
               <div className="uhp-top">
-                <span className="uhp-badge">
+                <span className="uhp-badge" style={elStyle(st?.panelTitle)}>
                   <i />
                   {panel.badgeText || 'UPS-01 · ONLINE'}
                 </span>
-                <span className="uhp-live">{panel.liveText || 'LIVE VIEW · ILLUSTRATIVE'}</span>
+                <span className="uhp-live" style={elStyle(st?.panelLive)}>
+                  {panel.liveText || 'LIVE VIEW · ILLUSTRATIVE'}
+                </span>
               </div>
-              {panel.customImage ? (
+              {panelVid ? (
+                <video
+                  src={panelVid}
+                  poster={mediaSrc(panel.customImage) || undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="uhp-svg"
+                />
+              ) : panel.customImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={panel.customImage} alt={panel.ariaLabel || ''} className="uhp-svg" />
+                <img src={mediaSrc(panel.customImage)} alt={panel.ariaLabel || ''} className="uhp-svg" />
               ) : (
                 <div dangerouslySetInnerHTML={{ __html: panelSvg }} />
               )}
@@ -346,8 +578,8 @@ function PowerHeroSection({
                 <div className="uhp-read">
                   {panel.readings.map((r, ri) => (
                     <div key={ri}>
-                      <small>{r.label}</small>
-                      <b className="r-val">
+                      <small style={elStyle(st?.readingLabel)}>{r.label}</small>
+                      <b className="r-val" style={elStyle(st?.readingValue)}>
                         {r.isStatic ? (
                           <span className="r-static">{r.okValue}</span>
                         ) : (
@@ -365,7 +597,7 @@ function PowerHeroSection({
           ) : null}
         </div>
 
-        <div className="container uh-foot">
+        <div className="container uh-foot" style={containerStyle(c.box)}>
           {c.showDots !== false && slides.length > 1 ? (
             <div className="uh-dots">
               {slides.map((_, i) => (
@@ -385,9 +617,11 @@ function PowerHeroSection({
             <div className="uh-stats" ref={statsRef}>
               {stats.map((s, i) => (
                 <div className="uh-stat" key={i}>
-                  <b data-count={s.value}>{counts[i] ?? s.value}</b>
-                  {s.suffix ? <i>{s.suffix}</i> : null}
-                  <span>{s.label}</span>
+                  <b data-count={s.value} style={elStyle(st?.statValue)}>
+                    {counts[i] ?? s.value}
+                  </b>
+                  {s.suffix ? <i style={elStyle(st?.statValue)}>{s.suffix}</i> : null}
+                  <span style={elStyle(st?.statLabel)}>{s.label}</span>
                 </div>
               ))}
             </div>
@@ -411,36 +645,82 @@ function PowerLanesSection({
 }) {
   const c = withPowerDefaults<PowerLanesContent>('power_lanes', content);
   const lanes = (c.lanes || []).filter((l) => !l.hidden);
+  const st = c.styles;
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
+  const iconBoxStyle: CSSProperties | undefined =
+    st?.iconBg || st?.iconColor || st?.iconRadius
+      ? {
+          ...(st.iconBg ? { background: st.iconBg } : null),
+          ...(st.iconColor ? { color: st.iconColor } : null),
+          ...(st.iconRadius ? { borderRadius: st.iconRadius } : null),
+        }
+      : undefined;
 
   return (
     <div className="pwr-page">
-      <section className="section lanes-section" id={sectionKey || 'services'} style={boxStyle(c.box)}>
-        <div className="container">
+      <section
+        className={`section lanes-section${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'services'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionHead head={c.head} />
-          <div className="lanes">
+          <div className="lanes" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
             {lanes.map((lane, i) => {
               const lc = lane.accentColor || 'var(--orange)';
+              const iconImg = mediaSrc(lane.iconImage);
               return (
                 <article
                   key={i}
-                  className="lane reveal"
-                  style={{ ['--lc' as string]: lc, ['--accent' as string]: lc }}
+                  className={`lane reveal${surfaceClass(c.cardStyle)}`}
+                  style={{
+                    ['--lc' as string]: lc,
+                    ['--accent' as string]: lc,
+                    ...surfaceCss(c.cardStyle, {
+                      bgImage: lane.bgImage,
+                      bgGradient: lane.bgGradient,
+                      textColor: lane.textColor,
+                    }),
+                  }}
                 >
+                  <SurfaceMedia s={c.cardStyle} />
                   <div className="lane-top">
-                    <span className="lane-num">{lane.num || String(i + 1).padStart(2, '0')}</span>
-                    <PwrIcon svg={lane.icon} className="lane-ico" />
+                    <span className="lane-num" style={elStyle(st?.num)}>
+                      {lane.num || String(i + 1).padStart(2, '0')}
+                    </span>
+                    {iconImg ? (
+                      <span className="lane-ico" style={iconBoxStyle}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={iconImg} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      </span>
+                    ) : (
+                      <span style={iconBoxStyle ? { display: 'contents' } : undefined}>
+                        <PwrIcon svg={lane.icon} className="lane-ico" />
+                      </span>
+                    )}
                   </div>
-                  <h3>{lane.title}</h3>
-                  {lane.subtitle ? <p className="sub">{lane.subtitle}</p> : null}
+                  <h3 style={elStyle(st?.title)}>{lane.title}</h3>
+                  {lane.subtitle ? (
+                    <p className="sub" style={elStyle(st?.subtitle)}>
+                      {lane.subtitle}
+                    </p>
+                  ) : null}
                   {lane.bullets?.length ? (
                     <ul className="tick-list">
                       {lane.bullets.map((b, bi) => (
-                        <li key={bi}>{b}</li>
+                        <li key={bi} style={elStyle(st?.bullet)}>
+                          {b}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
                   {lane.linkLabel ? (
-                    <a href={hrefOf(lane.linkHref, '#contact')} className="lane-link">
+                    <a href={hrefOf(lane.linkHref, '#contact')} className="lane-link" style={elStyle(st?.link)}>
                       {lane.linkLabel} <span>→</span>
                     </a>
                   ) : null}
@@ -449,7 +729,10 @@ function PowerLanesSection({
             })}
           </div>
           {!c.noteHidden && (c.noteStrong || c.noteBody) ? (
-            <p className="lanes-note reveal">
+            <p
+              className={`lanes-note reveal${surfaceClass(c.noteStyle)}`}
+              style={{ ...surfaceCss(c.noteStyle), ...elStyle(st?.note) }}
+            >
               {c.noteStrong ? <strong>{c.noteStrong}</strong> : null}
               {c.noteBody}
             </p>
@@ -469,10 +752,14 @@ function PowerE2eDial({
   steps,
   autoplayMs,
   ariaLabel,
+  cardStyle,
+  styles,
 }: {
   steps: NonNullable<PowerE2eContent['steps']>;
   autoplayMs: number;
   ariaLabel: string;
+  cardStyle?: PowerSurfaceStyle;
+  styles?: PowerE2eContent['styles'];
 }) {
   const [cur, setCur] = useState(0);
   const [swapKey, setSwapKey] = useState(0);
@@ -603,12 +890,25 @@ function PowerE2eDial({
         })}
       </svg>
       {activeStep ? (
-        <div key={swapKey} className="dial-panel swap" id="dialPanel" aria-live="polite">
-          <h4 id="dpTitle">{activeStep.title}</h4>
-          <p id="dpText">{activeStep.description}</p>
+        <div
+          key={swapKey}
+          className={`dial-panel swap${surfaceClass(cardStyle)}`}
+          id="dialPanel"
+          aria-live="polite"
+          style={surfaceCss(cardStyle)}
+        >
+          <SurfaceMedia s={cardStyle} />
+          <h4 id="dpTitle" style={elStyle(styles?.stepTitle)}>
+            {activeStep.title}
+          </h4>
+          <p id="dpText" style={elStyle(styles?.stepDesc)}>
+            {activeStep.description}
+          </p>
           <div className="dp-chips" id="dpChips">
             {(activeStep.chips || []).map((chip, ci) => (
-              <span key={ci}>{chip}</span>
+              <span key={ci} style={elStyle(styles?.chip)}>
+                {chip}
+              </span>
             ))}
           </div>
         </div>
@@ -620,9 +920,13 @@ function PowerE2eDial({
 function PowerE2eStepper({
   steps,
   autoplayMs,
+  cardStyle,
+  styles,
 }: {
   steps: NonNullable<PowerE2eContent['steps']>;
   autoplayMs: number;
+  cardStyle?: PowerSurfaceStyle;
+  styles?: PowerE2eContent['styles'];
 }) {
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -671,16 +975,18 @@ function PowerE2eStepper({
         {steps.map((step, i) => (
           <div
             key={i}
-            className={`te-panel${i === cur ? ' active' : ''}`}
+            className={`te-panel${i === cur ? ' active' : ''}${surfaceClass(cardStyle)}`}
             role="tabpanel"
             data-p={i}
+            style={surfaceCss(cardStyle)}
           >
+            <SurfaceMedia s={cardStyle} />
             <PwrIcon svg={step.icon} className="te-icon" />
             <div className="te-body">
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+              <h3 style={elStyle(styles?.stepTitle)}>{step.title}</h3>
+              <p style={elStyle(styles?.stepDesc)}>{step.description}</p>
               {step.getLabel || step.getText ? (
-                <div className="te-get">
+                <div className="te-get" style={elStyle(styles?.getText)}>
                   {step.getLabel ? <b>{step.getLabel}</b> : null} {step.getText}
                 </div>
               ) : null}
@@ -705,35 +1011,43 @@ function PowerE2eSection({
   const variantClass =
     variant === 'dial' ? 'e2e-dial' : variant === 'stepper' ? 'e2e-stepper' : 'e2e-chevrons';
   const defaultId = variant === 'dial' ? 'amc-e2e' : variant === 'stepper' ? 'pwr-e2e' : 'ups-e2e';
+  const st = c.styles;
 
   return (
     <div className="pwr-page">
       {c.anchorAlias ? <span id={c.anchorAlias} /> : null}
       <section
-        className={`section e2e-section ${variantClass}`}
+        className={`section e2e-section ${variantClass}${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
         id={sectionKey || defaultId}
         style={{
           ['--ea' as string]: c.accentColor || 'var(--orange)',
           ...boxStyle(c.box),
         }}
+        {...boxDataAttrs(c.box)}
       >
-        <div className="container">
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionHead head={c.head} />
 
           {variant === 'chevrons' ? (
             <>
               {c.showStats !== false && c.stats?.length ? (
                 <div className="e2e-stats">
-                  {c.stats.map((st, i) => (
-                    <span key={i}>
-                      <b>{st.value}</b> {st.label}
+                  {c.stats.map((stItem, i) => (
+                    <span key={i} style={elStyle(st?.statLabel)}>
+                      <b style={elStyle(st?.statValue)}>{stItem.value}</b> {stItem.label}
                     </span>
                   ))}
                 </div>
               ) : null}
               <div className="chev-flow">
                 {steps.map((step, i) => (
-                  <div className="chev reveal" key={i}>
+                  <div
+                    className={`chev reveal${surfaceClass(c.cardStyle)}`}
+                    key={i}
+                    style={surfaceCss(c.cardStyle)}
+                  >
+                    <SurfaceMedia s={c.cardStyle} />
                     <div className="chev-sh">
                       <div
                         className="chev-shape"
@@ -742,10 +1056,10 @@ function PowerE2eSection({
                         {step.icon ? (
                           <span dangerouslySetInnerHTML={{ __html: svgMarkup(step.icon) }} />
                         ) : null}
-                        <b>{step.title}</b>
+                        <b style={elStyle(st?.stepTitle)}>{step.title}</b>
                       </div>
                     </div>
-                    <p>{step.description}</p>
+                    <p style={elStyle(st?.stepDesc)}>{step.description}</p>
                   </div>
                 ))}
               </div>
@@ -759,21 +1073,33 @@ function PowerE2eSection({
                 c.dialAriaLabel ||
                 'Six-step UPS AMC dial: onboard, monitor, inspect, test, fix, report and plan'
               }
+              cardStyle={c.cardStyle}
+              styles={st}
             />
           ) : (
             <PowerE2eStepper
               steps={steps}
               autoplayMs={Math.max(1200, Number(c.autoplayMs) || 2200)}
+              cardStyle={c.cardStyle}
+              styles={st}
             />
           )}
 
           {!c.promiseHidden && c.promisePoints?.length ? (
-            <div className="e2e-promise">
-              {c.promiseHeading ? <div className="e2e-promise-h">{c.promiseHeading}</div> : null}
+            <div
+              className={`e2e-promise${surfaceClass(c.promiseStyle)}`}
+              style={surfaceCss(c.promiseStyle)}
+            >
+              <SurfaceMedia s={c.promiseStyle} />
+              {c.promiseHeading ? (
+                <div className="e2e-promise-h" style={elStyle(st?.promiseHeading)}>
+                  {c.promiseHeading}
+                </div>
+              ) : null}
               {c.promisePoints.map((pt, i) => (
                 <div className="e2e-pt reveal" key={i}>
                   <span className="e2e-tick" />
-                  <span>{pt}</span>
+                  <span style={elStyle(st?.promiseItem)}>{pt}</span>
                 </div>
               ))}
             </div>
@@ -792,10 +1118,12 @@ function UpsSizingModal({
   open,
   onClose,
   config,
+  modalStyle,
 }: {
   open: boolean;
   onClose: () => void;
   config: PowerSizingModalConfig;
+  modalStyle?: PowerSurfaceStyle;
 }) {
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -876,7 +1204,8 @@ function UpsSizingModal({
       aria-hidden={!open}
     >
       <div className="modal-backdrop" onClick={onClose} />
-      <div className="modal-dialog">
+      <div className={`modal-dialog${surfaceClass(modalStyle)}`} style={surfaceCss(modalStyle)}>
+        <SurfaceMedia s={modalStyle} />
         <button
           type="button"
           className="modal-close"
@@ -1033,11 +1362,18 @@ function PowerGuideSection({
   }, [visible, paused, items.length, autoplayMs]);
 
   const sizer = c.sizer;
+  const st = c.styles;
 
   return (
     <div className="pwr-page">
-      <section className="section section-light" id={sectionKey || 'guide'} style={boxStyle(c.box)}>
-        <div className="container">
+      <section
+        className={`section section-light${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'guide'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionHead head={c.head} />
 
           <div
@@ -1066,44 +1402,68 @@ function PowerGuideSection({
                   <span className="sg-n">{it.num || String(i + 1).padStart(2, '0')}</span>
                   <PwrIcon svg={it.icon} className="sg-ico" />
                   <span className="sg-t">
-                    <b>{it.tabTitle}</b>
-                    {it.tabSubtitle ? <small>{it.tabSubtitle}</small> : null}
+                    <b style={elStyle(st?.tabTitle)}>{it.tabTitle}</b>
+                    {it.tabSubtitle ? <small style={elStyle(st?.tabSubtitle)}>{it.tabSubtitle}</small> : null}
                   </span>
                   <span className="sg-arrow">→</span>
                 </button>
               ))}
             </div>
 
-            <div className="sg-panel">
+            <div className={`sg-panel${surfaceClass(c.stageStyle)}`} style={surfaceCss(c.stageStyle)}>
+              <SurfaceMedia s={c.stageStyle} />
               {items.map((it, i) => {
+                const itVid = mediaSrc(it.video);
                 const artSvg =
                   it.customSvg?.trim() ||
-                  (!it.image && it.artKey ? POWER_GUIDE_SVGS[it.artKey] : '') ||
-                  (!it.image ? POWER_GUIDE_SVGS.online_double_conversion : '');
+                  (!it.image && !itVid && it.artKey ? POWER_GUIDE_SVGS[it.artKey] : '') ||
+                  (!it.image && !itVid ? POWER_GUIDE_SVGS.online_double_conversion : '');
                 return (
                   <div key={i} className={`sg-pane${i === cur ? ' on' : ''}`} role="tabpanel">
                     <div className="sg-art">
-                      {it.image ? (
+                      {itVid ? (
+                        <video
+                          src={itVid}
+                          poster={mediaSrc(it.image) || undefined}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          style={{ width: '100%', height: '100%', objectFit: it.artFit || 'cover' }}
+                        />
+                      ) : it.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={it.image} alt={it.title || ''} />
+                        <img
+                          src={mediaSrc(it.image)}
+                          alt={it.title || ''}
+                          style={it.artFit ? { objectFit: it.artFit } : undefined}
+                        />
                       ) : (
                         <div
                           style={{ width: '100%', height: '100%' }}
                           dangerouslySetInnerHTML={{ __html: artSvg }}
                         />
                       )}
-                      {it.badge ? <span className="sg-badge">{it.badge}</span> : null}
+                      {it.badge ? (
+                        <span className="sg-badge" style={elStyle(st?.badge)}>
+                          {it.badge}
+                        </span>
+                      ) : null}
                     </div>
                     <div className="sg-info">
-                      {it.kicker ? <span className="sg-kick">{it.kicker}</span> : null}
-                      <h3>{it.title}</h3>
-                      {it.description ? <p>{it.description}</p> : null}
+                      {it.kicker ? (
+                        <span className="sg-kick" style={elStyle(st?.kicker)}>
+                          {it.kicker}
+                        </span>
+                      ) : null}
+                      <h3 style={elStyle(st?.title)}>{it.title}</h3>
+                      {it.description ? <p style={elStyle(st?.description)}>{it.description}</p> : null}
                       {it.specs?.length ? (
                         <div className="sg-specs">
                           {it.specs.map((sp, si) => (
                             <div key={si}>
-                              <small>{sp.label}</small>
-                              <b>{sp.value}</b>
+                              <small style={elStyle(st?.specLabel)}>{sp.label}</small>
+                              <b style={elStyle(st?.specValue)}>{sp.value}</b>
                             </div>
                           ))}
                         </div>
@@ -1112,12 +1472,18 @@ function PowerGuideSection({
                         {it.tags?.length ? (
                           <div className="sg-tags">
                             {it.tags.map((tg, ti) => (
-                              <i key={ti}>{tg}</i>
+                              <i key={ti} style={elStyle(st?.tag)}>
+                                {tg}
+                              </i>
                             ))}
                           </div>
                         ) : null}
                         {it.ctaLabel ? (
-                          <a href={hrefOf(it.ctaHref, '#contact')} className="ty-btn">
+                          <a
+                            href={hrefOf(it.ctaHref, '#contact')}
+                            className="ty-btn"
+                            style={elStyle(st?.itemCta)}
+                          >
                             <span>{it.ctaLabel}</span>
                             <i>→</i>
                           </a>
@@ -1131,7 +1497,12 @@ function PowerGuideSection({
           </div>
 
           {sizer && !sizer.hidden ? (
-            <div className="roi-cta reveal" id={sizer.anchorId || 'sizing'}>
+            <div
+              className={`roi-cta reveal${surfaceClass(c.bannerStyle)}`}
+              id={sizer.anchorId || 'sizing'}
+              style={surfaceCss(c.bannerStyle)}
+            >
+              <SurfaceMedia s={c.bannerStyle} />
               <GlowOrb orb={sizer.orb} />
               <div className="roi-cta-copy">
                 {sizer.badge ? (
@@ -1139,12 +1510,14 @@ function PowerGuideSection({
                     {sizer.badge}
                   </span>
                 ) : null}
-                <h3>{sizer.title}</h3>
-                {sizer.description ? <p>{sizer.description}</p> : null}
+                <h3 style={elStyle(st?.bannerTitle)}>{sizer.title}</h3>
+                {sizer.description ? <p style={elStyle(st?.bannerDesc)}>{sizer.description}</p> : null}
                 {sizer.points?.length ? (
                   <div className="roi-cta-pts">
                     {sizer.points.map((pt, pi) => (
-                      <span key={pi}>{pt}</span>
+                      <span key={pi} style={elStyle(st?.bannerPoint)}>
+                        {pt}
+                      </span>
                     ))}
                   </div>
                 ) : null}
@@ -1155,6 +1528,7 @@ function PowerGuideSection({
                   type="button"
                   className="btn btn-primary"
                   id="sizeOpen"
+                  style={elStyle(st?.bannerBtn)}
                   onClick={() => setModalOpen(true)}
                 >
                   {sizer.buttonLabel || 'Size My UPS →'}
@@ -1172,6 +1546,7 @@ function PowerGuideSection({
           open={modalOpen}
           onClose={() => setModalOpen(false)}
           config={sizer.modal || {}}
+          modalStyle={c.modalStyle}
         />
       ) : null}
     </div>
@@ -1192,25 +1567,56 @@ function PowerAmcTableSection({
   const c = withPowerDefaults<PowerAmcTableContent>('power_amc_table', content);
   const columns = c.columns || ['Preventive AMC', 'Comprehensive AMC', 'Comprehensive + Spares'];
   const rows = (c.rows || []).filter((r) => !r.hidden);
+  const st = c.styles;
 
   function renderCell(val: string | undefined) {
     const v = String(val ?? '').trim().toLowerCase();
     if (v === 'yes' || v === 'true' || v === '✓') {
-      return <span className="tb-y" aria-label="Included" />;
+      return (
+        <span
+          className="tb-y"
+          aria-label="Included"
+          style={st?.yesColor ? { background: st.yesColor } : undefined}
+        />
+      );
     }
     if (v === 'no' || v === 'false' || v === '-' || v === '—' || v === '') {
-      return <span className="tb-n">—</span>;
+      return (
+        <span className="tb-n" style={st?.noColor ? { color: st.noColor } : undefined}>
+          —
+        </span>
+      );
     }
     if (v === 'optional') {
-      return <span className="tb-o">Optional</span>;
+      return (
+        <span
+          className="tb-o"
+          style={{ ...elStyle(st?.cellText), ...(st?.optColor ? { color: st.optColor } : null) }}
+        >
+          Optional
+        </span>
+      );
     }
-    return <span className="tb-o">{val}</span>;
+    return (
+      <span
+        className="tb-o"
+        style={{ ...elStyle(st?.cellText), ...(st?.optColor ? { color: st.optColor } : null) }}
+      >
+        {val}
+      </span>
+    );
   }
 
   return (
     <div className="pwr-page">
-      <section className="section section-light" id={sectionKey || 'amc-detail'} style={boxStyle(c.box)}>
-        <div className="container">
+      <section
+        className={`section section-light${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'amc-detail'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <div className="om-block-head reveal">
             <Eyebrow el={c.head?.eyebrow} />
             <Heading el={c.head?.title} as="h3" />
@@ -1221,31 +1627,41 @@ function PowerAmcTableSection({
             ) : null}
           </div>
 
-          <div className="amc-table reveal">
+          <div
+            className={`amc-table reveal${surfaceClass(c.tableStyle)}`}
+            style={surfaceCss(c.tableStyle)}
+          >
+            <SurfaceMedia s={c.tableStyle} />
             <div
               className="tb-row tb-head"
-              style={
-                columns.length !== 3
+              style={{
+                ...(columns.length !== 3
                   ? { gridTemplateColumns: `1.6fr repeat(${columns.length}, 1fr)` }
-                  : undefined
-              }
+                  : null),
+                ...(st?.headerBg ? { background: st.headerBg } : null),
+              }}
             >
               <div className="tb-f" />
               {columns.map((col, ci) => (
-                <div key={ci}>{col}</div>
+                <div key={ci} style={elStyle(st?.headerText)}>
+                  {col}
+                </div>
               ))}
             </div>
             {rows.map((row, ri) => (
               <div
                 className="tb-row"
                 key={ri}
-                style={
-                  columns.length !== 3
+                style={{
+                  ...(columns.length !== 3
                     ? { gridTemplateColumns: `1.6fr repeat(${columns.length}, 1fr)` }
-                    : undefined
-                }
+                    : null),
+                  ...(st?.rowBorder ? { borderColor: st.rowBorder } : null),
+                }}
               >
-                <div className="tb-f">{row.feature}</div>
+                <div className="tb-f" style={elStyle(st?.featureText)}>
+                  {row.feature}
+                </div>
                 {columns.map((_, ci) => (
                   <div key={ci}>{renderCell(row.values?.[ci])}</div>
                 ))}
@@ -1273,30 +1689,69 @@ function PowerSolutionsSection({
 }) {
   const c = withPowerDefaults<PowerSolutionsContent>('power_solutions', content);
   const cards = (c.cards || []).filter((card) => !card.hidden);
+  const st = c.styles;
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
+  const iconBoxStyle: CSSProperties | undefined =
+    st?.iconBg || st?.iconColor || st?.iconRadius
+      ? {
+          ...(st.iconBg ? { background: st.iconBg } : null),
+          ...(st.iconColor ? { color: st.iconColor } : null),
+          ...(st.iconRadius ? { borderRadius: st.iconRadius } : null),
+        }
+      : undefined;
 
   return (
     <div className="pwr-page">
-      <section className="section section-light" id={sectionKey || 'solutions'} style={boxStyle(c.box)}>
-        <div className="container">
+      <section
+        className={`section section-light${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'solutions'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionHead head={c.head} />
-          <div className="pg-grid">
+          <div className="pg-grid" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
             {cards.map((card, i) => {
               const pc = card.accentColor || 'var(--orange)';
+              const iconImg = mediaSrc(card.iconImage);
               return (
                 <article
                   key={i}
-                  className="pg reveal"
-                  style={{ ['--pc' as string]: pc, ['--accent' as string]: pc }}
+                  className={`pg reveal${surfaceClass(c.cardStyle)}`}
+                  style={{
+                    ['--pc' as string]: pc,
+                    ['--accent' as string]: pc,
+                    ...surfaceCss(c.cardStyle, {
+                      bgImage: card.bgImage,
+                      bgGradient: card.bgGradient,
+                    }),
+                  }}
                 >
+                  <SurfaceMedia s={c.cardStyle} />
                   <div className="pg-top">
-                    <PwrIcon svg={card.icon} className="pg-ico" />
-                    <span className="pg-n">{card.num || String(i + 1).padStart(2, '0')}</span>
+                    {iconImg ? (
+                      <span className="pg-ico" style={iconBoxStyle}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={iconImg} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      </span>
+                    ) : (
+                      <PwrIcon svg={card.icon} className="pg-ico" />
+                    )}
+                    <span className="pg-n" style={elStyle(st?.num)}>
+                      {card.num || String(i + 1).padStart(2, '0')}
+                    </span>
                   </div>
-                  <h3>{card.title}</h3>
+                  <h3 style={elStyle(st?.title)}>{card.title}</h3>
                   {card.bullets?.length ? (
                     <ul className="tick-list">
                       {card.bullets.map((b, bi) => (
-                        <li key={bi}>{b}</li>
+                        <li key={bi} style={elStyle(st?.bullet)}>
+                          {b}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
@@ -1324,18 +1779,36 @@ function PowerExpertiseSection({
 }) {
   const c = withPowerDefaults<PowerExpertiseContent>('power_expertise', content);
   const cards = (c.cards || []).filter((card) => !card.hidden);
+  const st = c.styles;
+  const photoVid = mediaSrc(c.photoVideo);
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
+  const photoFigureStyle: CSSProperties = {
+    ...(c.photoRadius ? { borderRadius: c.photoRadius } : null),
+    ...(c.photoBorder ? { border: c.photoBorder } : null),
+    ...(c.photoShadow ? { boxShadow: c.photoShadow } : null),
+  };
+  const photoMediaStyle: CSSProperties = {
+    ...(c.photoFit ? { objectFit: c.photoFit } : null),
+    ...(c.photoPosition ? { objectPosition: c.photoPosition } : null),
+    ...(c.photoFilter ? { filter: c.photoFilter } : null),
+  };
 
   return (
     <div className="pwr-page">
       <section
-        className="section expertise-section ups-exp"
+        className={`section expertise-section ups-exp${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
         id={sectionKey || 'expertise'}
         style={{
           ['--sec-img' as string]: resolveBgImgVar(c.bgImage),
           ...boxStyle(c.box),
         }}
+        {...boxDataAttrs(c.box)}
       >
-        <div className="container">
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <div className="uexp">
             <div className="uexp-left">
               <Eyebrow el={c.eyebrow} />
@@ -1343,20 +1816,49 @@ function PowerExpertiseSection({
               {c.description && !c.description.style?.hidden && c.description.text ? (
                 <p style={elementCss(c.description.style)}>{c.description.text}</p>
               ) : null}
-              {!c.photoHidden && c.photo ? (
-                <figure className="uexp-photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.photo} alt={c.photoAlt || ''} />
-                  {c.photoCaption ? <figcaption>{c.photoCaption}</figcaption> : null}
+              {!c.photoHidden && (photoVid || c.photo) ? (
+                <figure
+                  className="uexp-photo"
+                  style={Object.keys(photoFigureStyle).length ? photoFigureStyle : undefined}
+                >
+                  {photoVid ? (
+                    <video
+                      src={photoVid}
+                      poster={mediaSrc(c.photo) || undefined}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      style={Object.keys(photoMediaStyle).length ? photoMediaStyle : undefined}
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={mediaSrc(c.photo)}
+                      alt={c.photoAlt || ''}
+                      style={Object.keys(photoMediaStyle).length ? photoMediaStyle : undefined}
+                    />
+                  )}
+                  {c.photoOverlay ? (
+                    <span className="uexp-photo-overlay" aria-hidden="true" style={{ background: c.photoOverlay }} />
+                  ) : null}
+                  {c.photoCaption ? (
+                    <figcaption style={elStyle(st?.caption)}>{c.photoCaption}</figcaption>
+                  ) : null}
                 </figure>
               ) : null}
             </div>
-            <div className="uexp-grid">
+            <div className="uexp-grid" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
               {cards.map((card, i) => (
-                <div className="eo reveal" key={i}>
-                  <span>{card.num || String(i + 1).padStart(2, '0')}</span>
-                  <h4>{card.title}</h4>
-                  <p>{card.description}</p>
+                <div
+                  className={`eo reveal${surfaceClass(c.cardStyle)}`}
+                  key={i}
+                  style={surfaceCss(c.cardStyle)}
+                >
+                  <SurfaceMedia s={c.cardStyle} />
+                  <span style={elStyle(st?.cardNum)}>{card.num || String(i + 1).padStart(2, '0')}</span>
+                  <h4 style={elStyle(st?.cardTitle)}>{card.title}</h4>
+                  <p style={elStyle(st?.cardDesc)}>{card.description}</p>
                 </div>
               ))}
             </div>
@@ -1365,7 +1867,9 @@ function PowerExpertiseSection({
           {c.techChips?.length ? (
             <div className="tech-strip uexp-tech">
               {c.techChips.map((chip, i) => (
-                <span key={i}>{chip}</span>
+                <span key={i} style={elStyle(st?.chip)}>
+                  {chip}
+                </span>
               ))}
             </div>
           ) : null}
@@ -1392,24 +1896,49 @@ function PowerIndustriesSection({
   const items = c.items || [];
   const loop = [...items, ...items];
   const dur = Math.max(15, Number(c.durationSec) || 80);
+  const st = c.styles;
+  const pillInline: CSSProperties | undefined =
+    st?.pill || st?.pillShadow
+      ? {
+          ...elStyle(st?.pill),
+          ...(st?.pillShadow ? { boxShadow: st.pillShadow } : null),
+        }
+      : undefined;
+  const marqueeClasses = [
+    'marquee',
+    c.direction === 'right' ? 'pwr-marquee-rev' : '',
+    c.pauseOnHover === false ? 'pwr-marquee-no-pause' : '',
+    c.maskFade === false ? 'pwr-marquee-no-mask' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="pwr-page">
       <section
-        className="section industries-section"
+        className={`section industries-section${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
         id={sectionKey || 'industries'}
         style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
       >
-        <div className="container">
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionHead head={c.head} />
         </div>
         {items.length ? (
-          <div className="marquee">
-            <div className="marquee-track" style={{ ['--dur' as string]: `${dur}s` }}>
+          <div className={marqueeClasses}>
+            <div
+              className="marquee-track"
+              style={{
+                ['--dur' as string]: `${dur}s`,
+                ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+              }}
+            >
               {loop.map((label, i) => (
                 <span
                   key={`${label}-${i}`}
                   className="ind-pill"
+                  style={pillInline}
                   aria-hidden={i >= items.length ? true : undefined}
                 >
                   <i />
@@ -1419,7 +1948,7 @@ function PowerIndustriesSection({
             </div>
           </div>
         ) : null}
-        <div className="container">
+        <div className="container" style={containerStyle(c.box)}>
           <PowerSectionCta cta={c.cta} />
         </div>
       </section>
@@ -1440,30 +1969,77 @@ function PowerCtaSection({
 }) {
   const c = withPowerDefaults<PowerCtaContent>('power_cta', content);
   const buttons = (c.buttons || []).filter((b) => b && !b.style?.hidden && b.label);
+  const hasGlass =
+    c.glassCard &&
+    Boolean(
+      c.glassCard.background ||
+        c.glassCard.bgGradient ||
+        c.glassCard.bgImage ||
+        c.glassCard.bgVideo ||
+        c.glassCard.border ||
+        c.glassCard.backdropBlur ||
+        c.glassCard.shadow
+    );
+  const alignStyle: CSSProperties | undefined =
+    c.align && c.align !== 'center' ? { textAlign: c.align } : undefined;
+  const actionsStyle: CSSProperties | undefined =
+    c.align === 'left'
+      ? { justifyContent: 'flex-start' }
+      : c.align === 'right'
+        ? { justifyContent: 'flex-end' }
+        : undefined;
+
+  const inner = (
+    <>
+      <Eyebrow el={c.eyebrow} />
+      <Heading el={c.title} as="h2" />
+      {c.body && !c.body.style?.hidden && c.body.text ? (
+        <p style={elementCss(c.body.style)}>{c.body.text}</p>
+      ) : null}
+      {buttons.length ? (
+        <div className="cta-actions" style={actionsStyle}>
+          {buttons.map((btn, i) => (
+            <a
+              key={i}
+              href={hrefOf(btn.href, '/contact')}
+              className={`btn ${btn.variant === 'ghost' ? 'btn-ghost' : 'btn-primary'}`}
+              style={elementCss(btn.style)}
+            >
+              {btn.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="pwr-page">
-      <section className="cta-band has-orbs" id={sectionKey || 'contact'} style={boxStyle(c.box)}>
+      <section
+        className={`cta-band has-orbs${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'contact'}
+        style={{ ...boxStyle(c.box), ...alignStyle }}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
         <GlowOrb orb={c.orb} />
-        <div className="container">
-          <Heading el={c.title} as="h2" />
-          {c.body && !c.body.style?.hidden && c.body.text ? (
-            <p style={elementCss(c.body.style)}>{c.body.text}</p>
-          ) : null}
-          {buttons.length ? (
-            <div className="cta-actions">
-              {buttons.map((btn, i) => (
-                <a
-                  key={i}
-                  href={hrefOf(btn.href, '/contact')}
-                  className={`btn ${btn.variant === 'ghost' ? 'btn-ghost' : 'btn-primary'}`}
-                  style={elementCss(btn.style)}
-                >
-                  {btn.label}
-                </a>
-              ))}
+        <div className="container" style={containerStyle(c.box)}>
+          {hasGlass ? (
+            <div
+              className={`pwr-cta-glass${surfaceClass(c.glassCard)}`}
+              style={{
+                ...(c.maxWidth ? { maxWidth: c.maxWidth } : null),
+                ...surfaceCss(c.glassCard),
+              }}
+            >
+              <SurfaceMedia s={c.glassCard} />
+              {inner}
             </div>
-          ) : null}
+          ) : c.maxWidth ? (
+            <div style={{ maxWidth: c.maxWidth, margin: '0 auto' }}>{inner}</div>
+          ) : (
+            inner
+          )}
         </div>
       </section>
     </div>

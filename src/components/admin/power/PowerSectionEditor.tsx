@@ -2,6 +2,8 @@
 
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
+  BgMediaGroup,
+  CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
   CtaListEditor,
@@ -9,15 +11,18 @@ import {
   Group,
   ListEditor,
   NumberInput,
+  SectionBoxGroup,
   SelectInput,
   StringListEditor,
+  StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type TextEl } from '@/lib/about-sections';
+import { svgMarkup, type CtaButton, type ElementStyle, type SectionBox, type TextEl } from '@/lib/about-sections';
+import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   POWER_GUIDE_ART_KEYS,
   POWER_GUIDE_ART_LABELS,
@@ -68,6 +73,7 @@ import {
   type PowerSizingModalConfig,
   type PowerSolutionCard,
   type PowerSolutionsContent,
+  type PowerSurfaceStyle,
 } from '@/lib/power-sections';
 
 const ICON_PREVIEW = 'lz-icon-preview';
@@ -104,6 +110,29 @@ function ImageField({
   hint?: string;
 }) {
   return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
+}
+
+function VideoField({
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  label: string;
+  value?: string;
+  onChange: (v: string) => void;
+  hint?: string;
+}) {
+  return (
+    <MediaPicker
+      label={label}
+      value={value || ''}
+      onChange={onChange}
+      kinds={['video']}
+      allowUpload
+      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
+    />
+  );
 }
 
 function SvgIconField({
@@ -152,30 +181,132 @@ function SvgIconField({
 }
 
 function BoxGroup({ value, onChange }: { value?: PowerBox; onChange: (v: PowerBox) => void }) {
-  const b = value || {};
+  const b: PowerBox = value || {};
   const set = (p: Partial<PowerBox>) => onChange({ ...b, ...p });
   return (
-    <Group title="Section spacing & background">
-      <div className="admin-form-grid">
+    <>
+      <SectionBoxGroup
+        value={b as SectionBox}
+        onChange={(next) =>
+          onChange({
+            ...b,
+            ...next,
+          })
+        }
+      />
+      <BgMediaGroup
+        title="Background image / video slideshow"
+        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
+        onChange={(bgMedia) => set({ bgMedia })}
+        withIndicators
+      />
+      <Group
+        title="Section theme tokens, fonts & glassmorphism"
+        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
+      >
+        <div className="admin-form-grid">
+          <ColorInput
+            label="Primary accent (--orange)"
+            value={b.accentPrimary || ''}
+            onChange={(accentPrimary) => set({ accentPrimary })}
+          />
+          <ColorInput
+            label="Secondary accent (--green)"
+            value={b.accentSecondary || ''}
+            onChange={(accentSecondary) => set({ accentSecondary })}
+          />
+          <ColorInput
+            label="Highlight accent (--cyan)"
+            value={b.accentHighlight || ''}
+            onChange={(accentHighlight) => set({ accentHighlight })}
+          />
+          <TextInput
+            label="Glass backdrop blur"
+            value={b.glassBlur || ''}
+            onChange={(glassBlur) => set({ glassBlur })}
+            placeholder="e.g. 14px"
+          />
+          <TextInput
+            label="Display font family"
+            value={b.fontDisplay || ''}
+            onChange={(fontDisplay) => set({ fontDisplay })}
+            placeholder="e.g. 'Space Grotesk', sans-serif"
+          />
+          <TextInput
+            label="Body font family"
+            value={b.fontBody || ''}
+            onChange={(fontBody) => set({ fontBody })}
+            placeholder="e.g. 'Inter', sans-serif"
+          />
+          <TextInput
+            label="Mono font family"
+            value={b.fontMono || ''}
+            onChange={(fontMono) => set({ fontMono })}
+            placeholder="e.g. 'IBM Plex Mono', monospace"
+          />
+          <TextInput
+            label="Background shorthand (legacy override)"
+            value={b.bg || ''}
+            onChange={(bg) => set({ bg })}
+            placeholder="Optional raw CSS background"
+          />
+        </div>
+      </Group>
+    </>
+  );
+}
+
+function SurfaceGroup({
+  title,
+  description = 'Background color, gradient, image/video, border, radius, glass blur & hover',
+  value,
+  onChange,
+}: {
+  title: string;
+  description?: string;
+  value?: PowerSurfaceStyle;
+  onChange: (v: PowerSurfaceStyle) => void;
+}) {
+  const s: PowerSurfaceStyle = value || {};
+  const set = (p: Partial<PowerSurfaceStyle>) => onChange({ ...s, ...p });
+  return (
+    <Group title={title} description={description}>
+      <CardStyleFields
+        value={s}
+        onChange={(next) => onChange({ ...s, ...next })}
+        placeholders={{
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          radius: '16px',
+          padding: '1.5rem',
+          shadow: '0 20px 50px rgba(0,0,0,0.25)',
+        }}
+      />
+      <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
+        <ColorInput label="Text color" value={s.textColor || ''} onChange={(textColor) => set({ textColor })} />
         <TextInput
-          label="Custom background (CSS color or gradient)"
-          value={b.bg || ''}
-          onChange={(bg) => set({ bg })}
-          placeholder="Leave blank for section default"
+          label="Backdrop blur (glassmorphism)"
+          value={s.backdropBlur || ''}
+          onChange={(backdropBlur) => set({ backdropBlur })}
+          placeholder="e.g. 14px"
         />
-        <TextInput
-          label="Padding top"
-          value={b.paddingTop || ''}
-          onChange={(paddingTop) => set({ paddingTop })}
-          placeholder="e.g. 5rem"
+        <TextArea
+          label="Background gradient"
+          value={s.bgGradient || ''}
+          onChange={(bgGradient) => set({ bgGradient })}
+          rows={2}
+          placeholder="e.g. linear-gradient(135deg, rgba(15,31,61,0.9), rgba(10,22,40,0.7))"
         />
-        <TextInput
-          label="Padding bottom"
-          value={b.paddingBottom || ''}
-          onChange={(paddingBottom) => set({ paddingBottom })}
-          placeholder="e.g. 5rem"
+        <TextArea
+          label="Overlay gradient (above image/video)"
+          value={s.overlay || ''}
+          onChange={(overlay) => set({ overlay })}
+          rows={2}
+          placeholder="e.g. linear-gradient(180deg, rgba(4,10,20,0.2), rgba(4,10,20,0.75))"
         />
       </div>
+      <ImageField label="Surface background image" value={s.bgImage} onChange={(bgImage) => set({ bgImage })} />
+      <VideoField label="Surface background video" value={s.bgVideo} onChange={(bgVideo) => set({ bgVideo })} />
     </Group>
   );
 }
@@ -266,7 +397,22 @@ function CtaGroup({ value, onChange }: { value?: PowerCta; onChange: (v: PowerCt
       <div className="admin-form-grid">
         <TextInput label="Button label" value={c.label || ''} onChange={(label) => set({ label })} />
         <TextInput label="Link (href)" value={c.href || ''} onChange={(href) => set({ href })} placeholder="#contact" />
+        <SelectInput
+          label="Button variant"
+          value={c.variant || 'primary'}
+          onChange={(variant) => set({ variant: variant === 'ghost' ? 'ghost' : 'primary' })}
+          options={[
+            { value: 'primary', label: 'Primary (filled)' },
+            { value: 'ghost', label: 'Ghost (outline)' },
+          ]}
+        />
       </div>
+      <StyleEditor
+        title="Button typography & style"
+        value={c.style}
+        onChange={(style: ElementStyle) => set({ style })}
+        allowHide={false}
+      />
     </Group>
   );
 }
@@ -430,9 +576,40 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
                 }))}
               />
               <ImageField
-                label="Custom background photo (overrides SVG if set)"
+                label="Custom slide photo (overrides SVG if set)"
                 value={s.image}
                 onChange={(image) => patch({ ...s, image })}
+              />
+              <VideoField
+                label="Custom slide video (overrides photo/SVG if set)"
+                value={s.video}
+                onChange={(video) => patch({ ...s, video })}
+              />
+              <SelectInput
+                label="Slide media fit"
+                value={s.artFit || 'cover'}
+                onChange={(artFit) => patch({ ...s, artFit: artFit === 'contain' ? 'contain' : 'cover' })}
+                options={[
+                  { value: 'cover', label: 'Cover (fill frame)' },
+                  { value: 'contain', label: 'Contain (show full)' },
+                ]}
+              />
+              <ImageField
+                label="Per-slide full-bleed background image (optional)"
+                value={s.bgImage}
+                onChange={(bgImage) => patch({ ...s, bgImage })}
+              />
+              <VideoField
+                label="Per-slide full-bleed background video (optional)"
+                value={s.bgVideo}
+                onChange={(bgVideo) => patch({ ...s, bgVideo })}
+              />
+              <TextArea
+                label="Per-slide background overlay gradient (optional)"
+                value={s.bgOverlay || ''}
+                onChange={(bgOverlay) => patch({ ...s, bgOverlay })}
+                rows={2}
+                placeholder="e.g. linear-gradient(105deg, rgba(10,22,40,0.9), rgba(10,22,40,0.45))"
               />
               <TextArea
                 label="Custom background SVG (optional)"
@@ -473,6 +650,16 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
           label="Custom diagram image (overrides built-in animated UPS SVG)"
           value={panel.customImage}
           onChange={(customImage) => setPanel({ customImage })}
+        />
+        <VideoField
+          label="Custom diagram video (overrides image/SVG if set)"
+          value={panel.customVideo}
+          onChange={(customVideo) => setPanel({ customVideo })}
+        />
+        <ColorInput
+          label="Panel accent color"
+          value={panel.accentColor || ''}
+          onChange={(accentColor) => setPanel({ accentColor })}
         />
         <TextArea
           label="Custom diagram SVG (optional)"
@@ -537,6 +724,88 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
           )}
         />
       </Group>
+
+      <SurfaceGroup
+        title="Live UPS Panel surface & glassmorphism"
+        value={c.panelStyle}
+        onChange={(panelStyle) => set({ panelStyle })}
+      />
+
+      <Group
+        title="Hero element typography & styling"
+        description="Font, desktop/mobile size, weight, color, spacing & box overrides for every hero element"
+      >
+        <StyleEditor
+          title="Slide pill / badge"
+          value={c.styles?.pill}
+          onChange={(pill) => set({ styles: { ...c.styles, pill } })}
+        />
+        <StyleEditor
+          title="Hero headline (H1)"
+          value={c.styles?.title}
+          onChange={(title) => set({ styles: { ...c.styles, title } })}
+        />
+        <StyleEditor
+          title="Headline accent word"
+          value={c.styles?.titleAccent}
+          onChange={(titleAccent) => set({ styles: { ...c.styles, titleAccent } })}
+        />
+        <StyleEditor
+          title="Feature chips"
+          value={c.styles?.chip}
+          onChange={(chip) => set({ styles: { ...c.styles, chip } })}
+        />
+        <StyleEditor
+          title="Slide description"
+          value={c.styles?.description}
+          onChange={(description) => set({ styles: { ...c.styles, description } })}
+        />
+        <StyleEditor
+          title="Primary button"
+          value={c.styles?.primaryBtn}
+          onChange={(primaryBtn) => set({ styles: { ...c.styles, primaryBtn } })}
+        />
+        <StyleEditor
+          title="Secondary / sizing button"
+          value={c.styles?.sizingBtn}
+          onChange={(sizingBtn) => set({ styles: { ...c.styles, sizingBtn } })}
+        />
+        <StyleEditor
+          title="Text link"
+          value={c.styles?.textLink}
+          onChange={(textLink) => set({ styles: { ...c.styles, textLink } })}
+        />
+        <StyleEditor
+          title="Stat numbers"
+          value={c.styles?.statValue}
+          onChange={(statValue) => set({ styles: { ...c.styles, statValue } })}
+        />
+        <StyleEditor
+          title="Stat labels"
+          value={c.styles?.statLabel}
+          onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })}
+        />
+        <StyleEditor
+          title="Panel badge"
+          value={c.styles?.panelTitle}
+          onChange={(panelTitle) => set({ styles: { ...c.styles, panelTitle } })}
+        />
+        <StyleEditor
+          title="Panel live label"
+          value={c.styles?.panelLive}
+          onChange={(panelLive) => set({ styles: { ...c.styles, panelLive } })}
+        />
+        <StyleEditor
+          title="Panel reading labels"
+          value={c.styles?.readingLabel}
+          onChange={(readingLabel) => set({ styles: { ...c.styles, readingLabel } })}
+        />
+        <StyleEditor
+          title="Panel reading values"
+          value={c.styles?.readingValue}
+          onChange={(readingValue) => set({ styles: { ...c.styles, readingValue } })}
+        />
+      </Group>
     </>
   );
 }
@@ -587,6 +856,28 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
                 />
               </div>
               <SvgIconField value={l.icon} onChange={(icon) => patch({ ...l, icon })} />
+              <ImageField
+                label="Custom icon image (optional, overrides SVG)"
+                value={l.iconImage}
+                onChange={(iconImage) => patch({ ...l, iconImage })}
+              />
+              <ImageField
+                label="Per-card background image (optional)"
+                value={l.bgImage}
+                onChange={(bgImage) => patch({ ...l, bgImage })}
+              />
+              <div className="admin-form-grid">
+                <TextInput
+                  label="Per-card background gradient"
+                  value={l.bgGradient || ''}
+                  onChange={(bgGradient) => patch({ ...l, bgGradient })}
+                />
+                <ColorInput
+                  label="Per-card text color"
+                  value={l.textColor || ''}
+                  onChange={(textColor) => patch({ ...l, textColor })}
+                />
+              </div>
               <StringListEditor
                 label="Tick-list bullets"
                 items={l.bullets || []}
@@ -594,6 +885,72 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
               />
             </>
           )}
+        />
+      </Group>
+      <Group title="Grid layout & card styling">
+        <div className="admin-form-grid">
+          <NumberInput
+            label="Desktop columns"
+            value={c.columns}
+            onChange={(columns) => set({ columns })}
+            min={1}
+            max={6}
+            placeholder="3"
+          />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.6rem" />
+          <ColorInput
+            label="Icon box background"
+            value={c.styles?.iconBg || ''}
+            onChange={(iconBg) => set({ styles: { ...c.styles, iconBg } })}
+          />
+          <ColorInput
+            label="Icon color"
+            value={c.styles?.iconColor || ''}
+            onChange={(iconColor) => set({ styles: { ...c.styles, iconColor } })}
+          />
+          <TextInput
+            label="Icon box radius"
+            value={c.styles?.iconRadius || ''}
+            onChange={(iconRadius) => set({ styles: { ...c.styles, iconRadius } })}
+            placeholder="e.g. 14px"
+          />
+        </div>
+      </Group>
+      <SurfaceGroup
+        title="Lane card surface (bg, gradient, image/video, blur, hover)"
+        value={c.cardStyle}
+        onChange={(cardStyle) => set({ cardStyle })}
+      />
+      <Group title="Lane element typography & styling">
+        <StyleEditor
+          title="Lane number"
+          value={c.styles?.num}
+          onChange={(num) => set({ styles: { ...c.styles, num } })}
+        />
+        <StyleEditor
+          title="Lane title"
+          value={c.styles?.title}
+          onChange={(title) => set({ styles: { ...c.styles, title } })}
+        />
+        <StyleEditor
+          title="Lane subtitle"
+          value={c.styles?.subtitle}
+          onChange={(subtitle) => set({ styles: { ...c.styles, subtitle } })}
+        />
+        <StyleEditor
+          title="Bullet items"
+          value={c.styles?.bullet}
+          onChange={(bullet) => set({ styles: { ...c.styles, bullet } })}
+        />
+        <StyleEditor
+          title="Card link"
+          value={c.styles?.link}
+          onChange={(link) => set({ styles: { ...c.styles, link } })}
+        />
+        <StyleEditor
+          title="Helper note text"
+          value={c.styles?.note}
+          onChange={(note) => set({ styles: { ...c.styles, note } })}
         />
       </Group>
       <Group title="Bottom helper note">
@@ -614,6 +971,11 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
           rows={2}
         />
       </Group>
+      <SurfaceGroup
+        title="Helper note box surface"
+        value={c.noteStyle}
+        onChange={(noteStyle) => set({ noteStyle })}
+      />
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -786,6 +1148,59 @@ function PowerE2eEditor({ content: c, onChange }: EditorProps<PowerE2eContent>) 
           onChange={(promisePoints) => set({ promisePoints })}
         />
       </Group>
+
+      <SurfaceGroup
+        title="Step card / active panel surface"
+        value={c.cardStyle}
+        onChange={(cardStyle) => set({ cardStyle })}
+      />
+      <SurfaceGroup
+        title="Promise bar surface"
+        value={c.promiseStyle}
+        onChange={(promiseStyle) => set({ promiseStyle })}
+      />
+      <Group title="Step & promise typography & styling">
+        <StyleEditor
+          title="Stat pill value"
+          value={c.styles?.statValue}
+          onChange={(statValue) => set({ styles: { ...c.styles, statValue } })}
+        />
+        <StyleEditor
+          title="Stat pill label"
+          value={c.styles?.statLabel}
+          onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })}
+        />
+        <StyleEditor
+          title="Step title"
+          value={c.styles?.stepTitle}
+          onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })}
+        />
+        <StyleEditor
+          title="Step description"
+          value={c.styles?.stepDesc}
+          onChange={(stepDesc) => set({ styles: { ...c.styles, stepDesc } })}
+        />
+        <StyleEditor
+          title="Dial detail chips"
+          value={c.styles?.chip}
+          onChange={(chip) => set({ styles: { ...c.styles, chip } })}
+        />
+        <StyleEditor
+          title="Stepper outcome callout"
+          value={c.styles?.getText}
+          onChange={(getText) => set({ styles: { ...c.styles, getText } })}
+        />
+        <StyleEditor
+          title="Promise heading"
+          value={c.styles?.promiseHeading}
+          onChange={(promiseHeading) => set({ styles: { ...c.styles, promiseHeading } })}
+        />
+        <StyleEditor
+          title="Promise items"
+          value={c.styles?.promiseItem}
+          onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })}
+        />
+      </Group>
     </>
   );
 }
@@ -872,6 +1287,20 @@ function PowerGuideEditor({ content: c, onChange }: EditorProps<PowerGuideConten
                 label="Custom photo (overrides illustration if set)"
                 value={it.image}
                 onChange={(image) => patch({ ...it, image })}
+              />
+              <VideoField
+                label="Custom video (overrides photo/illustration if set)"
+                value={it.video}
+                onChange={(video) => patch({ ...it, video })}
+              />
+              <SelectInput
+                label="Media fit"
+                value={it.artFit || 'cover'}
+                onChange={(artFit) => patch({ ...it, artFit: artFit === 'contain' ? 'contain' : 'cover' })}
+                options={[
+                  { value: 'cover', label: 'Cover' },
+                  { value: 'contain', label: 'Contain' },
+                ]}
               />
               <TextArea
                 label="Custom illustration SVG (optional)"
@@ -1002,6 +1431,94 @@ function PowerGuideEditor({ content: c, onChange }: EditorProps<PowerGuideConten
         />
       </Group>
 
+      <SurfaceGroup
+        title="Guide stage panel surface"
+        value={c.stageStyle}
+        onChange={(stageStyle) => set({ stageStyle })}
+      />
+      <SurfaceGroup
+        title="Sizing banner surface (bg, gradient, image/video, blur)"
+        value={c.bannerStyle}
+        onChange={(bannerStyle) => set({ bannerStyle })}
+      />
+      <SurfaceGroup
+        title="Sizing calculator modal surface"
+        value={c.modalStyle}
+        onChange={(modalStyle) => set({ modalStyle })}
+      />
+      <Group title="Guide & sizer element typography & styling">
+        <StyleEditor
+          title="Sidebar tab title"
+          value={c.styles?.tabTitle}
+          onChange={(tabTitle) => set({ styles: { ...c.styles, tabTitle } })}
+        />
+        <StyleEditor
+          title="Sidebar tab subtitle"
+          value={c.styles?.tabSubtitle}
+          onChange={(tabSubtitle) => set({ styles: { ...c.styles, tabSubtitle } })}
+        />
+        <StyleEditor
+          title="Art badge"
+          value={c.styles?.badge}
+          onChange={(badge) => set({ styles: { ...c.styles, badge } })}
+        />
+        <StyleEditor
+          title="Detail kicker"
+          value={c.styles?.kicker}
+          onChange={(kicker) => set({ styles: { ...c.styles, kicker } })}
+        />
+        <StyleEditor
+          title="Detail title"
+          value={c.styles?.title}
+          onChange={(title) => set({ styles: { ...c.styles, title } })}
+        />
+        <StyleEditor
+          title="Detail description"
+          value={c.styles?.description}
+          onChange={(description) => set({ styles: { ...c.styles, description } })}
+        />
+        <StyleEditor
+          title="Spec labels"
+          value={c.styles?.specLabel}
+          onChange={(specLabel) => set({ styles: { ...c.styles, specLabel } })}
+        />
+        <StyleEditor
+          title="Spec values"
+          value={c.styles?.specValue}
+          onChange={(specValue) => set({ styles: { ...c.styles, specValue } })}
+        />
+        <StyleEditor
+          title="Footer tags"
+          value={c.styles?.tag}
+          onChange={(tag) => set({ styles: { ...c.styles, tag } })}
+        />
+        <StyleEditor
+          title="Item CTA button"
+          value={c.styles?.itemCta}
+          onChange={(itemCta) => set({ styles: { ...c.styles, itemCta } })}
+        />
+        <StyleEditor
+          title="Sizer banner heading"
+          value={c.styles?.bannerTitle}
+          onChange={(bannerTitle) => set({ styles: { ...c.styles, bannerTitle } })}
+        />
+        <StyleEditor
+          title="Sizer banner description"
+          value={c.styles?.bannerDesc}
+          onChange={(bannerDesc) => set({ styles: { ...c.styles, bannerDesc } })}
+        />
+        <StyleEditor
+          title="Sizer banner highlight chips"
+          value={c.styles?.bannerPoint}
+          onChange={(bannerPoint) => set({ styles: { ...c.styles, bannerPoint } })}
+        />
+        <StyleEditor
+          title="Sizer banner button"
+          value={c.styles?.bannerBtn}
+          onChange={(bannerBtn) => set({ styles: { ...c.styles, bannerBtn } })}
+        />
+      </Group>
+
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -1063,6 +1580,56 @@ function PowerAmcTableEditor({ content: c, onChange }: EditorProps<PowerAmcTable
           }}
         />
       </Group>
+      <SurfaceGroup
+        title="Table container surface"
+        value={c.tableStyle}
+        onChange={(tableStyle) => set({ tableStyle })}
+      />
+      <Group title="Table colors & typography">
+        <div className="admin-form-grid">
+          <ColorInput
+            label="Header row background"
+            value={c.styles?.headerBg || ''}
+            onChange={(headerBg) => set({ styles: { ...c.styles, headerBg } })}
+          />
+          <ColorInput
+            label="Included check color"
+            value={c.styles?.yesColor || ''}
+            onChange={(yesColor) => set({ styles: { ...c.styles, yesColor } })}
+          />
+          <ColorInput
+            label="Optional / custom text color"
+            value={c.styles?.optColor || ''}
+            onChange={(optColor) => set({ styles: { ...c.styles, optColor } })}
+          />
+          <ColorInput
+            label="Excluded dash color"
+            value={c.styles?.noColor || ''}
+            onChange={(noColor) => set({ styles: { ...c.styles, noColor } })}
+          />
+          <TextInput
+            label="Row divider border color"
+            value={c.styles?.rowBorder || ''}
+            onChange={(rowBorder) => set({ styles: { ...c.styles, rowBorder } })}
+            placeholder="e.g. rgba(10,22,40,0.08)"
+          />
+        </div>
+        <StyleEditor
+          title="Column header text"
+          value={c.styles?.headerText}
+          onChange={(headerText) => set({ styles: { ...c.styles, headerText } })}
+        />
+        <StyleEditor
+          title="Feature column text"
+          value={c.styles?.featureText}
+          onChange={(featureText) => set({ styles: { ...c.styles, featureText } })}
+        />
+        <StyleEditor
+          title="Value cell text"
+          value={c.styles?.cellText}
+          onChange={(cellText) => set({ styles: { ...c.styles, cellText } })}
+        />
+      </Group>
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -1099,6 +1666,21 @@ function PowerSolutionsEditor({ content: c, onChange }: EditorProps<PowerSolutio
                 <TextInput label="Title" value={card.title || ''} onChange={(title) => patch({ ...card, title })} />
               </div>
               <SvgIconField value={card.icon} onChange={(icon) => patch({ ...card, icon })} />
+              <ImageField
+                label="Custom icon image (optional, overrides SVG)"
+                value={card.iconImage}
+                onChange={(iconImage) => patch({ ...card, iconImage })}
+              />
+              <ImageField
+                label="Per-card background image (optional)"
+                value={card.bgImage}
+                onChange={(bgImage) => patch({ ...card, bgImage })}
+              />
+              <TextInput
+                label="Per-card background gradient (optional)"
+                value={card.bgGradient || ''}
+                onChange={(bgGradient) => patch({ ...card, bgGradient })}
+              />
               <StringListEditor
                 label="Bullet items"
                 items={card.bullets || []}
@@ -1106,6 +1688,57 @@ function PowerSolutionsEditor({ content: c, onChange }: EditorProps<PowerSolutio
               />
             </>
           )}
+        />
+      </Group>
+      <Group title="Grid layout & icon styling">
+        <div className="admin-form-grid">
+          <NumberInput
+            label="Desktop columns"
+            value={c.columns}
+            onChange={(columns) => set({ columns })}
+            min={1}
+            max={6}
+            placeholder="3"
+          />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.6rem" />
+          <ColorInput
+            label="Icon background"
+            value={c.styles?.iconBg || ''}
+            onChange={(iconBg) => set({ styles: { ...c.styles, iconBg } })}
+          />
+          <ColorInput
+            label="Icon color"
+            value={c.styles?.iconColor || ''}
+            onChange={(iconColor) => set({ styles: { ...c.styles, iconColor } })}
+          />
+          <TextInput
+            label="Icon radius"
+            value={c.styles?.iconRadius || ''}
+            onChange={(iconRadius) => set({ styles: { ...c.styles, iconRadius } })}
+            placeholder="e.g. 14px"
+          />
+        </div>
+      </Group>
+      <SurfaceGroup
+        title="Solution card surface"
+        value={c.cardStyle}
+        onChange={(cardStyle) => set({ cardStyle })}
+      />
+      <Group title="Solution card typography & styling">
+        <StyleEditor
+          title="Card number"
+          value={c.styles?.num}
+          onChange={(num) => set({ styles: { ...c.styles, num } })}
+        />
+        <StyleEditor
+          title="Card title"
+          value={c.styles?.title}
+          onChange={(title) => set({ styles: { ...c.styles, title } })}
+        />
+        <StyleEditor
+          title="Bullet items"
+          value={c.styles?.bullet}
+          onChange={(bullet) => set({ styles: { ...c.styles, bullet } })}
         />
       </Group>
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
@@ -1142,12 +1775,60 @@ function PowerExpertiseEditor({ content: c, onChange }: EditorProps<PowerExperti
           label="Show photo figure"
         />
         <ImageField label="Inspection photo" value={c.photo} onChange={(photo) => set({ photo })} />
+        <VideoField
+          label="Inspection video (optional, overrides photo)"
+          value={c.photoVideo}
+          onChange={(photoVideo) => set({ photoVideo })}
+        />
         <div className="admin-form-grid">
           <TextInput label="Photo alt text" value={c.photoAlt || ''} onChange={(photoAlt) => set({ photoAlt })} />
           <TextInput
             label="Photo caption"
             value={c.photoCaption || ''}
             onChange={(photoCaption) => set({ photoCaption })}
+          />
+          <SelectInput
+            label="Media fit"
+            value={c.photoFit || 'cover'}
+            onChange={(photoFit) => set({ photoFit: photoFit === 'contain' ? 'contain' : 'cover' })}
+            options={[
+              { value: 'cover', label: 'Cover' },
+              { value: 'contain', label: 'Contain' },
+            ]}
+          />
+          <TextInput
+            label="Focus position"
+            value={c.photoPosition || ''}
+            onChange={(photoPosition) => set({ photoPosition })}
+            placeholder="e.g. center, 50% 30%"
+          />
+          <TextInput
+            label="Frame border radius"
+            value={c.photoRadius || ''}
+            onChange={(photoRadius) => set({ photoRadius })}
+            placeholder="e.g. 16px"
+          />
+          <TextInput
+            label="Frame border"
+            value={c.photoBorder || ''}
+            onChange={(photoBorder) => set({ photoBorder })}
+            placeholder="e.g. 1px solid rgba(255,255,255,0.18)"
+          />
+          <TextInput
+            label="Frame shadow"
+            value={c.photoShadow || ''}
+            onChange={(photoShadow) => set({ photoShadow })}
+          />
+          <TextInput
+            label="CSS filter"
+            value={c.photoFilter || ''}
+            onChange={(photoFilter) => set({ photoFilter })}
+            placeholder="e.g. contrast(1.08) saturate(1.1)"
+          />
+          <TextInput
+            label="Overlay gradient"
+            value={c.photoOverlay || ''}
+            onChange={(photoOverlay) => set({ photoOverlay })}
           />
         </div>
         <TextInput
@@ -1190,6 +1871,51 @@ function PowerExpertiseEditor({ content: c, onChange }: EditorProps<PowerExperti
           onChange={(techChips) => set({ techChips })}
         />
       </Group>
+      <Group title="Grid layout">
+        <div className="admin-form-grid">
+          <NumberInput
+            label="Desktop columns"
+            value={c.columns}
+            onChange={(columns) => set({ columns })}
+            min={1}
+            max={6}
+            placeholder="3"
+          />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.2rem" />
+        </div>
+      </Group>
+      <SurfaceGroup
+        title="Expertise card surface"
+        value={c.cardStyle}
+        onChange={(cardStyle) => set({ cardStyle })}
+      />
+      <Group title="Expertise element typography & styling">
+        <StyleEditor
+          title="Photo caption"
+          value={c.styles?.caption}
+          onChange={(caption) => set({ styles: { ...c.styles, caption } })}
+        />
+        <StyleEditor
+          title="Card number"
+          value={c.styles?.cardNum}
+          onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })}
+        />
+        <StyleEditor
+          title="Card title"
+          value={c.styles?.cardTitle}
+          onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })}
+        />
+        <StyleEditor
+          title="Card description"
+          value={c.styles?.cardDesc}
+          onChange={(cardDesc) => set({ styles: { ...c.styles, cardDesc } })}
+        />
+        <StyleEditor
+          title="Technology strip chips"
+          value={c.styles?.chip}
+          onChange={(chip) => set({ styles: { ...c.styles, chip } })}
+        />
+      </Group>
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -1206,17 +1932,54 @@ function PowerIndustriesEditor({ content: c, onChange }: EditorProps<PowerIndust
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
       <Group title="Scrolling industry pills" open>
-        <NumberInput
-          label="Marquee loop duration (seconds)"
-          value={c.durationSec ?? 80}
-          onChange={(durationSec) => set({ durationSec: durationSec ?? 80 })}
-          min={15}
-          step={5}
-        />
+        <div className="admin-form-grid">
+          <NumberInput
+            label="Marquee loop duration (seconds)"
+            value={c.durationSec ?? 80}
+            onChange={(durationSec) => set({ durationSec: durationSec ?? 80 })}
+            min={15}
+            step={5}
+          />
+          <SelectInput
+            label="Scroll direction"
+            value={c.direction || 'left'}
+            onChange={(direction) => set({ direction: direction === 'right' ? 'right' : 'left' })}
+            options={[
+              { value: 'left', label: 'Right → Left (default)' },
+              { value: 'right', label: 'Left → Right (reverse)' },
+            ]}
+          />
+          <TextInput label="Gap between pills" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 0.9rem" />
+          <Field label="Marquee options">
+            <Toggle
+              label="Pause on hover"
+              checked={c.pauseOnHover !== false}
+              onChange={(pauseOnHover) => set({ pauseOnHover })}
+            />
+            <Toggle
+              label="Edge fade mask"
+              checked={c.maskFade !== false}
+              onChange={(maskFade) => set({ maskFade })}
+            />
+          </Field>
+        </div>
         <StringListEditor
           label="Industries"
           items={c.items || []}
           onChange={(items) => set({ items })}
+        />
+      </Group>
+      <Group title="Industry pill typography & styling">
+        <TextInput
+          label="Pill shadow"
+          value={c.styles?.pillShadow || ''}
+          onChange={(pillShadow) => set({ styles: { ...c.styles, pillShadow } })}
+          placeholder="e.g. 0 8px 24px rgba(10,22,40,0.08)"
+        />
+        <StyleEditor
+          title="Pill font, colors, border & padding"
+          value={c.styles?.pill}
+          onChange={(pill) => set({ styles: { ...c.styles, pill } })}
         />
       </Group>
       <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
@@ -1236,7 +1999,28 @@ function PowerCtaEditor({ content: c, onChange }: EditorProps<PowerCtaContent>) 
       <Group title="Glow orb">
         <OrbFields value={c.orb} onChange={(orb) => set({ orb })} />
       </Group>
-      <Group title="Heading & copy" open>
+      <Group title="Layout & heading & copy" open>
+        <div className="admin-form-grid">
+          <SelectInput
+            label="Alignment"
+            value={c.align || 'center'}
+            onChange={(align) =>
+              set({ align: align === 'left' || align === 'right' ? align : 'center' })
+            }
+            options={[
+              { value: 'center', label: 'Centered' },
+              { value: 'left', label: 'Left aligned' },
+              { value: 'right', label: 'Right aligned' },
+            ]}
+          />
+          <TextInput
+            label="Content max-width"
+            value={c.maxWidth || ''}
+            onChange={(maxWidth) => set({ maxWidth })}
+            placeholder="e.g. 880px"
+          />
+        </div>
+        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
         <TextElementEditor
           label="Heading"
           multiline
@@ -1250,6 +2034,12 @@ function PowerCtaEditor({ content: c, onChange }: EditorProps<PowerCtaContent>) 
           onChange={(body) => set({ body: body as TextEl })}
         />
       </Group>
+      <SurfaceGroup
+        title="Optional glassmorphic inner card"
+        description="Leave empty for the default open band; set blur/border/gradient for a futuristic glass card"
+        value={c.glassCard}
+        onChange={(glassCard) => set({ glassCard })}
+      />
       <Group title="Action buttons" open>
         <CtaListEditor
           value={(c.buttons || []) as CtaButton[]}
