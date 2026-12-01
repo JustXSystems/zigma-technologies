@@ -1,9 +1,11 @@
 import {
   ABOUT_ICON_PRESETS,
   type CtaButton,
+  type ElementStyle,
   type SectionBox,
   type TextEl,
 } from '@/lib/about-sections';
+import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 import { SOLAR_INVERTER_FLOW_SVG, SOLAR_TYPE_ILLUSTRATIONS } from '@/lib/solar-illustrations';
 
 /**
@@ -72,8 +74,26 @@ export type SolarOrb = {
   opacity?: string;
 };
 
-/** Optional per-section look overrides; only background, text color, padding and borders are used. */
-export type SolarBox = SectionBox;
+/** Optional per-section look overrides: full SectionBox (bgColor, bgGradient, bgImage, bgVideo, pattern, orbs, padding) + multi-slide bgMedia + futuristic theme tokens. */
+export type SolarBox = SectionBox & {
+  bgMedia?: LegacyBgMedia;
+  accentPrimary?: string;
+  accentSecondary?: string;
+  accentHighlight?: string;
+  fontDisplay?: string;
+  fontBody?: string;
+  fontMono?: string;
+  glassBlur?: string;
+};
+
+export type SolarSurfaceStyle = LegacyCardStyle & {
+  bgGradient?: string;
+  bgImage?: string;
+  bgVideo?: string;
+  overlay?: string;
+  textColor?: string;
+  backdropBlur?: string;
+};
 
 /* ------------------------------------------------------------------ */
 /* Section content shapes                                              */
@@ -83,6 +103,10 @@ export type SolarHeroSlide = {
   hidden?: boolean;
   /** Full-bleed background image of this slide */
   image: string;
+  /** Optional looping background video for this slide (overrides image; image becomes poster) */
+  video?: string;
+  /** Optional object-position for slide image/video */
+  position?: string;
   eyebrow: string;
   title: TextEl;
   /** Words under the heading, joined by the separator (the last one gets the pink gradient) */
@@ -107,6 +131,13 @@ export type SolarHeroNode = {
 
 export type SolarHeroStat = { hidden?: boolean; icon: string; value: string; label: string };
 
+export type SolarHeroStyles = {
+  eyebrow?: ElementStyle;
+  words?: ElementStyle;
+  statValue?: ElementStyle;
+  statLabel?: ElementStyle;
+};
+
 export type SolarHeroContent = {
   section: SolarBox;
   slides: SolarHeroSlide[];
@@ -119,6 +150,7 @@ export type SolarHeroContent = {
   shade?: string;
   nodes: { hidden?: boolean; ariaLabel: string; arc: string; items: SolarHeroNode[] };
   stats: { hidden?: boolean; items: SolarHeroStat[] };
+  styles?: SolarHeroStyles;
 };
 
 export type SolarPillarCard = {
@@ -126,12 +158,24 @@ export type SolarPillarCard = {
   accent: string;
   tag: string;
   icon: string;
+  iconImage?: string;
   title: string;
   sub: string;
   items: string[];
   linkLabel: string;
   linkHref: string;
   bgImage?: string;
+  bgGradient?: string;
+  textColor?: string;
+};
+
+export type SolarDeliveryStyles = {
+  tag?: ElementStyle;
+  title?: ElementStyle;
+  sub?: ElementStyle;
+  bullet?: ElementStyle;
+  link?: ElementStyle;
+  note?: ElementStyle;
 };
 
 export type SolarDeliveryContent = {
@@ -139,8 +183,18 @@ export type SolarDeliveryContent = {
   bgImage: string;
   head: SolarHead;
   cards: SolarPillarCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: SolarSurfaceStyle;
   note: { hidden?: boolean; strong: string; text: string };
+  noteStyle?: SolarSurfaceStyle;
+  styles?: SolarDeliveryStyles;
   ctas: CtaButton[];
+};
+
+export type SolarBannerStyles = {
+  num?: ElementStyle;
+  chip?: ElementStyle;
 };
 
 export type SolarBannerContent = {
@@ -158,6 +212,8 @@ export type SolarBannerContent = {
   body: TextEl;
   chips: string[];
   ctas: CtaButton[];
+  cardStyle?: SolarSurfaceStyle;
+  styles?: SolarBannerStyles;
 };
 
 export type SolarE2eVariant = 'timeline' | 'loop' | 'stepper';
@@ -197,6 +253,14 @@ export type SolarE2eContent = {
   stepper: { intervalSeconds?: number };
   autoplay?: boolean;
   promise: { hidden?: boolean; title: string; items: string[] };
+  cardStyle?: SolarSurfaceStyle;
+  promiseStyle?: SolarSurfaceStyle;
+  styles?: {
+    stepTitle?: ElementStyle;
+    stepBody?: ElementStyle;
+    promiseTitle?: ElementStyle;
+    promiseItem?: ElementStyle;
+  };
 };
 
 export type SolarTypeItem = {
@@ -209,6 +273,9 @@ export type SolarTypeItem = {
   ctaHref: string;
   /** Full <svg> illustration shown beside the accordion while this item is open */
   illustrationSvg: string;
+  /** Optional custom photo or video (overrides SVG illustration when set) */
+  image?: string;
+  video?: string;
 };
 
 export type SolarTypesContent = {
@@ -221,6 +288,14 @@ export type SolarTypesContent = {
   openIndex?: number;
   showCaption?: boolean;
   items: SolarTypeItem[];
+  stageStyle?: SolarSurfaceStyle;
+  styles?: {
+    itemTitle?: ElementStyle;
+    itemBody?: ElementStyle;
+    bestFor?: ElementStyle;
+    chip?: ElementStyle;
+    cta?: ElementStyle;
+  };
 };
 
 export type SolarProcessStep = { hidden?: boolean; title: string; body: string; icon: string; color: string };
@@ -230,6 +305,14 @@ export type SolarProcessContent = {
   head: SolarHead;
   stepPrefix: string;
   steps: SolarProcessStep[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: SolarSurfaceStyle;
+  styles?: {
+    stepNum?: ElementStyle;
+    stepTitle?: ElementStyle;
+    stepBody?: ElementStyle;
+  };
   ctas: CtaButton[];
 };
 
@@ -325,6 +408,19 @@ export type SolarPerformanceContent = {
     modal: SolarRoiModal;
   };
   services: { hidden?: boolean; eyebrow: SolarEyebrow; title: TextEl; items: SolarService[] };
+  dashboardStyle?: SolarSurfaceStyle;
+  roiStyle?: SolarSurfaceStyle;
+  modalStyle?: SolarSurfaceStyle;
+  cardStyle?: SolarSurfaceStyle;
+  styles?: {
+    introParagraph?: ElementStyle;
+    serviceTitle?: ElementStyle;
+    serviceBody?: ElementStyle;
+    roiTitle?: ElementStyle;
+    roiBody?: ElementStyle;
+    roiPoint?: ElementStyle;
+    roiBtn?: ElementStyle;
+  };
   ctas: CtaButton[];
 };
 
@@ -335,7 +431,16 @@ export type SolarExpertiseContent = {
   bgImage: string;
   head: SolarHead;
   cards: SolarExpertiseCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: SolarSurfaceStyle;
   strip: string[];
+  styles?: {
+    cardNum?: ElementStyle;
+    cardTitle?: ElementStyle;
+    cardBody?: ElementStyle;
+    chip?: ElementStyle;
+  };
   ctas: CtaButton[];
 };
 
@@ -345,10 +450,21 @@ export type SolarInverterService = { hidden?: boolean; title: string; body: stri
 export type SolarInvertersContent = {
   section: SolarBox;
   head: SolarHead;
-  flow: { hidden?: boolean; svg: string };
+  flow: { hidden?: boolean; svg: string; image?: string; video?: string };
   cards: SolarInverterCard[];
+  columns?: number;
+  gap?: string;
+  cardStyle?: SolarSurfaceStyle;
   servicesTitle: string;
   services: SolarInverterService[];
+  styles?: {
+    cardTitle?: ElementStyle;
+    cardBody?: ElementStyle;
+    bestLabel?: ElementStyle;
+    servicesTitle?: ElementStyle;
+    serviceTitle?: ElementStyle;
+    serviceBody?: ElementStyle;
+  };
   ctas: CtaButton[];
 };
 
@@ -360,12 +476,21 @@ export type SolarIndustriesContent = {
   pills: SolarIndustryPill[];
   durationSeconds?: number;
   reverse?: boolean;
+  pauseOnHover?: boolean;
+  maskFade?: boolean;
+  gap?: string;
+  styles?: {
+    pill?: ElementStyle;
+    pillShadow?: string;
+  };
   ctas: CtaButton[];
 };
 
 export type SolarProject = {
   hidden?: boolean;
   image: string;
+  /** Optional looping video for this project card (image becomes poster) */
+  video?: string;
   /** object-position, e.g. "50% 40%" */
   position?: string;
   tag: string;
@@ -380,15 +505,28 @@ export type SolarProjectsContent = {
   items: SolarProject[];
   durationSeconds?: number;
   reverse?: boolean;
+  pauseOnHover?: boolean;
+  maskFade?: boolean;
+  gap?: string;
+  cardStyle?: SolarSurfaceStyle;
+  styles?: {
+    tag?: ElementStyle;
+    title?: ElementStyle;
+    body?: ElementStyle;
+  };
   ctas: CtaButton[];
 };
 
 export type SolarCtaContent = {
   section: SolarBox;
   orb: SolarOrb;
+  eyebrow?: SolarEyebrow;
   title: TextEl;
   body: TextEl;
   ctas: CtaButton[];
+  align?: 'left' | 'center' | 'right';
+  maxWidth?: string;
+  glassCard?: SolarSurfaceStyle;
 };
 
 /* ------------------------------------------------------------------ */

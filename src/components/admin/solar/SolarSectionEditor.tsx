@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import MediaPicker from '@/components/admin/MediaPicker';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
+  BgMediaGroup,
+  CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
   CtaListEditor,
@@ -11,15 +13,18 @@ import {
   Group,
   ListEditor,
   NumberInput,
+  SectionBoxGroup,
   SelectInput,
   StringListEditor,
+  StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type TextEl } from '@/lib/about-sections';
+import { svgMarkup, type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
+import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   SOLAR_ALL_ICON_PRESETS,
   defaultSolarBannerContent,
@@ -64,6 +69,7 @@ import {
   type SolarRoiModal,
   type SolarSectionType,
   type SolarService,
+  type SolarSurfaceStyle,
   type SolarTypeItem,
   type SolarTypesContent,
 } from '@/lib/solar-sections';
@@ -84,6 +90,19 @@ function ShowToggle({ hidden, onChange, label = 'Show this item' }: { hidden?: b
 
 function ImageField({ label, value, onChange, hint }: { label: string; value?: string; onChange: (v: string) => void; hint?: string }) {
   return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
+}
+
+function VideoField({ label, value, onChange, hint }: { label: string; value?: string; onChange: (v: string) => void; hint?: string }) {
+  return (
+    <MediaPicker
+      label={label}
+      value={value || ''}
+      onChange={onChange}
+      kinds={['video']}
+      allowUpload
+      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
+    />
+  );
 }
 
 /** Icon given as inner SVG shapes (24×24) or a full <svg>, with preset picker + live preview. */
@@ -168,20 +187,121 @@ function HeadFields({ value, onChange }: { value: SolarHead; onChange: (next: So
 }
 
 function BoxGroup({ value, onChange }: { value: SolarBox; onChange: (next: SolarBox) => void }) {
-  const box = value || {};
+  const box: SolarBox = value || {};
   const set = (patch: Partial<SolarBox>) => onChange({ ...box, ...patch });
   return (
-    <Group title="Section look" description="Optional overrides: empty = the design&apos;s own colors and spacing">
-      <div className="admin-form-grid">
-        <ColorInput label="Background color" value={box.bgColor} onChange={(bgColor) => set({ bgColor })} fallback="" />
-        <TextInput label="Background gradient" value={box.bgGradient} onChange={(bgGradient) => set({ bgGradient })} placeholder="linear-gradient(120deg,#040A14,#0A1628)" full />
-        <ColorInput label="Text color" value={box.textColor} onChange={(textColor) => set({ textColor })} fallback="" />
-        <TextInput label="Padding top" value={box.paddingTop} onChange={(paddingTop) => set({ paddingTop })} placeholder="e.g. 6rem" />
-        <TextInput label="Padding bottom" value={box.paddingBottom} onChange={(paddingBottom) => set({ paddingBottom })} placeholder="e.g. 6rem" />
-        <TextInput label="Border top" value={box.borderTop} onChange={(borderTop) => set({ borderTop })} placeholder="1px solid #E7EBF1" />
-        <TextInput label="Border bottom" value={box.borderBottom} onChange={(borderBottom) => set({ borderBottom })} placeholder="1px solid #E7EBF1" />
+    <>
+      <SectionBoxGroup
+        value={box as SectionBox}
+        onChange={(next) => onChange({ ...box, ...next })}
+      />
+      <BgMediaGroup
+        title="Background image / video slideshow"
+        value={(box.bgMedia || { items: [] }) as LegacyBgMedia}
+        onChange={(bgMedia) => set({ bgMedia })}
+        withIndicators
+      />
+      <Group
+        title="Section theme tokens, fonts & glassmorphism"
+        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
+      >
+        <div className="admin-form-grid">
+          <ColorInput
+            label="Primary accent (--orange)"
+            value={box.accentPrimary || ''}
+            onChange={(accentPrimary) => set({ accentPrimary })}
+          />
+          <ColorInput
+            label="Secondary accent (--green)"
+            value={box.accentSecondary || ''}
+            onChange={(accentSecondary) => set({ accentSecondary })}
+          />
+          <ColorInput
+            label="Highlight accent (--cyan)"
+            value={box.accentHighlight || ''}
+            onChange={(accentHighlight) => set({ accentHighlight })}
+          />
+          <TextInput
+            label="Glass backdrop blur"
+            value={box.glassBlur || ''}
+            onChange={(glassBlur) => set({ glassBlur })}
+            placeholder="e.g. 14px"
+          />
+          <TextInput
+            label="Display font family"
+            value={box.fontDisplay || ''}
+            onChange={(fontDisplay) => set({ fontDisplay })}
+            placeholder="e.g. 'Space Grotesk', sans-serif"
+          />
+          <TextInput
+            label="Body font family"
+            value={box.fontBody || ''}
+            onChange={(fontBody) => set({ fontBody })}
+            placeholder="e.g. 'Inter', sans-serif"
+          />
+          <TextInput
+            label="Mono font family"
+            value={box.fontMono || ''}
+            onChange={(fontMono) => set({ fontMono })}
+            placeholder="e.g. 'IBM Plex Mono', monospace"
+          />
+        </div>
+      </Group>
+    </>
+  );
+}
+
+function SurfaceGroup({
+  title,
+  description = 'Background color, gradient, image/video, border, radius, glass blur & hover',
+  value,
+  onChange,
+}: {
+  title: string;
+  description?: string;
+  value?: SolarSurfaceStyle;
+  onChange: (v: SolarSurfaceStyle) => void;
+}) {
+  const s: SolarSurfaceStyle = value || {};
+  const set = (p: Partial<SolarSurfaceStyle>) => onChange({ ...s, ...p });
+  return (
+    <Group title={title} description={description}>
+      <CardStyleFields
+        value={s}
+        onChange={(next) => onChange({ ...s, ...next })}
+        placeholders={{
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          radius: '16px',
+          padding: '1.5rem',
+          shadow: '0 20px 50px rgba(0,0,0,0.25)',
+        }}
+      />
+      <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
+        <ColorInput label="Text color" value={s.textColor || ''} onChange={(textColor) => set({ textColor })} />
+        <TextInput
+          label="Backdrop blur (glassmorphism)"
+          value={s.backdropBlur || ''}
+          onChange={(backdropBlur) => set({ backdropBlur })}
+          placeholder="e.g. 14px"
+        />
+        <TextArea
+          label="Background gradient"
+          value={s.bgGradient || ''}
+          onChange={(bgGradient) => set({ bgGradient })}
+          rows={2}
+          placeholder="e.g. linear-gradient(135deg, rgba(15,31,61,0.9), rgba(10,22,40,0.7))"
+        />
+        <TextArea
+          label="Overlay gradient (above image/video)"
+          value={s.overlay || ''}
+          onChange={(overlay) => set({ overlay })}
+          rows={2}
+          placeholder="e.g. linear-gradient(180deg, rgba(4,10,20,0.2), rgba(4,10,20,0.75))"
+        />
       </div>
-      <ImageField label="Background image" value={box.bgImage} onChange={(bgImage) => set({ bgImage })} />
+      <ImageField label="Surface background image" value={s.bgImage} onChange={(bgImage) => set({ bgImage })} />
+      <VideoField label="Surface background video" value={s.bgVideo} onChange={(bgVideo) => set({ bgVideo })} />
     </Group>
   );
 }
@@ -286,9 +406,11 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
           renderItem={(s, patch) => (
             <>
               <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} label="Show this slide" />
-              <ImageField label="Background photo" value={s.image} onChange={(image) => patch({ ...s, image })} />
+              <ImageField label="Background photo (also video poster)" value={s.image} onChange={(image) => patch({ ...s, image })} />
+              <VideoField label="Background video (optional, overrides photo)" value={s.video} onChange={(video) => patch({ ...s, video })} />
               <div className="admin-form-grid">
                 <TextInput label="Eyebrow" value={s.eyebrow} onChange={(eyebrow) => patch({ ...s, eyebrow })} />
+                <TextInput label="Focus position" value={s.position || ''} onChange={(position) => patch({ ...s, position })} placeholder="center, 50% 30%" />
               </div>
               <TextElementEditor label="Heading" multiline headingTag value={s.title} onChange={(title) => patch({ ...s, title: title as TextEl })} />
               <StringListEditor label="Key words (the last one is highlighted)" items={s.words || []} onChange={(words) => patch({ ...s, words })} />
@@ -358,6 +480,12 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
           )}
         />
       </Group>
+      <Group title="Hero element typography & styling">
+        <StyleEditor title="Slide eyebrow" value={c.styles?.eyebrow} onChange={(eyebrow) => set({ styles: { ...c.styles, eyebrow } })} />
+        <StyleEditor title="Key words row" value={c.styles?.words} onChange={(words) => set({ styles: { ...c.styles, words } })} />
+        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} />
+        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} />
+      </Group>
     </>
   );
 }
@@ -399,10 +527,30 @@ function SolarDeliveryEditor({ content: c, onChange }: EditorProps<SolarDelivery
               </div>
               <StringListEditor label="Checklist" items={card.items || []} onChange={(items) => patch({ ...card, items })} />
               <SvgIconField value={card.icon} onChange={(icon) => patch({ ...card, icon })} />
+              <ImageField label="Custom icon image (optional, overrides SVG)" value={card.iconImage} onChange={(iconImage) => patch({ ...card, iconImage })} />
               <ImageField label="Card background photo (optional)" value={card.bgImage} onChange={(bgImage) => patch({ ...card, bgImage })} />
+              <div className="admin-form-grid">
+                <TextInput label="Per-card background gradient" value={card.bgGradient || ''} onChange={(bgGradient) => patch({ ...card, bgGradient })} />
+                <ColorInput label="Per-card text color" value={card.textColor || ''} onChange={(textColor) => patch({ ...card, textColor })} />
+              </div>
             </>
           )}
         />
+      </Group>
+      <Group title="Grid layout">
+        <div className="admin-form-grid">
+          <NumberInput label="Desktop columns" value={c.columns} onChange={(columns) => set({ columns })} min={1} max={6} placeholder="3" />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.8rem" />
+        </div>
+      </Group>
+      <SurfaceGroup title="Service card surface (bg, gradient, video, blur, hover)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Card & note typography & styling">
+        <StyleEditor title="Card tag" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} />
+        <StyleEditor title="Card title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} />
+        <StyleEditor title="Card subtitle" value={c.styles?.sub} onChange={(sub) => set({ styles: { ...c.styles, sub } })} />
+        <StyleEditor title="Checklist bullets" value={c.styles?.bullet} onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} />
+        <StyleEditor title="Card link" value={c.styles?.link} onChange={(link) => set({ styles: { ...c.styles, link } })} />
+        <StyleEditor title="Note text" value={c.styles?.note} onChange={(note) => set({ styles: { ...c.styles, note } })} />
       </Group>
       <Group title="Note under the cards">
         <Toggle label="Show the note" checked={!note.hidden} onChange={(v) => set({ note: { ...note, hidden: !v } })} />
@@ -411,6 +559,7 @@ function SolarDeliveryEditor({ content: c, onChange }: EditorProps<SolarDelivery
           <TextArea label="Text" value={note.text} onChange={(text) => set({ note: { ...note, text } })} rows={2} />
         </div>
       </Group>
+      <SurfaceGroup title="Note box surface" value={c.noteStyle} onChange={(noteStyle) => set({ noteStyle })} />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -460,6 +609,11 @@ function SolarBannerEditor({ content: c, onChange }: EditorProps<SolarBannerCont
         <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title: title as TextEl })} />
         <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body: body as TextEl })} />
         <StringListEditor label="Chips" items={c.chips || []} onChange={(chips) => set({ chips })} />
+      </Group>
+      <SurfaceGroup title="Banner inner container surface (optional glass card)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Banner element typography & styling">
+        <StyleEditor title="Big part number" value={c.styles?.num} onChange={(num) => set({ styles: { ...c.styles, num } })} />
+        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -564,6 +718,11 @@ function SolarE2eEditor({ content: c, onChange }: EditorProps<SolarE2eContent>) 
         </div>
         <StringListEditor label="Points" items={promise.items || []} onChange={(items) => set({ promise: { ...promise, items } })} />
       </Group>
+      <SurfaceGroup title="Promise bar surface" value={c.promiseStyle} onChange={(promiseStyle) => set({ promiseStyle })} />
+      <Group title="Promise typography & styling">
+        <StyleEditor title="Promise heading" value={c.styles?.promiseTitle} onChange={(promiseTitle) => set({ styles: { ...c.styles, promiseTitle } })} />
+        <StyleEditor title="Promise items" value={c.styles?.promiseItem} onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })} />
+      </Group>
     </>
   );
 }
@@ -608,6 +767,8 @@ function SolarTypesEditor({ content: c, onChange }: EditorProps<SolarTypesConten
                 <TextInput label="Button link" value={t.ctaHref} onChange={(ctaHref) => patch({ ...t, ctaHref })} placeholder="/contact#contact-form" />
               </div>
               <StringListEditor label="Chips" items={t.chips || []} onChange={(chips) => patch({ ...t, chips })} />
+              <ImageField label="Custom photo (overrides SVG illustration)" value={t.image} onChange={(image) => patch({ ...t, image })} />
+              <VideoField label="Custom video (overrides photo/SVG)" value={t.video} onChange={(video) => patch({ ...t, video })} />
               <TextArea
                 label="Illustration SVG"
                 value={t.illustrationSvg}
@@ -618,6 +779,14 @@ function SolarTypesEditor({ content: c, onChange }: EditorProps<SolarTypesConten
             </>
           )}
         />
+      </Group>
+      <SurfaceGroup title="Visual stage surface" value={c.stageStyle} onChange={(stageStyle) => set({ stageStyle })} />
+      <Group title="Accordion element typography & styling">
+        <StyleEditor title="Item title" value={c.styles?.itemTitle} onChange={(itemTitle) => set({ styles: { ...c.styles, itemTitle } })} />
+        <StyleEditor title="Item description" value={c.styles?.itemBody} onChange={(itemBody) => set({ styles: { ...c.styles, itemBody } })} />
+        <StyleEditor title="Best-for callout" value={c.styles?.bestFor} onChange={(bestFor) => set({ styles: { ...c.styles, bestFor } })} />
+        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
+        <StyleEditor title="Item CTA button" value={c.styles?.cta} onChange={(cta) => set({ styles: { ...c.styles, cta } })} />
       </Group>
     </>
   );
@@ -638,6 +807,8 @@ function SolarProcessEditor({ content: c, onChange }: EditorProps<SolarProcessCo
       <Group title="Steps" open>
         <div className="admin-form-grid">
           <TextInput label="Step prefix" value={c.stepPrefix} onChange={(stepPrefix) => set({ stepPrefix })} placeholder="STEP" hint="Shown before the number: STEP 01" />
+          <NumberInput label="Desktop columns" value={c.columns} onChange={(columns) => set({ columns })} min={1} max={8} placeholder="Auto" />
+          <TextInput label="Gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.5rem" />
         </div>
         <ListEditor<SolarProcessStep>
           label="Steps"
@@ -658,6 +829,12 @@ function SolarProcessEditor({ content: c, onChange }: EditorProps<SolarProcessCo
             </>
           )}
         />
+      </Group>
+      <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Step typography & styling">
+        <StyleEditor title="Step tag (STEP 01)" value={c.styles?.stepNum} onChange={(stepNum) => set({ styles: { ...c.styles, stepNum } })} />
+        <StyleEditor title="Step title" value={c.styles?.stepTitle} onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })} />
+        <StyleEditor title="Step description" value={c.styles?.stepBody} onChange={(stepBody) => set({ styles: { ...c.styles, stepBody } })} />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -898,6 +1075,19 @@ function SolarPerformanceEditor({ content: c, onChange }: EditorProps<SolarPerfo
           )}
         />
       </Group>
+      <SurfaceGroup title="Dashboard container surface" value={c.dashboardStyle} onChange={(dashboardStyle) => set({ dashboardStyle })} />
+      <SurfaceGroup title="ROI banner surface (bg, gradient, video, blur)" value={c.roiStyle} onChange={(roiStyle) => set({ roiStyle })} />
+      <SurfaceGroup title="ROI calculator modal surface" value={c.modalStyle} onChange={(modalStyle) => set({ modalStyle })} />
+      <SurfaceGroup title="Intro & O&M service cards surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Performance & ROI typography & styling">
+        <StyleEditor title="Intro paragraphs" value={c.styles?.introParagraph} onChange={(introParagraph) => set({ styles: { ...c.styles, introParagraph } })} />
+        <StyleEditor title="ROI banner heading" value={c.styles?.roiTitle} onChange={(roiTitle) => set({ styles: { ...c.styles, roiTitle } })} />
+        <StyleEditor title="ROI banner body" value={c.styles?.roiBody} onChange={(roiBody) => set({ styles: { ...c.styles, roiBody } })} />
+        <StyleEditor title="ROI highlight chips" value={c.styles?.roiPoint} onChange={(roiPoint) => set({ styles: { ...c.styles, roiPoint } })} />
+        <StyleEditor title="ROI CTA button" value={c.styles?.roiBtn} onChange={(roiBtn) => set({ styles: { ...c.styles, roiBtn } })} />
+        <StyleEditor title="O&M service title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} />
+        <StyleEditor title="O&M service description" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} />
+      </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -919,6 +1109,10 @@ function SolarExpertiseEditor({ content: c, onChange }: EditorProps<SolarExperti
         <HeadFields value={c.head} onChange={(head) => set({ head })} />
       </Group>
       <Group title="Expertise cards" open>
+        <div className="admin-form-grid">
+          <NumberInput label="Desktop columns" value={c.columns} onChange={(columns) => set({ columns })} min={1} max={6} placeholder="3" />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.4rem" />
+        </div>
         <ListEditor<SolarExpertiseCard>
           label="Cards"
           items={c.cards || []}
@@ -941,6 +1135,13 @@ function SolarExpertiseEditor({ content: c, onChange }: EditorProps<SolarExperti
       <Group title="Technology strip" description="Chips along the bottom">
         <StringListEditor label="Chips" items={c.strip || []} onChange={(strip) => set({ strip })} />
       </Group>
+      <SurfaceGroup title="Expertise card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Expertise typography & styling">
+        <StyleEditor title="Card number" value={c.styles?.cardNum} onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })} />
+        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} />
+        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} />
+        <StyleEditor title="Tech strip chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
+      </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -959,11 +1160,17 @@ function SolarInvertersEditor({ content: c, onChange }: EditorProps<SolarInverte
       <Group title="Heading" open>
         <HeadFields value={c.head} onChange={(head) => set({ head })} />
       </Group>
-      <Group title="Power-flow diagram" description="Animated diagram between the heading and the cards">
+      <Group title="Power-flow diagram" description="Animated SVG, custom photo or looping video between the heading and the cards">
         <Toggle label="Show the diagram" checked={!flow.hidden} onChange={(v) => set({ flow: { ...flow, hidden: !v } })} />
+        <ImageField label="Custom diagram photo (overrides SVG)" value={flow.image} onChange={(image) => set({ flow: { ...flow, image } })} />
+        <VideoField label="Custom diagram video (overrides photo/SVG)" value={flow.video} onChange={(video) => set({ flow: { ...flow, video } })} />
         <TextArea label="Diagram SVG" value={flow.svg} rows={8} onChange={(svg) => set({ flow: { ...flow, svg } })} hint="Full <svg> markup." />
       </Group>
       <Group title="Inverter types" open>
+        <div className="admin-form-grid">
+          <NumberInput label="Desktop columns" value={c.columns} onChange={(columns) => set({ columns })} min={1} max={6} placeholder="3" />
+          <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.5rem" />
+        </div>
         <ListEditor<SolarInverterCard>
           label="Types"
           items={c.cards || []}
@@ -1007,6 +1214,15 @@ function SolarInvertersEditor({ content: c, onChange }: EditorProps<SolarInverte
           )}
         />
       </Group>
+      <SurfaceGroup title="Inverter card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Inverter typography & styling">
+        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} />
+        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} />
+        <StyleEditor title="Best-for badge" value={c.styles?.bestLabel} onChange={(bestLabel) => set({ styles: { ...c.styles, bestLabel } })} />
+        <StyleEditor title="Services block title" value={c.styles?.servicesTitle} onChange={(servicesTitle) => set({ styles: { ...c.styles, servicesTitle } })} />
+        <StyleEditor title="Service item title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} />
+        <StyleEditor title="Service item body" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} />
+      </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -1019,19 +1235,28 @@ function SolarInvertersEditor({ content: c, onChange }: EditorProps<SolarInverte
 function MarqueeFields({
   duration,
   reverse,
+  pauseOnHover,
+  maskFade,
+  gap,
   durationPlaceholder,
   onChange,
 }: {
   duration?: number;
   reverse?: boolean;
+  pauseOnHover?: boolean;
+  maskFade?: boolean;
+  gap?: string;
   durationPlaceholder: string;
-  onChange: (patch: { durationSeconds?: number; reverse?: boolean }) => void;
+  onChange: (patch: { durationSeconds?: number; reverse?: boolean; pauseOnHover?: boolean; maskFade?: boolean; gap?: string }) => void;
 }): ReactNode {
   return (
     <div className="admin-form-grid">
       <NumberInput label="Seconds per loop (higher = slower)" value={duration} min={10} step={5} placeholder={durationPlaceholder} onChange={(durationSeconds) => onChange({ durationSeconds })} />
-      <Field label="Direction">
+      <TextInput label="Gap between items" value={gap || ''} onChange={(g) => onChange({ gap: g })} placeholder="e.g. 0.9rem" />
+      <Field label="Behaviour">
         <Toggle label="Scroll left-to-right (reverse)" checked={Boolean(reverse)} onChange={(r) => onChange({ reverse: r })} />
+        <Toggle label="Pause on hover" checked={pauseOnHover !== false} onChange={(p) => onChange({ pauseOnHover: p })} />
+        <Toggle label="Edge fade mask" checked={maskFade !== false} onChange={(m) => onChange({ maskFade: m })} />
       </Field>
     </div>
   );
@@ -1046,7 +1271,15 @@ function SolarIndustriesEditor({ content: c, onChange }: EditorProps<SolarIndust
         <HeadFields value={c.head} onChange={(head) => set({ head })} />
       </Group>
       <Group title="Industry pills" open description="Scrolling marquee of segments you serve">
-        <MarqueeFields duration={c.durationSeconds} reverse={c.reverse} durationPlaceholder="80" onChange={(patch) => set(patch)} />
+        <MarqueeFields
+          duration={c.durationSeconds}
+          reverse={c.reverse}
+          pauseOnHover={c.pauseOnHover}
+          maskFade={c.maskFade}
+          gap={c.gap}
+          durationPlaceholder="80"
+          onChange={(patch) => set(patch)}
+        />
         <ListEditor<SolarIndustryPill>
           label="Pills"
           items={c.pills || []}
@@ -1067,6 +1300,15 @@ function SolarIndustriesEditor({ content: c, onChange }: EditorProps<SolarIndust
           )}
         />
       </Group>
+      <Group title="Industry pill typography & styling">
+        <TextInput
+          label="Pill shadow"
+          value={c.styles?.pillShadow || ''}
+          onChange={(pillShadow) => set({ styles: { ...c.styles, pillShadow } })}
+          placeholder="e.g. 0 8px 24px rgba(10,22,40,0.08)"
+        />
+        <StyleEditor title="Pill font, colors, border & padding" value={c.styles?.pill} onChange={(pill) => set({ styles: { ...c.styles, pill } })} />
+      </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -1081,7 +1323,15 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
         <HeadFields value={c.head} onChange={(head) => set({ head })} />
       </Group>
       <Group title="Project cards" open description="Scrolling marquee of recent projects">
-        <MarqueeFields duration={c.durationSeconds} reverse={c.reverse !== false} durationPlaceholder="70" onChange={(patch) => set(patch)} />
+        <MarqueeFields
+          duration={c.durationSeconds}
+          reverse={c.reverse !== false}
+          pauseOnHover={c.pauseOnHover}
+          maskFade={c.maskFade}
+          gap={c.gap}
+          durationPlaceholder="70"
+          onChange={(patch) => set(patch)}
+        />
         <ListEditor<SolarProject>
           label="Projects"
           items={c.items || []}
@@ -1092,7 +1342,8 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
           renderItem={(p, patch) => (
             <>
               <ShowToggle hidden={p.hidden} onChange={(hidden) => patch({ ...p, hidden })} label="Show this project" />
-              <ImageField label="Photo" value={p.image} onChange={(image) => patch({ ...p, image })} />
+              <ImageField label="Photo (also video poster)" value={p.image} onChange={(image) => patch({ ...p, image })} />
+              <VideoField label="Project video (optional, overrides photo)" value={p.video} onChange={(video) => patch({ ...p, video })} />
               <div className="admin-form-grid">
                 <TextInput label="Title" value={p.title} onChange={(title) => patch({ ...p, title })} />
                 <TextInput label="Tag" value={p.tag} onChange={(tag) => patch({ ...p, tag })} placeholder="Commercial" />
@@ -1103,6 +1354,12 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
             </>
           )}
         />
+      </Group>
+      <SurfaceGroup title="Project card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
+      <Group title="Project card typography & styling">
+        <StyleEditor title="Tag pill" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} />
+        <StyleEditor title="Project title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} />
+        <StyleEditor title="Project description" value={c.styles?.body} onChange={(body) => set({ styles: { ...c.styles, body } })} />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -1121,12 +1378,32 @@ function SolarCtaEditor({ content: c, onChange }: EditorProps<SolarCtaContent>) 
       <Group title="Glow orb">
         <OrbFields value={c.orb} onChange={(orb) => set({ orb })} />
       </Group>
-      <Group title="Heading" open>
+      <Group title="Layout, eyebrow & heading" open>
+        <div className="admin-form-grid">
+          <SelectInput
+            label="Alignment"
+            value={c.align || 'center'}
+            onChange={(align) => set({ align: align === 'left' || align === 'right' ? align : 'center' })}
+            options={[
+              { value: 'center', label: 'Centered' },
+              { value: 'left', label: 'Left aligned' },
+              { value: 'right', label: 'Right aligned' },
+            ]}
+          />
+          <TextInput label="Content max-width" value={c.maxWidth || ''} onChange={(maxWidth) => set({ maxWidth })} placeholder="e.g. 880px" />
+        </div>
+        <EyebrowField value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
         <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title: title as TextEl })} />
       </Group>
       <Group title="Body text">
         <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body: body as TextEl })} />
       </Group>
+      <SurfaceGroup
+        title="Optional glassmorphic inner card"
+        description="Leave empty for the default open band; set blur/border/gradient for a futuristic glass card"
+        value={c.glassCard}
+        onChange={(glassCard) => set({ glassCard })}
+      />
       <ButtonsGroup title="Buttons" ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );

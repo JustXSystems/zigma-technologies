@@ -993,3 +993,80 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Futuristic configurable backdrop, media, surface & motion extensions */
+.sol-page .sol-has-bg {
+  position: relative;
+  overflow: hidden;
+}
+.sol-page .sol-has-bg > .container,
+.sol-page .sol-has-bg > .marquee {
+  position: relative;
+  z-index: 2;
+}
+.sol-page .sol-surface-bg {
+  position: relative;
+  overflow: hidden;
+}
+.sol-page .sol-surface-bg > *:not(.sol-surface-video):not(.sol-surface-overlay) {
+  position: relative;
+  z-index: 1;
+}
+.sol-page .sol-surface-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+.sol-page .sol-surface-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.sol-page .sol-hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+.sol-page .sol-hover-lift:hover {
+  transform: translateY(-6px);
+}
+.sol-page .sol-hover-bg:hover {
+  background: var(--sol-hover-bg) !important;
+}
+.sol-page .sol-marquee-no-pause:hover .marquee-track {
+  animation-play-state: running;
+}
+.sol-page .sol-marquee-no-mask {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.sol-page .sol-cta-glass {
+  margin: 0 auto;
+  padding: 3rem 2.5rem;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 22, 40, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.sol-page .hero-slide video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .sol-page [data-sol-mob-pt] {
+    padding-top: var(--sol-pt-m) !important;
+  }
+  .sol-page [data-sol-mob-pb] {
+    padding-bottom: var(--sol-pb-m) !important;
+  }
+  .sol-page [data-sol-mob-pos] {
+    background-position: var(--sol-bg-pos-m) !important;
+  }
+}

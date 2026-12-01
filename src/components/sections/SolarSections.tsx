@@ -4,8 +4,9 @@ import { Fragment, useCallback, useEffect, useId, useRef, useState, useSyncExter
 import { createPortal } from 'react-dom';
 import { appHref } from '@/lib/base-path';
 import { heroScrimStyle } from '@/lib/hero-scrim';
-import { AzText, hasText, vars, withLines } from '@/components/sections/AboutSections';
-import { elementCss, mediaSrc, sanitizeSvg, sectionBoxCss, svgMarkup, type CtaButton } from '@/lib/about-sections';
+import { AzText, AzVideo, hasText, vars, withLines } from '@/components/sections/AboutSections';
+import { LgBackground } from '@/components/sections/LegacySections';
+import { elementCss, mediaSrc, orbCss, sanitizeSvg, sectionBoxCss, svgMarkup, type CtaButton, type ElementStyle } from '@/lib/about-sections';
 import {
   withSolarDefaults,
   type SolarBannerContent,
@@ -26,6 +27,7 @@ import {
   type SolarProcessContent,
   type SolarProjectsContent,
   type SolarRoiModal,
+  type SolarSurfaceStyle,
   type SolarTypesContent,
 } from '@/lib/solar-sections';
 
@@ -47,7 +49,24 @@ function SolPage({ children }: { children: ReactNode }) {
   return <div className="sol-page">{children}</div>;
 }
 
-/** Optional per-section background / text / padding overrides (the design's own CSS applies when empty). */
+const SOL_PATTERN_CLASS: Record<string, string> = {
+  grid: ' az-pattern-grid',
+  'grid-fade': ' az-pattern-grid-fade',
+  'grid-fade-top': ' az-pattern-grid-fade-top',
+};
+
+function hasBackdrop(box?: SolarBox): boolean {
+  if (!box) return false;
+  if (mediaSrc(box.bgVideo)) return true;
+  if (box.bgMedia && !box.bgMedia.hidden && ((box.bgMedia.items?.length ?? 0) > 0 || (box.bgMedia.mobileItems?.length ?? 0) > 0)) {
+    return true;
+  }
+  if (box.pattern && box.pattern !== 'none') return true;
+  if ((box.orbs?.length ?? 0) > 0) return true;
+  return false;
+}
+
+/** Optional per-section background / text / padding / theme token overrides (the design's own CSS applies when empty). */
 function boxStyle(box?: SolarBox, extra?: Record<string, string | undefined>): CSSProperties {
   const css = { ...sectionBoxCss(box) } as Record<string, unknown>;
   for (const k of Object.keys(css)) if (k.startsWith('--az-')) delete css[k];
@@ -55,7 +74,135 @@ function boxStyle(box?: SolarBox, extra?: Record<string, string | undefined>): C
   const pb = box?.paddingBottom?.trim();
   if (pt) css.paddingTop = pt;
   if (pb) css.paddingBottom = pb;
+  if (box?.paddingTopMobile?.trim()) css['--sol-pt-m'] = box.paddingTopMobile.trim();
+  if (box?.paddingBottomMobile?.trim()) css['--sol-pb-m'] = box.paddingBottomMobile.trim();
+  if (box?.bgPositionMobile?.trim()) css['--sol-bg-pos-m'] = box.bgPositionMobile.trim();
+  if (box?.accentPrimary?.trim()) css['--orange'] = box.accentPrimary.trim();
+  if (box?.accentSecondary?.trim()) css['--green'] = box.accentSecondary.trim();
+  if (box?.accentHighlight?.trim()) css['--cyan'] = box.accentHighlight.trim();
+  if (box?.fontDisplay?.trim()) css['--font-display'] = box.fontDisplay.trim();
+  if (box?.fontBody?.trim()) css['--font-body'] = box.fontBody.trim();
+  if (box?.fontMono?.trim()) css['--font-mono'] = box.fontMono.trim();
+  if (box?.glassBlur?.trim()) css['--sol-glass-blur'] = box.glassBlur.trim();
   return { ...css, ...vars(extra || {}) } as CSSProperties;
+}
+
+function boxDataAttrs(box?: SolarBox): Record<string, string | undefined> {
+  if (!box) return {};
+  return {
+    ...(box.paddingTopMobile?.trim() ? { 'data-sol-mob-pt': '1' } : null),
+    ...(box.paddingBottomMobile?.trim() ? { 'data-sol-mob-pb': '1' } : null),
+    ...(box.bgPositionMobile?.trim() ? { 'data-sol-mob-pos': '1' } : null),
+  };
+}
+
+function containerStyle(box?: SolarBox): CSSProperties | undefined {
+  return box?.containerMaxWidth?.trim() ? { maxWidth: box.containerMaxWidth.trim() } : undefined;
+}
+
+function SolBackdrop({ box }: { box?: SolarBox }) {
+  if (!box) return null;
+  const video = mediaSrc(box.bgVideo);
+  const pattern = box.pattern && box.pattern !== 'none' ? box.pattern : null;
+  const orbs = box.orbs || [];
+  return (
+    <>
+      {video ? (
+        <div aria-hidden="true" className="az-bg-video">
+          <AzVideo src={video} poster={mediaSrc(box.bgImage)} />
+          {box.bgGradient?.trim() ? (
+            <span className="az-bg-video-overlay" style={{ background: box.bgGradient }} />
+          ) : null}
+        </div>
+      ) : null}
+      <LgBackground bg={box.bgMedia} />
+      {pattern ? (
+        <div
+          aria-hidden="true"
+          className={`az-pattern${SOL_PATTERN_CLASS[pattern] ?? ''}`}
+          style={
+            {
+              ...(box.patternColor ? { '--az-pattern-color': box.patternColor } : null),
+              ...(box.patternSize ? { '--az-pattern-size': box.patternSize } : null),
+            } as CSSProperties
+          }
+        />
+      ) : null}
+      {orbs.map((orb, i) => (
+        <div key={i} aria-hidden="true" className={`az-orb${orb.drift ? ' az-orb--drift' : ''}`} style={orbCss(orb)} />
+      ))}
+    </>
+  );
+}
+
+function surfaceCss(
+  s?: SolarSurfaceStyle,
+  extraBg?: { bgImage?: string; bgGradient?: string; textColor?: string }
+): CSSProperties {
+  if (!s && !extraBg) return {};
+  const css: Record<string, unknown> = {};
+  const bgImg = mediaSrc(extraBg?.bgImage || s?.bgImage);
+  const bgGrad = extraBg?.bgGradient?.trim() || s?.bgGradient?.trim();
+  const layers: string[] = [];
+  if (bgGrad) layers.push(bgGrad);
+  if (bgImg) layers.push(`url("${bgImg.replace(/"/g, '%22')}") center/cover no-repeat`);
+  if (layers.length) {
+    css.background = layers.join(', ');
+  } else if (s?.background?.trim()) {
+    css.background = s.background.trim();
+  }
+  if (s?.hoverBackground?.trim()) css['--sol-hover-bg'] = s.hoverBackground.trim();
+  if (s?.border?.trim()) css.border = s.border.trim();
+  if (s?.radius?.trim()) css.borderRadius = s.radius.trim();
+  if (s?.padding?.trim()) css.padding = s.padding.trim();
+  if (s?.shadow?.trim()) css.boxShadow = s.shadow.trim();
+  if (s?.backdropBlur?.trim()) {
+    css.backdropFilter = `blur(${s.backdropBlur.trim()})`;
+    css.WebkitBackdropFilter = `blur(${s.backdropBlur.trim()})`;
+  }
+  const tc = extraBg?.textColor?.trim() || s?.textColor?.trim();
+  if (tc) css.color = tc;
+  return css as CSSProperties;
+}
+
+function surfaceClass(s?: SolarSurfaceStyle): string {
+  if (!s) return '';
+  const parts: string[] = [];
+  if (s.bgVideo?.trim() || s.overlay?.trim()) parts.push('sol-surface-bg');
+  if (s.hoverLift) parts.push('sol-hover-lift');
+  if (s.hoverBackground?.trim()) parts.push('sol-hover-bg');
+  return parts.length ? ` ${parts.join(' ')}` : '';
+}
+
+function SurfaceMedia({ s }: { s?: SolarSurfaceStyle }) {
+  if (!s) return null;
+  const vid = mediaSrc(s.bgVideo);
+  if (!vid && !s.overlay?.trim()) return null;
+  return (
+    <>
+      {vid ? (
+        <video
+          className="sol-surface-video"
+          src={vid}
+          poster={mediaSrc(s.bgImage) || undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+        />
+      ) : null}
+      {s.overlay?.trim() ? (
+        <span className="sol-surface-overlay" aria-hidden="true" style={{ background: s.overlay }} />
+      ) : null}
+    </>
+  );
+}
+
+function elStyle(s?: ElementStyle): CSSProperties | undefined {
+  if (!s) return undefined;
+  const css = elementCss(s);
+  return css && Object.keys(css).length ? css : undefined;
 }
 
 const cssUrl = (src?: string) => {
@@ -231,30 +378,69 @@ export function SolarHeroSection({ content, sectionKey }: SectionProps) {
   const stats = (c.stats?.items || []).filter((s) => !s.hidden && (String(s.value || '').trim() || String(s.label || '').trim()));
   const sep = c.wordSeparator ?? '·';
   const seconds = num(c.intervalSeconds, 6.5);
+  const st = c.styles;
   return (
     <SolPage>
-      <section className="solar-hero" id={sectionKey || 'top'} style={{ ...boxStyle(c.section), ...heroScrimStyle(c.scrimStrength) }}>
+      <section
+        className={`solar-hero${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'top'}
+        style={{ ...boxStyle(c.section), ...heroScrimStyle(c.scrimStrength) }}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
         <div className="hero-bgs">
-          {slides.map((s, i) => (
-            <div key={i} className={`hero-bg${i === cur ? ' on' : ''}`} style={{ backgroundImage: cssUrl(s.image) }} />
-          ))}
+          {slides.map((s, i) => {
+            const vid = mediaSrc(s.video);
+            return (
+              <div
+                key={i}
+                className={`hero-bg${i === cur ? ' on' : ''}`}
+                style={
+                  vid
+                    ? undefined
+                    : {
+                        backgroundImage: cssUrl(s.image),
+                        ...(s.position?.trim() ? { backgroundPosition: s.position.trim() } : null),
+                      }
+                }
+              >
+                {vid ? (
+                  <video
+                    src={vid}
+                    poster={mediaSrc(s.image) || undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-hidden="true"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      ...(s.position?.trim() ? { objectPosition: s.position.trim() } : null),
+                    }}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </div>
         <div className="hero-shade" style={c.shade?.trim() ? { background: c.shade.trim() } : undefined} />
-        <div className="container hero-main">
+        <div className="container hero-main" style={containerStyle(c.section)}>
           <div className="hero-copy-stack">
             {slides.map((s, i) => {
               const words = (s.words || []).filter((w) => String(w || '').trim());
               return (
                 <div key={i} className={`hero-copy${i === cur ? ' on' : ''}`} aria-hidden={i === cur ? undefined : true}>
                   {String(s.eyebrow || '').trim() ? (
-                    <div className="hero-eyebrow">
+                    <div className="hero-eyebrow" style={elStyle(st?.eyebrow)}>
                       <i />
                       {s.eyebrow}
                     </div>
                   ) : null}
                   <AzText el={s.title} defaultTag="h1" />
                   {words.length ? (
-                    <div className="hero-words">
+                    <div className="hero-words" style={elStyle(st?.words)}>
                       {words.map((w, k) => (
                         <Fragment key={k}>
                           {k > 0 ? (
@@ -346,8 +532,8 @@ export function SolarHeroSection({ content, sectionKey }: SectionProps) {
               <div className="hs" key={i}>
                 <SolIcon svg={s.icon} />
                 <div>
-                  <b>{s.value}</b>
-                  <span>{withLines(String(s.label || ''))}</span>
+                  <b style={elStyle(st?.statValue)}>{s.value}</b>
+                  <span style={elStyle(st?.statLabel)}>{withLines(String(s.label || ''))}</span>
                 </div>
               </div>
             ))}
@@ -367,41 +553,86 @@ export function SolarDeliverySection({ content, sectionKey }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
   useSolFx(ref, sigOf(c));
   const cards = (c.cards || []).filter((card) => !card.hidden);
+  const st = c.styles;
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
   return (
     <SolPage>
-      <section ref={ref} className="section delivery-section" id={sectionKey || 'services'} style={boxStyle(c.section, { '--sec-img': cssUrl(c.bgImage) })}>
-        <div className="container">
+      <section
+        ref={ref}
+        className={`section delivery-section${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'services'}
+        style={boxStyle(c.section, { '--sec-img': cssUrl(c.bgImage) })}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
           {cards.length ? (
-            <div className="pillar-grid">
-              {cards.map((card, i) => (
-                <div key={i} className="pillar-card reveal" style={vars({ '--card-img': cssUrl(card.bgImage), '--accent': card.accent })}>
-                  <div className="pillar-top">
-                    <div className="pillar-icon">
-                      <SolIcon svg={card.icon} />
+            <div className="pillar-grid" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
+              {cards.map((card, i) => {
+                const iconImg = mediaSrc(card.iconImage);
+                return (
+                  <div
+                    key={i}
+                    className={`pillar-card reveal${surfaceClass(c.cardStyle)}`}
+                    style={{
+                      ...vars({ '--card-img': cssUrl(card.bgImage), '--accent': card.accent }),
+                      ...surfaceCss(c.cardStyle, {
+                        bgGradient: card.bgGradient,
+                        textColor: card.textColor,
+                      }),
+                    }}
+                  >
+                    <SurfaceMedia s={c.cardStyle} />
+                    <div className="pillar-top">
+                      <div className="pillar-icon">
+                        {iconImg ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={iconImg} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                        ) : (
+                          <SolIcon svg={card.icon} />
+                        )}
+                      </div>
+                      {String(card.tag || '').trim() ? (
+                        <span className="pillar-tag" style={elStyle(st?.tag)}>
+                          {card.tag}
+                        </span>
+                      ) : null}
                     </div>
-                    {String(card.tag || '').trim() ? <span className="pillar-tag">{card.tag}</span> : null}
+                    <h3 style={elStyle(st?.title)}>{card.title}</h3>
+                    {String(card.sub || '').trim() ? (
+                      <p className="sub" style={elStyle(st?.sub)}>
+                        {card.sub}
+                      </p>
+                    ) : null}
+                    {(card.items || []).length ? (
+                      <ul className="tick-list">
+                        {(card.items || []).map((li, k) => (
+                          <li key={k} style={elStyle(st?.bullet)}>
+                            {li}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {String(card.linkLabel || '').trim() ? (
+                      <a href={appHref(card.linkHref || '#')} className="pillar-link" style={elStyle(st?.link)}>
+                        {card.linkLabel} <span>→</span>
+                      </a>
+                    ) : null}
                   </div>
-                  <h3>{card.title}</h3>
-                  {String(card.sub || '').trim() ? <p className="sub">{card.sub}</p> : null}
-                  {(card.items || []).length ? (
-                    <ul className="tick-list">
-                      {(card.items || []).map((li, k) => (
-                        <li key={k}>{li}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {String(card.linkLabel || '').trim() ? (
-                    <a href={appHref(card.linkHref || '#')} className="pillar-link">
-                      {card.linkLabel} <span>→</span>
-                    </a>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : null}
           {!c.note?.hidden && (String(c.note?.strong || '').trim() || String(c.note?.text || '').trim()) ? (
-            <div className="pillar-note reveal">
+            <div
+              className={`pillar-note reveal${surfaceClass(c.noteStyle)}`}
+              style={{ ...surfaceCss(c.noteStyle), ...elStyle(st?.note) }}
+            >
+              <SurfaceMedia s={c.noteStyle} />
               <span>
                 {String(c.note.strong || '').trim() ? <strong>{c.note.strong}</strong> : null} {c.note.text}
               </span>
@@ -425,12 +656,27 @@ export function SolarBannerSection({ content, sectionKey }: SectionProps) {
   const chips = (c.chips || []).filter((s) => String(s || '').trim());
   const id = c.anchorId?.trim() || sectionKey || undefined;
   const hasNum = Boolean(String(c.num || '').trim());
+  const st = c.styles;
   return (
     <SolPage>
-      <section className={`part-banner ${BANNER_CLASS[c.tone] || 'part-1'}`} id={id} style={boxStyle(c.section, { '--pa': c.accent })}>
+      <section
+        className={`part-banner ${BANNER_CLASS[c.tone] || 'part-1'}${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={id}
+        style={boxStyle(c.section, { '--pa': c.accent })}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
         <SolOrbEl orb={c.orb} />
-        <div className={`container part-inner${hasNum ? '' : ' no-num'}`}>
-          {hasNum ? <div className="part-num">{c.num}</div> : null}
+        <div
+          className={`container part-inner${hasNum ? '' : ' no-num'}${surfaceClass(c.cardStyle)}`}
+          style={{ ...containerStyle(c.section), ...surfaceCss(c.cardStyle) }}
+        >
+          <SurfaceMedia s={c.cardStyle} />
+          {hasNum ? (
+            <div className="part-num" style={elStyle(st?.num)}>
+              {c.num}
+            </div>
+          ) : null}
           <div className="part-copy">
             <SolEyebrowEl el={c.eyebrow} />
             <AzText el={c.title} defaultTag="h2" />
@@ -438,7 +684,9 @@ export function SolarBannerSection({ content, sectionKey }: SectionProps) {
             {chips.length ? (
               <div className="part-chips">
                 {chips.map((chip, i) => (
-                  <span key={i}>{chip}</span>
+                  <span key={i} style={elStyle(st?.chip)}>
+                    {chip}
+                  </span>
                 ))}
               </div>
             ) : null}
@@ -642,15 +890,18 @@ export function SolarE2eSection({ content, sectionKey }: SectionProps) {
   const variant = c.variant === 'loop' || c.variant === 'stepper' ? c.variant : 'timeline';
   const steps = (c.steps || []).filter((s) => !s.hidden);
   const promise = (c.promise?.items || []).filter((s) => String(s || '').trim());
+  const st = c.styles;
   return (
     <SolPage>
       <section
         ref={ref}
-        className="section e2e-section"
+        className={`section e2e-section${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
         id={sectionKey || E2E_ID[variant]}
         style={boxStyle(c.section, { '--ea': c.accent?.trim() || E2E_ACCENT[variant] })}
+        {...boxDataAttrs(c.section)}
       >
-        <div className="container">
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
           {steps.length ? (
             variant === 'loop' ? (
@@ -662,12 +913,20 @@ export function SolarE2eSection({ content, sectionKey }: SectionProps) {
             )
           ) : null}
           {!c.promise?.hidden && promise.length ? (
-            <div className="e2e-promise">
-              {String(c.promise.title || '').trim() ? <div className="e2e-promise-h">{c.promise.title}</div> : null}
+            <div
+              className={`e2e-promise${surfaceClass(c.promiseStyle)}`}
+              style={surfaceCss(c.promiseStyle)}
+            >
+              <SurfaceMedia s={c.promiseStyle} />
+              {String(c.promise.title || '').trim() ? (
+                <div className="e2e-promise-h" style={elStyle(st?.promiseTitle)}>
+                  {c.promise.title}
+                </div>
+              ) : null}
               {promise.map((p, i) => (
                 <div className="e2e-pt reveal" key={i}>
                   <span className="e2e-tick" />
-                  <span>{p}</span>
+                  <span style={elStyle(st?.promiseItem)}>{p}</span>
                 </div>
               ))}
             </div>
@@ -692,25 +951,62 @@ export function SolarTypesSection({ content, sectionKey }: SectionProps) {
   const [sel, setSel] = useState({ key: selKey, open: initial, shown: Math.max(0, initial) });
   const { open, shown } = sel.key === selKey ? sel : { open: initial, shown: Math.max(0, initial) };
   const current = items[Math.min(shown, items.length - 1)];
-  const visuals = items.filter((it) => String(it.illustrationSvg || '').trim());
+  const visuals = items.filter((it) => String(it.illustrationSvg || '').trim() || mediaSrc(it.image) || mediaSrc(it.video));
+  const st = c.styles;
   return (
     <SolPage>
-      <section className="section types-section" id={sectionKey || 'types'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        className={`section types-section${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'types'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <div className="ty-wrap">
             <div className="ty-left">
               <SolEyebrowEl el={c.eyebrow} />
               <AzText el={c.title} defaultTag="h2" />
               <AzText el={c.lead} defaultTag="p" className="ty-lead" />
               {visuals.length ? (
-                <div className="ty-visual" aria-live="polite">
-                  {items.map((it, i) => (
-                    <div
-                      key={i}
-                      className={`ty-img${i === shown ? ' on' : ''}`}
-                      dangerouslySetInnerHTML={{ __html: svgMarkup(it.illustrationSvg) }}
-                    />
-                  ))}
+                <div
+                  className={`ty-visual${surfaceClass(c.stageStyle)}`}
+                  aria-live="polite"
+                  style={surfaceCss(c.stageStyle)}
+                >
+                  <SurfaceMedia s={c.stageStyle} />
+                  {items.map((it, i) => {
+                    const itVid = mediaSrc(it.video);
+                    const itImg = mediaSrc(it.image);
+                    return itVid ? (
+                      <div key={i} className={`ty-img${i === shown ? ' on' : ''}`}>
+                        <video
+                          src={itVid}
+                          poster={itImg || undefined}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+                        />
+                      </div>
+                    ) : itImg ? (
+                      <div key={i} className={`ty-img${i === shown ? ' on' : ''}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={itImg}
+                          alt={it.title}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key={i}
+                        className={`ty-img${i === shown ? ' on' : ''}`}
+                        dangerouslySetInnerHTML={{ __html: svgMarkup(it.illustrationSvg) }}
+                      />
+                    );
+                  })}
                   {c.showCaption !== false && current ? (
                     <div className="ty-cap">
                       <span>{`${pad2(Math.min(shown, items.length - 1) + 1)} / ${pad2(items.length)}`}</span>
@@ -737,27 +1033,31 @@ export function SolarTypesSection({ content, sectionKey }: SectionProps) {
                       }}
                     >
                       <span className="ty-num">{pad2(i + 1)}</span>
-                      <span className="ty-title">{it.title}</span>
+                      <span className="ty-title" style={elStyle(st?.itemTitle)}>
+                        {it.title}
+                      </span>
                       <span className="ty-ico" aria-hidden="true" />
                     </button>
                     <div className="ty-panel" id={`ty-p-${uid}-${i}`} role="region" aria-labelledby={`ty-h-${uid}-${i}`}>
                       <div className="ty-inner">
                         <div className="ty-body">
-                          <p>{it.body}</p>
+                          <p style={elStyle(st?.itemBody)}>{it.body}</p>
                           {String(it.bestFor || '').trim() ? (
-                            <div className="ty-best">
+                            <div className="ty-best" style={elStyle(st?.bestFor)}>
                               <b>{c.bestForLabel || 'Best for'}</b> {it.bestFor}
                             </div>
                           ) : null}
                           {chips.length ? (
                             <div className="ty-chips">
                               {chips.map((chip, k) => (
-                                <span key={k}>{chip}</span>
+                                <span key={k} style={elStyle(st?.chip)}>
+                                  {chip}
+                                </span>
                               ))}
                             </div>
                           ) : null}
                           {String(it.ctaLabel || '').trim() ? (
-                            <a href={appHref(it.ctaHref || '#')} className="ty-btn">
+                            <a href={appHref(it.ctaHref || '#')} className="ty-btn" style={elStyle(st?.cta)}>
                               <span>{it.ctaLabel}</span>
                               <i>→</i>
                             </a>
@@ -785,25 +1085,45 @@ export function SolarProcessSection({ content, sectionKey }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
   useSolFx(ref, sigOf(c));
   const steps = (c.steps || []).filter((s) => !s.hidden);
+  const st = c.styles;
+  const rowStyle: CSSProperties = {
+    ...vars({ '--sol-n': steps.length }),
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
   return (
     <SolPage>
-      <section ref={ref} className="section section-iceblue" id={sectionKey || 'process'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        ref={ref}
+        className={`section section-iceblue${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'process'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
           {steps.length ? (
-            <div className="steps-row" data-sol-view="" style={vars({ '--sol-n': steps.length })}>
+            <div className="steps-row" data-sol-view="" style={rowStyle}>
               <div className="steps-line">
                 <span />
               </div>
               {steps.map((s, i) => (
-                <div className="step-col reveal" key={i} style={vars({ '--sc': s.color })}>
+                <div
+                  className={`step-col reveal${surfaceClass(c.cardStyle)}`}
+                  key={i}
+                  style={{ ...vars({ '--sc': s.color }), ...surfaceCss(c.cardStyle) }}
+                >
+                  <SurfaceMedia s={c.cardStyle} />
                   <div className="step-node">
                     <SolIcon svg={s.icon} />
                   </div>
                   <div>
-                    <span className="s-tag">{`${c.stepPrefix || 'STEP'} ${pad2(i + 1)}`.trim()}</span>
-                    <h5>{s.title}</h5>
-                    <p>{s.body}</p>
+                    <span className="s-tag" style={elStyle(st?.stepNum)}>
+                      {`${c.stepPrefix || 'STEP'} ${pad2(i + 1)}`.trim()}
+                    </span>
+                    <h5 style={elStyle(st?.stepTitle)}>{s.title}</h5>
+                    <p style={elStyle(st?.stepBody)}>{s.body}</p>
                   </div>
                 </div>
               ))}
@@ -974,7 +1294,17 @@ function computeRoi(cfg: SolarRoiModal, bill: number, tariff: number): RoiResult
   };
 }
 
-function RoiModal({ cfg, open, onClose }: { cfg: SolarRoiModal; open: boolean; onClose: () => void }) {
+function RoiModal({
+  cfg,
+  open,
+  onClose,
+  modalStyle,
+}: {
+  cfg: SolarRoiModal;
+  open: boolean;
+  onClose: () => void;
+  modalStyle?: SolarSurfaceStyle;
+}) {
   const uid = useId().replace(/:/g, '');
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -1026,7 +1356,8 @@ function RoiModal({ cfg, open, onClose }: { cfg: SolarRoiModal; open: boolean; o
     <div className="sol-page">
       <div className={`modal${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`roi-title-${uid}`} aria-hidden={!open}>
         <div className="modal-backdrop" onClick={onClose} />
-        <div className="modal-dialog">
+        <div className={`modal-dialog${surfaceClass(modalStyle)}`} style={surfaceCss(modalStyle)}>
+          <SurfaceMedia s={modalStyle} />
           <button type="button" className="modal-close" aria-label={cfg.closeLabel || 'Close calculator'} onClick={onClose}>
             ×
           </button>
@@ -1126,20 +1457,31 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
   const monitor = d?.monitor;
   const health = d?.health;
   const gaugeValue = Math.max(0, Math.min(100, num(health?.value, 0)));
+  const st = c.styles;
   return (
     <SolPage>
-      <section ref={ref} className="section section-light" id={sectionKey || 'performance'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        ref={ref}
+        className={`section section-light${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'performance'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           {showIntro ? (
             <div className="om-intro">
               <div className="reveal">
                 <SolEyebrowEl el={intro.eyebrow} />
                 <AzText el={intro.title} defaultTag="h2" />
                 {paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i} style={elStyle(st?.introParagraph)}>
+                    {p}
+                  </p>
                 ))}
               </div>
-              <div className="om-intro-card reveal">
+              <div className={`om-intro-card reveal${surfaceClass(c.cardStyle)}`} style={surfaceCss(c.cardStyle)}>
+                <SurfaceMedia s={c.cardStyle} />
                 {String(intro.card?.title || '').trim() ? <h5>{intro.card.title}</h5> : null}
                 {introItems.length ? (
                   <ul className="two-col-list">
@@ -1162,7 +1504,8 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
           {showDash || showRoi ? (
             <div className="om-row">
               {showDash ? (
-                <div className="om-dash">
+                <div className={`om-dash${surfaceClass(c.dashboardStyle)}`} style={surfaceCss(c.dashboardStyle)}>
+                  <SurfaceMedia s={c.dashboardStyle} />
                   {(d.orbs || []).map((o, i) => (
                     <SolOrbEl key={i} orb={o} />
                   ))}
@@ -1272,7 +1615,12 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
               ) : null}
 
               {showRoi ? (
-                <div className="roi-cta reveal" id="roi">
+                <div
+                  className={`roi-cta reveal${surfaceClass(c.roiStyle)}`}
+                  id="roi"
+                  style={surfaceCss(c.roiStyle)}
+                >
+                  <SurfaceMedia s={c.roiStyle} />
                   <SolOrbEl orb={roi.orb} />
                   <div className="roi-cta-copy">
                     {String(roi.badge || '').trim() ? (
@@ -1280,12 +1628,14 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
                         {roi.badge}
                       </span>
                     ) : null}
-                    <h3>{roi.title}</h3>
-                    <p>{roi.body}</p>
+                    <h3 style={elStyle(st?.roiTitle)}>{roi.title}</h3>
+                    <p style={elStyle(st?.roiBody)}>{roi.body}</p>
                     {(roi.points || []).length ? (
                       <div className="roi-cta-pts">
                         {(roi.points || []).map((p, i) => (
-                          <span key={i}>{p}</span>
+                          <span key={i} style={elStyle(st?.roiPoint)}>
+                            {p}
+                          </span>
                         ))}
                       </div>
                     ) : null}
@@ -1294,7 +1644,12 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
                     <div className="roi-cta-icon">
                       <SolIcon svg={roi.icon} />
                     </div>
-                    <button type="button" className="btn btn-primary" onClick={() => setRoiOpen(true)}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={elStyle(st?.roiBtn)}
+                      onClick={() => setRoiOpen(true)}
+                    >
                       {roi.buttonLabel}
                     </button>
                   </div>
@@ -1311,13 +1666,18 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
               </div>
               <div className="om-svc-grid">
                 {svc.map((s, i) => (
-                  <div className="om-svc reveal" key={i} style={vars({ '--oc': s.color })}>
+                  <div
+                    className={`om-svc reveal${surfaceClass(c.cardStyle)}`}
+                    key={i}
+                    style={{ ...vars({ '--oc': s.color }), ...surfaceCss(c.cardStyle) }}
+                  >
+                    <SurfaceMedia s={c.cardStyle} />
                     <div className="om-svc-icon">
                       <SolIcon svg={s.icon} />
                     </div>
                     <div>
-                      <h5>{s.title}</h5>
-                      <p>{s.body}</p>
+                      <h5 style={elStyle(st?.serviceTitle)}>{s.title}</h5>
+                      <p style={elStyle(st?.serviceBody)}>{s.body}</p>
                     </div>
                   </div>
                 ))}
@@ -1327,7 +1687,7 @@ export function SolarPerformanceSection({ content, sectionKey }: SectionProps) {
           <SolCtas ctas={c.ctas} />
         </div>
       </section>
-      {showRoi ? <RoiModal cfg={roi.modal} open={roiOpen} onClose={closeRoi} /> : null}
+      {showRoi ? <RoiModal cfg={roi.modal} open={roiOpen} onClose={closeRoi} modalStyle={c.modalStyle} /> : null}
     </SolPage>
   );
 }
@@ -1342,18 +1702,39 @@ export function SolarExpertiseSection({ content, sectionKey }: SectionProps) {
   useSolFx(ref, sigOf(c));
   const cards = (c.cards || []).filter((card) => !card.hidden);
   const strip = (c.strip || []).filter((s) => String(s || '').trim());
+  const st = c.styles;
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
   return (
     <SolPage>
-      <section ref={ref} className="section expertise-section" id={sectionKey || 'expertise'} style={boxStyle(c.section, { '--sec-img': cssUrl(c.bgImage) })}>
-        <div className="container">
+      <section
+        ref={ref}
+        className={`section expertise-section${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'expertise'}
+        style={boxStyle(c.section, { '--sec-img': cssUrl(c.bgImage) })}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
           {cards.length ? (
-            <div className="exp-grid">
+            <div className="exp-grid" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
               {cards.map((card, i) => (
-                <div className="exp-card reveal" key={i}>
-                  {String(card.num || '').trim() ? <span className="e-num">{card.num}</span> : null}
-                  <h4>{card.title}</h4>
-                  <p>{card.body}</p>
+                <div
+                  className={`exp-card reveal${surfaceClass(c.cardStyle)}`}
+                  key={i}
+                  style={surfaceCss(c.cardStyle)}
+                >
+                  <SurfaceMedia s={c.cardStyle} />
+                  {String(card.num || '').trim() ? (
+                    <span className="e-num" style={elStyle(st?.cardNum)}>
+                      {card.num}
+                    </span>
+                  ) : null}
+                  <h4 style={elStyle(st?.cardTitle)}>{card.title}</h4>
+                  <p style={elStyle(st?.cardBody)}>{card.body}</p>
                 </div>
               ))}
             </div>
@@ -1361,7 +1742,9 @@ export function SolarExpertiseSection({ content, sectionKey }: SectionProps) {
           {strip.length ? (
             <div className="tech-strip">
               {strip.map((s, i) => (
-                <span key={i}>{s}</span>
+                <span key={i} style={elStyle(st?.chip)}>
+                  {s}
+                </span>
               ))}
             </div>
           ) : null}
@@ -1383,22 +1766,66 @@ export function SolarInvertersSection({ content, sectionKey }: SectionProps) {
   const cards = (c.cards || []).filter((card) => !card.hidden);
   const services = (c.services || []).filter((s) => !s.hidden);
   const flow = svgMarkup(c.flow?.svg);
+  const flowVid = mediaSrc(c.flow?.video);
+  const flowImg = mediaSrc(c.flow?.image);
+  const st = c.styles;
+  const gridStyle: CSSProperties = {
+    ...(c.columns && c.columns > 0 ? { gridTemplateColumns: `repeat(${c.columns}, minmax(0, 1fr))` } : null),
+    ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+  };
   return (
     <SolPage>
-      <section ref={ref} className="section section-light" id={sectionKey || 'inverters'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        ref={ref}
+        className={`section section-light${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'inverters'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
-          {!c.flow?.hidden && flow ? <div className="inv-flow reveal" dangerouslySetInnerHTML={{ __html: flow }} /> : null}
+          {!c.flow?.hidden && (flowVid || flowImg || flow) ? (
+            flowVid ? (
+              <div className="inv-flow reveal">
+                <video
+                  src={flowVid}
+                  poster={flowImg || undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  style={{ width: '100%', borderRadius: '14px' }}
+                />
+              </div>
+            ) : flowImg ? (
+              <div className="inv-flow reveal">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={flowImg} alt="" style={{ width: '100%', borderRadius: '14px' }} />
+              </div>
+            ) : (
+              <div className="inv-flow reveal" dangerouslySetInnerHTML={{ __html: flow }} />
+            )
+          ) : null}
           {cards.length ? (
-            <div className="inv-grid">
+            <div className="inv-grid" style={Object.keys(gridStyle).length ? gridStyle : undefined}>
               {cards.map((card, i) => (
-                <div className="inv-card reveal" key={i} style={vars({ '--ic': card.color })}>
+                <div
+                  className={`inv-card reveal${surfaceClass(c.cardStyle)}`}
+                  key={i}
+                  style={{ ...vars({ '--ic': card.color }), ...surfaceCss(c.cardStyle) }}
+                >
+                  <SurfaceMedia s={c.cardStyle} />
                   <div className="inv-icon">
                     <SolIcon svg={card.icon} />
                   </div>
-                  <h4>{card.title}</h4>
-                  <p>{card.body}</p>
-                  {String(card.best || '').trim() ? <span className="inv-best">{card.best}</span> : null}
+                  <h4 style={elStyle(st?.cardTitle)}>{card.title}</h4>
+                  <p style={elStyle(st?.cardBody)}>{card.body}</p>
+                  {String(card.best || '').trim() ? (
+                    <span className="inv-best" style={elStyle(st?.bestLabel)}>
+                      {card.best}
+                    </span>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -1407,7 +1834,7 @@ export function SolarInvertersSection({ content, sectionKey }: SectionProps) {
             <>
               {String(c.servicesTitle || '').trim() ? (
                 <div className="inv-services-head reveal">
-                  <h3>{c.servicesTitle}</h3>
+                  <h3 style={elStyle(st?.servicesTitle)}>{c.servicesTitle}</h3>
                 </div>
               ) : null}
               <div className="inv-serv-grid">
@@ -1415,8 +1842,8 @@ export function SolarInvertersSection({ content, sectionKey }: SectionProps) {
                   <div className="inv-serv reveal" key={i}>
                     <span className="inv-tick" />
                     <div>
-                      <h5>{s.title}</h5>
-                      <p>{s.body}</p>
+                      <h5 style={elStyle(st?.serviceTitle)}>{s.title}</h5>
+                      <p style={elStyle(st?.serviceBody)}>{s.body}</p>
                     </div>
                   </div>
                 ))}
@@ -1437,19 +1864,49 @@ export function SolarInvertersSection({ content, sectionKey }: SectionProps) {
 export function SolarIndustriesSection({ content, sectionKey }: SectionProps) {
   const c = withSolarDefaults<SolarIndustriesContent>('solar_industries', content);
   const pills = (c.pills || []).filter((p) => !p.hidden && String(p.label || '').trim());
+  const st = c.styles;
+  const pillStyle: CSSProperties | undefined =
+    st?.pill || st?.pillShadow
+      ? { ...elStyle(st?.pill), ...(st?.pillShadow ? { boxShadow: st.pillShadow } : null) }
+      : undefined;
+  const marqueeCls = [
+    'marquee',
+    c.reverse ? 'rev' : '',
+    c.pauseOnHover === false ? 'sol-marquee-no-pause' : '',
+    c.maskFade === false ? 'sol-marquee-no-mask' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <SolPage>
-      <section className="section industries-section" id={sectionKey || 'industries'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        className={`section industries-section${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'industries'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
         </div>
         {pills.length ? (
-          <div className={`marquee${c.reverse ? ' rev' : ''}`}>
-            <div className="marquee-track" style={vars({ '--dur': `${num(c.durationSeconds, 80)}s` })}>
+          <div className={marqueeCls}>
+            <div
+              className="marquee-track"
+              style={{
+                ...vars({ '--dur': `${num(c.durationSeconds, 80)}s` }),
+                ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+              }}
+            >
               {[0, 1].map((copy) => (
                 <Fragment key={copy}>
                   {pills.map((p, i) => (
-                    <span key={i} className={`ind-pill${p.residential ? ' res' : ''}`} aria-hidden={copy ? true : undefined}>
+                    <span
+                      key={i}
+                      className={`ind-pill${p.residential ? ' res' : ''}`}
+                      style={pillStyle}
+                      aria-hidden={copy ? true : undefined}
+                    >
                       <i />
                       {p.label}
                     </span>
@@ -1459,7 +1916,7 @@ export function SolarIndustriesSection({ content, sectionKey }: SectionProps) {
             </div>
           </div>
         ) : null}
-        <div className="container">
+        <div className="container" style={containerStyle(c.section)}>
           <SolCtas ctas={c.ctas} />
         </div>
       </section>
@@ -1469,40 +1926,88 @@ export function SolarIndustriesSection({ content, sectionKey }: SectionProps) {
 
 export function SolarProjectsSection({ content, sectionKey }: SectionProps) {
   const c = withSolarDefaults<SolarProjectsContent>('solar_projects', content);
-  const items = (c.items || []).filter((p) => !p.hidden && (String(p.title || '').trim() || String(p.image || '').trim()));
+  const items = (c.items || []).filter(
+    (p) => !p.hidden && (String(p.title || '').trim() || String(p.image || '').trim() || String(p.video || '').trim())
+  );
+  const st = c.styles;
+  const marqueeCls = [
+    'marquee',
+    c.reverse === false ? '' : 'rev',
+    'proj-row',
+    c.pauseOnHover === false ? 'sol-marquee-no-pause' : '',
+    c.maskFade === false ? 'sol-marquee-no-mask' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <SolPage>
-      <section className="section section-light" id={sectionKey || 'projects'} style={boxStyle(c.section)}>
-        <div className="container">
+      <section
+        className={`section section-light${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'projects'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div className="container" style={containerStyle(c.section)}>
           <SolHeadBlock head={c.head} />
         </div>
         {items.length ? (
-          <div className={`marquee${c.reverse === false ? '' : ' rev'} proj-row`}>
-            <div className="marquee-track" style={vars({ '--dur': `${num(c.durationSeconds, 70)}s` })}>
+          <div className={marqueeCls}>
+            <div
+              className="marquee-track"
+              style={{
+                ...vars({ '--dur': `${num(c.durationSeconds, 70)}s` }),
+                ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+              }}
+            >
               {[0, 1].map((copy) => (
                 <Fragment key={copy}>
                   {items.map((p, i) => {
+                    const pVid = mediaSrc(p.video);
+                    const pImg = mediaSrc(p.image);
                     const inner = (
                       <>
+                        <SurfaceMedia s={c.cardStyle} />
                         <div className="proj-thumb">
-                          {mediaSrc(p.image) ? (
+                          {pVid ? (
+                            <video
+                              src={pVid}
+                              poster={pImg || undefined}
+                              autoPlay
+                              muted
+                              loop
+                              playsInline
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                objectPosition: p.position?.trim() || undefined,
+                              }}
+                            />
+                          ) : pImg ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={mediaSrc(p.image)} alt={copy ? '' : p.title} loading="lazy" style={{ objectPosition: p.position?.trim() || undefined }} />
+                            <img src={pImg} alt={copy ? '' : p.title} loading="lazy" style={{ objectPosition: p.position?.trim() || undefined }} />
                           ) : null}
-                          {String(p.tag || '').trim() ? <span className="proj-tag">{p.tag}</span> : null}
+                          {String(p.tag || '').trim() ? (
+                            <span className="proj-tag" style={elStyle(st?.tag)}>
+                              {p.tag}
+                            </span>
+                          ) : null}
                         </div>
                         <div className="proj-meta">
-                          <h5>{p.title}</h5>
-                          <p>{p.body}</p>
+                          <h5 style={elStyle(st?.title)}>{p.title}</h5>
+                          <p style={elStyle(st?.body)}>{p.body}</p>
                         </div>
                       </>
                     );
+                    const chipCls = `proj-chip${surfaceClass(c.cardStyle)}`;
+                    const chipStyle = surfaceCss(c.cardStyle);
                     return p.href?.trim() ? (
-                      <a key={i} className="proj-chip" href={appHref(p.href)} aria-hidden={copy ? true : undefined} tabIndex={copy ? -1 : undefined}>
+                      <a key={i} className={chipCls} style={chipStyle} href={appHref(p.href)} aria-hidden={copy ? true : undefined} tabIndex={copy ? -1 : undefined}>
                         {inner}
                       </a>
                     ) : (
-                      <div key={i} className="proj-chip" aria-hidden={copy ? true : undefined}>
+                      <div key={i} className={chipCls} style={chipStyle} aria-hidden={copy ? true : undefined}>
                         {inner}
                       </div>
                     );
@@ -1512,7 +2017,7 @@ export function SolarProjectsSection({ content, sectionKey }: SectionProps) {
             </div>
           </div>
         ) : null}
-        <div className="container">
+        <div className="container" style={containerStyle(c.section)}>
           <SolCtas ctas={c.ctas} />
         </div>
       </section>
@@ -1526,14 +2031,54 @@ export function SolarProjectsSection({ content, sectionKey }: SectionProps) {
 
 export function SolarCtaSection({ content, sectionKey }: SectionProps) {
   const c = withSolarDefaults<SolarCtaContent>('solar_cta', content);
+  const hasGlass =
+    c.glassCard &&
+    Boolean(
+      c.glassCard.background ||
+        c.glassCard.bgGradient ||
+        c.glassCard.bgImage ||
+        c.glassCard.bgVideo ||
+        c.glassCard.border ||
+        c.glassCard.backdropBlur ||
+        c.glassCard.shadow
+    );
+  const alignStyle: CSSProperties | undefined =
+    c.align && c.align !== 'center' ? { textAlign: c.align } : undefined;
+  const inner = (
+    <>
+      <SolEyebrowEl el={c.eyebrow} />
+      <AzText el={c.title} defaultTag="h2" />
+      <AzText el={c.body} defaultTag="p" />
+      <SolCtas ctas={c.ctas} className="cta-actions" />
+    </>
+  );
   return (
     <SolPage>
-      <section className="cta-band has-orbs" id={sectionKey || 'contact'} style={boxStyle(c.section)}>
+      <section
+        className={`cta-band has-orbs${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'contact'}
+        style={{ ...boxStyle(c.section), ...alignStyle }}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
         <SolOrbEl orb={c.orb} />
-        <div className="container">
-          <AzText el={c.title} defaultTag="h2" />
-          <AzText el={c.body} defaultTag="p" />
-          <SolCtas ctas={c.ctas} className="cta-actions" />
+        <div className="container" style={containerStyle(c.section)}>
+          {hasGlass ? (
+            <div
+              className={`sol-cta-glass${surfaceClass(c.glassCard)}`}
+              style={{
+                ...(c.maxWidth ? { maxWidth: c.maxWidth } : null),
+                ...surfaceCss(c.glassCard),
+              }}
+            >
+              <SurfaceMedia s={c.glassCard} />
+              {inner}
+            </div>
+          ) : c.maxWidth ? (
+            <div style={{ maxWidth: c.maxWidth, margin: '0 auto' }}>{inner}</div>
+          ) : (
+            inner
+          )}
         </div>
       </section>
     </SolPage>
