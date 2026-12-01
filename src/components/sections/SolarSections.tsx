@@ -424,12 +424,13 @@ export function SolarBannerSection({ content, sectionKey }: SectionProps) {
   const c = withSolarDefaults<SolarBannerContent>('solar_banner', content);
   const chips = (c.chips || []).filter((s) => String(s || '').trim());
   const id = c.anchorId?.trim() || sectionKey || undefined;
+  const hasNum = Boolean(String(c.num || '').trim());
   return (
     <SolPage>
       <section className={`part-banner ${BANNER_CLASS[c.tone] || 'part-1'}`} id={id} style={boxStyle(c.section, { '--pa': c.accent })}>
         <SolOrbEl orb={c.orb} />
-        <div className="container part-inner">
-          {String(c.num || '').trim() ? <div className="part-num">{c.num}</div> : null}
+        <div className={`container part-inner${hasNum ? '' : ' no-num'}`}>
+          {hasNum ? <div className="part-num">{c.num}</div> : null}
           <div className="part-copy">
             <SolEyebrowEl el={c.eyebrow} />
             <AzText el={c.title} defaultTag="h2" />
@@ -552,10 +553,14 @@ function E2eLoop({ c, steps }: { c: SolarE2eContent; steps: E2eStepVm[] }) {
                   strokeLinejoin="round"
                   dangerouslySetInnerHTML={{ __html: svgInner(s.icon) }}
                 />
-                <circle className="nbadge" cx={(p.x + 21).toFixed(1)} cy={(p.y - 21).toFixed(1)} r="9" />
-                <text className="ntxt" x={(p.x + 21).toFixed(1)} y={(p.y - 17.5).toFixed(1)} textAnchor="middle">
-                  {i + 1}
-                </text>
+                {c.loop?.showNodeBadges !== false ? (
+                  <>
+                    <circle className="nbadge" cx={(p.x + 21).toFixed(1)} cy={(p.y - 21).toFixed(1)} r="9" />
+                    <text className="ntxt" x={(p.x + 21).toFixed(1)} y={(p.y - 17.5).toFixed(1)} textAnchor="middle">
+                      {i + 1}
+                    </text>
+                  </>
+                ) : null}
               </g>
             );
           })}

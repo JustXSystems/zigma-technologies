@@ -185,7 +185,15 @@ export type SolarE2eContent = {
   /** Stepper panel label; {n} and {total} are replaced */
   stepOfFormat: string;
   youGetLabel: string;
-  loop: { ariaLabel: string; centerTop: string; centerTitle: string; centerSub: string; intervalSeconds?: number };
+  loop: {
+    ariaLabel: string;
+    centerTop: string;
+    centerTitle: string;
+    centerSub: string;
+    intervalSeconds?: number;
+    /** Show small numbered badge circles on the 6 loop nodes (default true for /solar, false for /solar_solution) */
+    showNodeBadges?: boolean;
+  };
   stepper: { intervalSeconds?: number };
   autoplay?: boolean;
   promise: { hidden?: boolean; title: string; items: string[] };
@@ -1366,9 +1374,17 @@ export function withSolarDefaults<T extends object>(type: SolarSectionType, raw:
 /* ------------------------------------------------------------------ */
 
 export const SOLAR_SLUG = 'solar';
+export const SOLAR_SOLUTION_SLUG = 'solar_solution';
 
 export const SOLAR_PAGE_META = {
   title: 'Solar Solutions',
+  meta_title: 'Solar Energy Solutions | EPC, AMC & O&M | Zigma Technologies',
+  meta_description:
+    'Zigma Technologies delivers end-to-end Solar EPC, AMC and O&M for Indian industry — rooftop, ground-mounted, hybrid and off-grid solar systems engineered by 150+ certified engineers.',
+};
+
+export const SOLAR_SOLUTION_PAGE_META = {
+  title: 'Solar Solution',
   meta_title: 'Solar Energy Solutions | EPC, AMC & O&M | Zigma Technologies',
   meta_description:
     'Zigma Technologies delivers end-to-end Solar EPC, AMC and O&M for Indian industry — rooftop, ground-mounted, hybrid and off-grid solar systems engineered by 150+ certified engineers.',
@@ -1390,6 +1406,42 @@ export const SOLAR_SEED_SECTIONS: Array<{
   { type: 'solar_e2e', section_key: 'amc-e2e', title: 'End-to-end · AMC & O&M (loop)', content_json: defaultSolarE2eContent('loop') },
   { type: 'solar_performance', section_key: 'performance', title: 'O&M performance (intro, dashboard, ROI calculator, services)', content_json: defaultSolarPerformanceContent() },
   { type: 'solar_banner', section_key: 'expertise-main', title: 'Part banner 03 · Solar Expertise & Inverters', content_json: defaultSolarBannerContent('expertise') },
+  { type: 'solar_e2e', section_key: 'inv-e2e', title: 'End-to-end · Expertise & Inverters (stepper)', content_json: defaultSolarE2eContent('stepper') },
+  { type: 'solar_expertise', section_key: 'expertise', title: 'Zigma expertise (glass cards + tech strip)', content_json: defaultSolarExpertiseContent() },
+  { type: 'solar_inverters', section_key: 'inverters', title: 'Solar inverters (flow diagram, cards, services)', content_json: defaultSolarInvertersContent() },
+  { type: 'solar_industries', section_key: 'industries', title: 'Who we power (marquee)', content_json: defaultSolarIndustriesContent() },
+  { type: 'solar_projects', section_key: 'projects', title: 'Our projects (thumbnail marquee)', content_json: defaultSolarProjectsContent() },
+  { type: 'solar_cta', section_key: 'contact', title: 'CTA band', content_json: defaultSolarCtaContent() },
+];
+
+const solarSolutionBanner = (kind: SolarBannerKind): SolarBannerContent => ({
+  ...defaultSolarBannerContent(kind),
+  num: '',
+  eyebrow: eyebrow('', 'none'),
+});
+
+const solarSolutionLoop = (): SolarE2eContent => {
+  const base = defaultSolarE2eContent('loop');
+  return { ...base, loop: { ...base.loop, showNodeBadges: false } };
+};
+
+/** Seed sections for /solar_solution (exact match to Solar_Solution.html). */
+export const SOLAR_SOLUTION_SEED_SECTIONS: Array<{
+  type: string;
+  section_key: string | null;
+  title: string;
+  content_json: Record<string, unknown>;
+}> = [
+  { type: 'solar_hero', section_key: 'top', title: 'Page hero (3 slides, capability nodes, stats bar)', content_json: defaultSolarHeroContent() },
+  { type: 'solar_delivery', section_key: 'services', title: 'What we deliver (3 pillar cards)', content_json: defaultSolarDeliveryContent() },
+  { type: 'solar_banner', section_key: 'epc', title: 'Part banner · Solar EPC', content_json: solarSolutionBanner('epc') },
+  { type: 'solar_e2e', section_key: 'epc-e2e', title: 'End-to-end · Solar EPC (timeline)', content_json: defaultSolarE2eContent('timeline') },
+  { type: 'solar_types', section_key: 'types', title: 'Solar system types (accordion + illustrations)', content_json: defaultSolarTypesContent() },
+  { type: 'solar_process', section_key: 'process', title: 'EPC process (5 steps)', content_json: defaultSolarProcessContent() },
+  { type: 'solar_banner', section_key: 'amc-om', title: 'Part banner · Solar AMC – O&M', content_json: solarSolutionBanner('amc') },
+  { type: 'solar_e2e', section_key: 'amc-e2e', title: 'End-to-end · AMC & O&M (loop)', content_json: solarSolutionLoop() },
+  { type: 'solar_performance', section_key: 'performance', title: 'O&M performance (intro, dashboard, ROI calculator, services)', content_json: defaultSolarPerformanceContent() },
+  { type: 'solar_banner', section_key: 'expertise-main', title: 'Part banner · Solar Expertise & Inverters', content_json: solarSolutionBanner('expertise') },
   { type: 'solar_e2e', section_key: 'inv-e2e', title: 'End-to-end · Expertise & Inverters (stepper)', content_json: defaultSolarE2eContent('stepper') },
   { type: 'solar_expertise', section_key: 'expertise', title: 'Zigma expertise (glass cards + tech strip)', content_json: defaultSolarExpertiseContent() },
   { type: 'solar_inverters', section_key: 'inverters', title: 'Solar inverters (flow diagram, cards, services)', content_json: defaultSolarInvertersContent() },

@@ -16,7 +16,14 @@ import { LEGACY_20YRS_SEED_SECTIONS, LEGACY_20YRS_SLUG } from '@/lib/legacy-sect
 import { LIFE_AT_ZIGMA_SEED_SECTIONS, LIFE_AT_ZIGMA_SLUG } from '@/lib/life-sections';
 import { PRIVACY_SEED_SECTIONS_V2, PRIVACY_SLUG, isPrivacySectionType, upgradePrivacySection } from '@/lib/privacy-sections';
 import { QS_SEED_SECTIONS, QS_SLUG } from '@/lib/qualitysafety-sections';
-import { SOLAR_PAGE_META, SOLAR_SEED_SECTIONS, SOLAR_SLUG } from '@/lib/solar-sections';
+import {
+  SOLAR_PAGE_META,
+  SOLAR_SEED_SECTIONS,
+  SOLAR_SLUG,
+  SOLAR_SOLUTION_PAGE_META,
+  SOLAR_SOLUTION_SEED_SECTIONS,
+  SOLAR_SOLUTION_SLUG,
+} from '@/lib/solar-sections';
 import { BLOG_BASE_PATH, BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { TERMS_SEED_SECTIONS_V2, TERMS_SLUG, isTermsSectionType, upgradeTermsSection } from '@/lib/terms-sections';
@@ -139,6 +146,18 @@ const CORE_AND_COMPANY: PageSeedDef[] = [
       meta_description: SOLAR_PAGE_META.meta_description,
     },
     sections: () => SOLAR_SEED_SECTIONS,
+  },
+  {
+    slug: SOLAR_SOLUTION_SLUG,
+    label: 'Solar Solution',
+    group: 'Company',
+    path: `/${SOLAR_SOLUTION_SLUG}`,
+    page: {
+      title: SOLAR_SOLUTION_PAGE_META.title,
+      meta_title: SOLAR_SOLUTION_PAGE_META.meta_title,
+      meta_description: SOLAR_SOLUTION_PAGE_META.meta_description,
+    },
+    sections: () => SOLAR_SOLUTION_SEED_SECTIONS,
   },
   {
     slug: BLOG_SLUG,

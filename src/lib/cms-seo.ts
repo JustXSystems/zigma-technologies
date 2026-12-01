@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getPageBySlug, getThemeSettings } from '@/lib/cms';
+import { getPageSeed } from '@/lib/page-seed-registry';
 import { DEFAULT_SITE_SETTINGS, mergeSiteSettings } from '@/lib/site-settings';
 import { getSiteCopy } from '@/lib/site-content';
 import { buildPageMetadata, localeAlternates, siteOgImage } from '@/lib/seo';
@@ -14,7 +15,8 @@ export async function buildCmsMetadata(slug: string): Promise<Metadata> {
   const site = mergeSiteSettings(theme?.site);
   const companyName = site.companyName || DEFAULT_SITE_SETTINGS.companyName;
 
-  const rawTitle = page?.meta_title || page?.title || (isHome ? companyName : slug);
+  const seedPageMeta = !page ? getPageSeed(slug)?.page : null;
+  const rawTitle = page?.meta_title || page?.title || seedPageMeta?.meta_title || seedPageMeta?.title || (isHome ? companyName : slug);
   // Home with no meta title, brand-only, or doubled brand ("…zigma… | Zigma Technologies") → default.
   const homeMetaTitle = (page?.meta_title || '').trim();
   const brandLc = companyName.toLowerCase();
@@ -32,7 +34,7 @@ export async function buildCmsMetadata(slug: string): Promise<Metadata> {
   const description =
     (isHome && (!rawDesc || descLooksLikeExperiment)
       ? site.defaultMetaDescription || DEFAULT_SITE_SETTINGS.defaultMetaDescription
-      : page?.meta_description || site.defaultMetaDescription || DEFAULT_SITE_SETTINGS.defaultMetaDescription);
+      : page?.meta_description || seedPageMeta?.meta_description || site.defaultMetaDescription || DEFAULT_SITE_SETTINGS.defaultMetaDescription);
 
   return buildPageMetadata({
     title,

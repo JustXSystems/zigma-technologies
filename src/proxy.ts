@@ -137,6 +137,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the Solar Solution CMS page (slug solar_solution)
+  const SOLAR_SOLUTION_ALIASES = new Set(['/solar_solution.html']);
+  if (SOLAR_SOLUTION_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/solar_solution';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {

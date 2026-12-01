@@ -545,6 +545,11 @@ function SolarE2eEditor({ content: c, onChange }: EditorProps<SolarE2eContent>) 
         />
       </Group>
       <Group title="Loop diagram centre text" description="Used by the loop layout">
+        <Toggle
+          label="Show step number badges on loop nodes"
+          checked={loop.showNodeBadges !== false}
+          onChange={(showNodeBadges) => set({ loop: { ...loop, showNodeBadges } })}
+        />
         <div className="admin-form-grid">
           <TextInput label="Accessible label" value={loop.ariaLabel} onChange={(ariaLabel) => set({ loop: { ...loop, ariaLabel } })} full />
           <TextInput label="Top line" value={loop.centerTop} onChange={(centerTop) => set({ loop: { ...loop, centerTop } })} />
