@@ -24,6 +24,11 @@ import {
   SOLAR_SOLUTION_SEED_SECTIONS,
   SOLAR_SOLUTION_SLUG,
 } from '@/lib/solar-sections';
+import {
+  POWER_SOLUTION_PAGE_META,
+  POWER_SOLUTION_SEED_SECTIONS,
+  POWER_SOLUTION_SLUG,
+} from '@/lib/power-sections';
 import { BLOG_BASE_PATH, BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { TERMS_SEED_SECTIONS_V2, TERMS_SLUG, isTermsSectionType, upgradeTermsSection } from '@/lib/terms-sections';
@@ -158,6 +163,18 @@ const CORE_AND_COMPANY: PageSeedDef[] = [
       meta_description: SOLAR_SOLUTION_PAGE_META.meta_description,
     },
     sections: () => SOLAR_SOLUTION_SEED_SECTIONS,
+  },
+  {
+    slug: POWER_SOLUTION_SLUG,
+    label: 'Power Solution',
+    group: 'Company',
+    path: `/${POWER_SOLUTION_SLUG}`,
+    page: {
+      title: POWER_SOLUTION_PAGE_META.title,
+      meta_title: POWER_SOLUTION_PAGE_META.meta_title,
+      meta_description: POWER_SOLUTION_PAGE_META.meta_description,
+    },
+    sections: () => POWER_SOLUTION_SEED_SECTIONS,
   },
   {
     slug: BLOG_SLUG,

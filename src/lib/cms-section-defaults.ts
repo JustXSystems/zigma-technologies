@@ -19,6 +19,7 @@ import {
 } from '@/lib/projects101-sections';
 import { defaultQsSectionContent } from '@/lib/qualitysafety-sections';
 import { defaultSolarSectionContent } from '@/lib/solar-sections';
+import { defaultPowerSectionContent } from '@/lib/power-sections';
 import { defaultHomeSectionContent } from '@/lib/home-sections';
 import { defaultBlogSectionContent } from '@/lib/blog-sections';
 
@@ -45,6 +46,7 @@ export function defaultCmsSectionContent(type: string, pageSlug?: string): Recor
     defaultProjects101SectionContent(type) ||
     defaultQsSectionContent(type) ||
     defaultSolarSectionContent(type) ||
+    defaultPowerSectionContent(type) ||
     defaultHomeSectionContent(type) ||
     defaultBlogSectionContent(type) ||
     {}

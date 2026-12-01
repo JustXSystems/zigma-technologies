@@ -145,6 +145,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the Power Solution CMS page (slug power_solution)
+  const POWER_SOLUTION_ALIASES = new Set(['/power_solution.html', '/power-solution', '/power-solution.html', '/power-continuity-solutions.html']);
+  if (POWER_SOLUTION_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/power_solution';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {
