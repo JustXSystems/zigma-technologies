@@ -81,6 +81,30 @@ export type MaintainStyles<K extends string> = Partial<Record<K, ElementStyle>>;
 /** Relative consult link (opens the consult modal with the AMC & O&M subject). */
 export const MAINTAIN_CONSULT_HREF = '/?consult=1&consult_subject=AMC%20%26%20O%26M';
 
+/** Media from MAINTAIN_Page.html (Unsplash). Local /images/maintain/* paths were never shipped. */
+export const MAINTAIN_MEDIA = {
+  hero: 'https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=1400&q=70',
+  serviceOm: 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?auto=format&fit=crop&w=900&q=70',
+  serviceAmc: 'https://images.unsplash.com/photo-1581092583537-20d51b4b4f1b?auto=format&fit=crop&w=900&q=70',
+  serviceMonitoring: 'https://images.unsplash.com/photo-1768224656445-33d078c250b7?auto=format&fit=crop&w=900&q=70',
+  serviceEngineering: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=70',
+  field1: 'https://images.unsplash.com/photo-1660330589693-99889d60181e?auto=format&fit=crop&w=900&q=70',
+  field2: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=70',
+  field3: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=70',
+} as const;
+
+const MAINTAIN_PLACEHOLDER_REMAP: Record<string, string> = {
+  '/images/maintain/hero.jpg': MAINTAIN_MEDIA.hero,
+  '/images/maintain/service-om.jpg': MAINTAIN_MEDIA.serviceOm,
+  '/images/maintain/service-amc.jpg': MAINTAIN_MEDIA.serviceAmc,
+  '/images/maintain/service-monitoring.jpg': MAINTAIN_MEDIA.serviceMonitoring,
+  '/images/maintain/service-engineering.jpg': MAINTAIN_MEDIA.serviceEngineering,
+  '/images/maintain/field-1.jpg': MAINTAIN_MEDIA.field1,
+  '/images/maintain/field-2.jpg': MAINTAIN_MEDIA.field2,
+  '/images/maintain/field-3.jpg': MAINTAIN_MEDIA.field3,
+  '/images/maintain/cta-bg.jpg': '',
+};
+
 /* ------------------------------------------------------------------ */
 /* Icon presets                                                        */
 /* ------------------------------------------------------------------ */
@@ -575,7 +599,7 @@ export function defaultMaintainServiceCard(): MaintainServiceCard {
   return {
     id: '',
     no: '05',
-    image: '/images/maintain/service-om.jpg',
+    image: MAINTAIN_MEDIA.serviceOm,
     alt: '',
     icon: ICON_OM_CHECK,
     accentColor: '#B84608',
@@ -597,7 +621,7 @@ export function defaultMaintainAssetItem(): MaintainAssetItem {
 
 export function defaultMaintainFieldItem(): MaintainFieldItem {
   return {
-    image: '/images/maintain/field-1.jpg',
+    image: MAINTAIN_MEDIA.field1,
     alt: 'Zigma engineer at work on site',
     caption: 'Field service',
     subCaption: 'On-site visit',
@@ -697,7 +721,7 @@ export function defaultMaintainHeroContent(): MaintainHeroContent {
       after: ' · Mon–Sat, 9:30–18:30 IST',
     },
     photo: {
-      image: '/images/maintain/hero.jpg',
+      image: MAINTAIN_MEDIA.hero,
       alt: 'Electrician testing an electrical panel with a multimeter',
       offsetColor: '#FF6B1A',
       aspectRatio: '759/643',
@@ -727,8 +751,8 @@ export function defaultMaintainServicesContent(): MaintainServicesContent {
       {
         id: 'om',
         no: '01',
-        image: '/images/maintain/service-om.jpg',
-        alt: '',
+        image: MAINTAIN_MEDIA.serviceOm,
+        alt: 'Technician performing operations and maintenance on industrial equipment',
         icon: ICON_OM_CHECK,
         accentColor: '#B84608',
         title: { text: 'Operations & Maintenance (O&M)' },
@@ -742,8 +766,8 @@ export function defaultMaintainServicesContent(): MaintainServicesContent {
       {
         id: 'amc',
         no: '02',
-        image: '/images/maintain/service-amc.jpg',
-        alt: '',
+        image: MAINTAIN_MEDIA.serviceAmc,
+        alt: 'Engineer inspecting equipment under an annual maintenance contract',
         icon: ICON_AMC_CALENDAR,
         accentColor: '#087352',
         title: { text: 'Annual Maintenance Contracts (AMC)' },
@@ -757,8 +781,8 @@ export function defaultMaintainServicesContent(): MaintainServicesContent {
       {
         id: 'monitoring',
         no: '03',
-        image: '/images/maintain/service-monitoring.jpg',
-        alt: '',
+        image: MAINTAIN_MEDIA.serviceMonitoring,
+        alt: 'Remote monitoring screens showing system health',
         icon: ICON_MONITORING,
         accentColor: '#076A8D',
         title: { text: 'Remote Monitoring & Diagnostics' },
@@ -772,8 +796,8 @@ export function defaultMaintainServicesContent(): MaintainServicesContent {
       {
         id: 'engineering',
         no: '04',
-        image: '/images/maintain/service-engineering.jpg',
-        alt: '',
+        image: MAINTAIN_MEDIA.serviceEngineering,
+        alt: 'Engineering support technician working on electrical systems',
         icon: ICON_WRENCH,
         accentColor: '#5B4BD6',
         title: { text: 'Engineering Support Services' },
@@ -859,19 +883,19 @@ export function defaultMaintainFieldContent(): MaintainFieldContent {
     },
     items: [
       {
-        image: '/images/maintain/field-1.jpg',
+        image: MAINTAIN_MEDIA.field1,
         alt: 'Technician working on an electrical panel with a screwdriver',
         caption: 'Preventive maintenance',
         subCaption: 'Scheduled inspection visit',
       },
       {
-        image: '/images/maintain/field-2.jpg',
+        image: MAINTAIN_MEDIA.field2,
         alt: 'Performance graphs on a laptop screen',
         caption: 'Remote monitoring',
         subCaption: '24×7 diagnostics',
       },
       {
-        image: '/images/maintain/field-3.jpg',
+        image: MAINTAIN_MEDIA.field3,
         alt: 'Technician in a hard hat doing electrical installation',
         caption: 'Corrective repair',
         subCaption: 'Fault fixing on site',
@@ -1062,7 +1086,7 @@ export function defaultMaintainCtaContent(): MaintainCtaContent {
       { label: 'Request For AMC - O&M Support', href: MAINTAIN_CONSULT_HREF, variant: 'primary' },
       { label: 'Call +91 95901 37666', href: 'tel:+919590137666', variant: 'ghost' },
     ],
-    bgImage: '/images/maintain/cta-bg.jpg',
+    bgImage: '',
     pairsHeading: 'Pairs well with',
     pairs: [
       { label: 'Battery energy storage', tag: 'BESS', href: '/products?category=bess' },
@@ -1123,10 +1147,31 @@ function mergeRecord(base: Record<string, unknown>, raw: Record<string, unknown>
   return out;
 }
 
+/** Rewrite missing local placeholder paths so already-seeded DB rows still show HTML media. */
+function remapMaintainPlaceholders(value: unknown): unknown {
+  if (typeof value === 'string') {
+    const key = value.trim();
+    if (Object.prototype.hasOwnProperty.call(MAINTAIN_PLACEHOLDER_REMAP, key)) {
+      return MAINTAIN_PLACEHOLDER_REMAP[key];
+    }
+    return value;
+  }
+  if (Array.isArray(value)) return value.map(remapMaintainPlaceholders);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = remapMaintainPlaceholders(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 export function withMaintainDefaults<T extends object>(type: MaintainSectionType, raw: unknown): T {
   const rec = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
   const base = defaultMaintainSectionContent(type) || {};
-  return mergeRecord(base, rec) as T;
+  const merged = mergeRecord(base, rec);
+  return remapMaintainPlaceholders(merged) as T;
 }
 
 /* ------------------------------------------------------------------ */
