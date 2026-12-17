@@ -1922,7 +1922,7 @@ function BriefSection({ content, sectionKey }: SectionProps) {
             className="bf-sheet"
             style={{ ...surfaceCss(sheet.surface), ...(sheet.sticky === false ? { position: 'static' } : null) }}
           >
-            <header>
+            <div className="bf-sheet-head">
               {sheet.title && !hidden(st?.sheetTitle) ? <h3 style={elStyle(st?.sheetTitle)}>{sheet.title}</h3> : null}
               {!hidden(st?.progress) ? (
                 <p style={elStyle(st?.progress)} aria-live="polite">
@@ -1939,7 +1939,7 @@ function BriefSection({ content, sectionKey }: SectionProps) {
               >
                 <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
               </div>
-            </header>
+            </div>
             <dl>
               {fields.map((f, i) => {
                 const v = values[f.key] || [];

@@ -667,9 +667,21 @@
 .eg-page .eg-wide img,
 .eg-page .eg-wide svg { min-width: 680px; width: 100%; height: auto; }
 
-.eg-page .cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.eg-page .cert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  width: 100%;
+  align-items: stretch;
+}
 .eg-page .cert-card {
   --c: var(--green);
+  /* Override global marquee `.cert-card { width: 190px }` from certifications */
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex-shrink: 1;
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid var(--gray-200);
   border-radius: 16px;
@@ -677,9 +689,16 @@
   box-shadow: 0 14px 30px -26px rgba(10, 22, 40, 0.5);
   display: flex;
   flex-direction: column;
+  min-height: 100%;
   transition: transform .35s ease, box-shadow .35s ease, opacity .7s ease;
+  animation: none; /* cancel marquee entrance delays on .cert-card:nth-child */
 }
-.eg-page .cert-card:hover { transform: translateY(-6px); box-shadow: 0 24px 44px -26px rgba(10, 22, 40, 0.55); }
+.eg-page .cert-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 44px -26px rgba(10, 22, 40, 0.55);
+  border-color: var(--gray-200);
+  cursor: default;
+}
 .eg-page .cert-seal {
   width: 64px;
   height: 64px;
@@ -749,18 +768,37 @@
 /* ------------------------------------------------------------------ */
 /* 8. Project brief builder                                            */
 /* ------------------------------------------------------------------ */
-.eg-page .bf { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 2rem; align-items: start; max-width: 1240px; margin: auto; }
+.eg-page .bf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+  gap: 2rem;
+  align-items: start;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 .eg-page .bf form {
   display: grid;
   gap: 1.2rem;
   min-width: 0;
+  width: 100%;
   align-content: start;
   background: linear-gradient(160deg, #EEF5FD, #DFEBF9);
   border: 1px solid #d5e3f3;
   border-radius: 20px;
   padding: 1.6rem;
 }
-.eg-page .stp { display: flex; gap: 1rem; background: #fff; border: 1.5px solid #d5e3f3; border-radius: 16px; padding: 1.2rem; transition: border-color .25s; }
+.eg-page .stp {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid #d5e3f3;
+  border-radius: 16px;
+  padding: 1.2rem;
+  transition: border-color .25s;
+}
 .eg-page .stp.ok { border-color: #12B76A; }
 .eg-page .stp > div { flex: 1; min-width: 0; }
 .eg-page .stp > b {
@@ -818,24 +856,83 @@
   position: sticky;
   top: 96px;
   background: #fff;
+  color: var(--graphite-800);
   border: 1px solid #d5e3f3;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 30px 60px -36px rgba(10, 22, 40, .5);
   min-width: 0;
+  width: 100%;
+  isolation: isolate;
 }
-.eg-page .bf-sheet header { position: static; background: var(--navy-950); color: #fff; padding: 1.4rem 1.5rem; }
-.eg-page .bf-sheet header h3 { font-size: 1.2rem; }
-.eg-page .bf-sheet header p { font-size: .82rem; color: #B7C2D6; margin-top: .2rem; }
-.eg-page .bf-sheet .bar { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); margin-top: .6rem; overflow: hidden; }
-.eg-page .bf-sheet .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: #12B76A; transition: width .35s; }
-.eg-page .bf-sheet dl { padding: .4rem 1.5rem; }
-.eg-page .bf-sheet dl div { display: grid; grid-template-columns: 90px 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #e7ebf1; font-size: .9rem; }
-.eg-page .bf-sheet dt { color: var(--graphite-500); }
-.eg-page .bf-sheet dd { font-weight: 600; overflow-wrap: anywhere; }
+/* Use .bf-sheet-head — never <header> — so global site-nav `header` / `header::before` rules cannot darken the summary body */
+.eg-page .bf-sheet .bf-sheet-head {
+  position: relative;
+  z-index: 1;
+  background: var(--navy-950);
+  color: #fff;
+  padding: 1.4rem 1.5rem;
+  margin: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.eg-page .bf-sheet .bf-sheet-head::before,
+.eg-page .bf-sheet .bf-sheet-head::after { content: none !important; display: none !important; }
+.eg-page .bf-sheet .bf-sheet-head h3 {
+  font-size: 1.2rem;
+  color: #fff;
+  margin: 0;
+  line-height: 1.25;
+}
+.eg-page .bf-sheet .bf-sheet-head p {
+  font-size: .82rem;
+  color: #B7C2D6;
+  margin: .35rem 0 0;
+}
+.eg-page .bf-sheet .bar {
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .15);
+  margin-top: .6rem;
+  overflow: hidden;
+}
+.eg-page .bf-sheet .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 6px;
+  background: #12B76A;
+  transition: width .35s;
+}
+.eg-page .bf-sheet dl {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: .4rem 1.5rem;
+  background: #fff;
+  color: var(--graphite-800);
+}
+.eg-page .bf-sheet dl div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 1rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid #e7ebf1;
+  font-size: .9rem;
+}
+.eg-page .bf-sheet dt { color: var(--graphite-500); margin: 0; }
+.eg-page .bf-sheet dd { font-weight: 600; color: var(--graphite-800); margin: 0; overflow-wrap: anywhere; }
 .eg-page .bf-sheet dd.empty { font-weight: 400; color: #8a96a8; }
 
-.eg-page .act { display: grid; gap: .6rem; padding: 1rem 1.5rem 1.5rem; }
+.eg-page .act {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: .6rem;
+  padding: 1rem 1.5rem 1.5rem;
+  background: #fff;
+}
 .eg-page .act label { font-size: .82rem; font-weight: 600; }
 .eg-page .act input { font: inherit; padding: .8rem; border: 1.5px solid #cddaea; border-radius: 10px; width: 100%; }
 .eg-page .act .btn { justify-content: center; }
@@ -929,7 +1026,7 @@
   .eg-page .eg-hero { grid-template-columns: 1fr; }
   .eg-page .qs-steps { grid-template-columns: repeat(2, 1fr); }
   .eg-page .qs-grid,
-  .eg-page .cert-grid { grid-template-columns: repeat(2, 1fr); }
+  .eg-page .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .eg-page .qs-commit { grid-template-columns: 1fr; gap: 2.4rem; }
   .eg-page .qs-split { grid-template-columns: 1fr; }
   .eg-page .qs-photo { min-height: 320px; }
