@@ -400,7 +400,15 @@ jobs:
                 echo "Skip MERIDIAN_HOME pin (sidecar missing at $PREFERRED and $FALLBACK)"
               fi
               if [ "$CHANGED" = "1" ] && [ "${IN_RESTART}" = "true" ] && [ "${IN_DRY}" != "true" ]; then
-                pm2 restart zigma-preprod --update-env || echo "WARNING: pm2 --update-env failed (site already restarted by apply)"
+                # Prefer the port-safe starter (frees :3001) over bare `pm2 restart`,
+                # which can leave orphans and hit EADDRINUSE.
+                if [ -f "$APP/scripts/pm2-start-app.sh" ]; then
+                  bash "$APP/scripts/pm2-start-app.sh" preprod \
+                    || echo "WARNING: pm2-start-app after Meridian env pin failed (site may already be online)"
+                else
+                  pm2 restart zigma-preprod --update-env \
+                    || echo "WARNING: pm2 --update-env failed (site already restarted by apply)"
+                fi
               fi
             else
               echo "Skip Meridian env pin (no .env) — site deploy OK"
