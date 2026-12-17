@@ -149,7 +149,8 @@ jobs:
           SSH=(ssh -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no)
           export RSYNC_RSH="${SSH[*]}"
           rsync -a --partial --info=progress2 dist/meridian.tgz "$DEST_HOST:/tmp/meridian.tgz"
-          "${SSH[@]}" "$DEST_HOST" "set -euo pipefail
+          # Best-effort sidecar: never fail the parent site deploy if VPS /var/www perms are missing.
+          if ! "${SSH[@]}" "$DEST_HOST" "set -euo pipefail
             PREFERRED='${TARGET_DIR}'
             FALLBACK=\"\$HOME/zigma-meridian\"
             TARGET=\"\$PREFERRED\"
@@ -184,4 +185,7 @@ jobs:
             printf '%s\n' \"\$TARGET\" > \"\$HOME/.zigma-meridian-home\"
             echo \"Meridian ready at \$TARGET (plane=${{ steps.ssh.outputs.plane }})\"
             ls -la \"\$TARGET/bin\" \"\$TARGET/profiles\" | head -40
-          "
+          "; then
+            echo "::warning::Meridian sidecar ship failed (plane=${{ steps.ssh.outputs.plane }}). Website deploy is unaffected."
+            echo "Optional one-time VPS fix: sudo mkdir -p '${TARGET_DIR}' && sudo chown \${SSH_USER}:\${SSH_USER} '${TARGET_DIR}'"
+          fi

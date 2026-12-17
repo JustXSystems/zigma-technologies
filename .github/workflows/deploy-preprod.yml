@@ -209,8 +209,6 @@ jobs:
     name: Meridian sidecar (parallel)
     needs: gate
     if: ${{ needs.gate.outputs.ship_meridian == 'true' }}
-    # Sidecar is best-effort: website deploy must stay green if /var/www perms are missing.
-    continue-on-error: true
     uses: ./.github/workflows/deploy-meridian.yml
     with:
       plane: preprod
