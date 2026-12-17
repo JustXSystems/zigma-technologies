@@ -44,6 +44,7 @@ import {
   ENGINEERING_SEED_SECTIONS,
   ENGINEERING_SLUG,
 } from '@/lib/engineering-sections';
+import { EXPERTISE_PAGE_META, EXPERTISE_SEED_SECTIONS, EXPERTISE_SLUG } from '@/lib/expertise-sections';
 import { BLOG_BASE_PATH, BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { TERMS_SEED_SECTIONS_V2, TERMS_SLUG, isTermsSectionType, upgradeTermsSection } from '@/lib/terms-sections';
@@ -226,6 +227,18 @@ const CORE_AND_COMPANY: PageSeedDef[] = [
       meta_description: ENGINEERING_PAGE_META.meta_description,
     },
     sections: () => ENGINEERING_SEED_SECTIONS,
+  },
+  {
+    slug: EXPERTISE_SLUG,
+    label: 'Expertise',
+    group: 'Company',
+    path: `/${EXPERTISE_SLUG}`,
+    page: {
+      title: EXPERTISE_PAGE_META.title,
+      meta_title: EXPERTISE_PAGE_META.meta_title,
+      meta_description: EXPERTISE_PAGE_META.meta_description,
+    },
+    sections: () => EXPERTISE_SEED_SECTIONS,
   },
   {
     slug: BLOG_SLUG,

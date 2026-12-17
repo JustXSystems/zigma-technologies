@@ -17,6 +17,7 @@ import { POWER_SOLUTION_SEED_SECTIONS, POWER_SOLUTION_SLUG } from '@/lib/power-s
 import { BESS_SEED_SECTIONS, BESS_SLUG } from '@/lib/bess-sections';
 import { MAINTAIN_SEED_SECTIONS, MAINTAIN_SLUG } from '@/lib/maintain-sections';
 import { ENGINEERING_SEED_SECTIONS, ENGINEERING_SLUG } from '@/lib/engineering-sections';
+import { EXPERTISE_PAGE_META, EXPERTISE_SEED_SECTIONS, EXPERTISE_SLUG } from '@/lib/expertise-sections';
 import { BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { bootstrapHiringFromCareersCms, careerJobToPublicCard, listOpenCareerJobs } from '@/lib/career-hiring';
@@ -37,6 +38,7 @@ function seedForSlug(slug: string) {
   if (slug === BESS_SLUG) return BESS_SEED_SECTIONS;
   if (slug === MAINTAIN_SLUG) return MAINTAIN_SEED_SECTIONS;
   if (slug === ENGINEERING_SLUG) return ENGINEERING_SEED_SECTIONS;
+  if (slug === EXPERTISE_SLUG) return EXPERTISE_SEED_SECTIONS;
   return null;
 }
 
@@ -52,6 +54,7 @@ function seedPage(slug: string, sections: ReturnType<typeof seedForSlug>): CmsPa
     [BESS_SLUG]: 'Battery Energy Storage Systems',
     [MAINTAIN_SLUG]: 'O&M, AMC and Service',
     [ENGINEERING_SLUG]: 'Engineering Design & Technical Services',
+    [EXPERTISE_SLUG]: EXPERTISE_PAGE_META.title,
     [BLOG_SLUG]: 'Blog',
     [PROJECTS101_SLUG]: 'Projects',
   };

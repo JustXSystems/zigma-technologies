@@ -131,6 +131,18 @@ export const HEADER_NAV_SEED: NavSeedNode[] = [
           { label: 'Design & Development', href: '/services?category=engineering-design' },
         ],
       },
+      {
+        label: 'Expertise',
+        href: '/expertise',
+        meta_json: { kind: 'column' },
+        children: [
+          { label: 'Expertise Overview', href: '/expertise' },
+          { label: 'Find your problem', href: '/expertise#problems' },
+          { label: 'What we work on', href: '/expertise#capabilities' },
+          { label: 'Building blocks', href: '/expertise#foundation' },
+          { label: 'Technical consultation', href: '/expertise#consultation' },
+        ],
+      },
     ],
   },
   { label: 'Industries', href: '/industries' },

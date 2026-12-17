@@ -19,6 +19,7 @@ import PowerSectionEditor from '@/components/admin/power/PowerSectionEditor';
 import BessSectionEditor from '@/components/admin/bess/BessSectionEditor';
 import MaintainSectionEditor from '@/components/admin/maintain/MaintainSectionEditor';
 import EngineeringSectionEditor from '@/components/admin/engineering/EngineeringSectionEditor';
+import ExpertiseSectionEditor from '@/components/admin/expertise/ExpertiseSectionEditor';
 import TermsSectionEditor from '@/components/admin/terms/TermsSectionEditor';
 import { isAboutSectionType, withAboutDefaults } from '@/lib/about-sections';
 import { isBlogSectionType, withBlogDefaults } from '@/lib/blog-sections';
@@ -39,6 +40,7 @@ import { isPowerSectionType, withPowerDefaults } from '@/lib/power-sections';
 import { isBessSectionType, withBessDefaults } from '@/lib/bess-sections';
 import { isMaintainSectionType, withMaintainDefaults } from '@/lib/maintain-sections';
 import { isEngineeringSectionType, withEngineeringDefaults } from '@/lib/engineering-sections';
+import { isExpertiseSectionType, withExpertiseDefaults } from '@/lib/expertise-sections';
 import { isTermsSectionType, withTermsDefaults } from '@/lib/terms-sections';
 
 /** A page's set of configurable section types and the editor that owns them. */
@@ -81,6 +83,7 @@ export const SECTION_FAMILIES: readonly SectionFamily[] = [
   family(isBessSectionType, withBessDefaults, BessSectionEditor),
   family(isMaintainSectionType, withMaintainDefaults, MaintainSectionEditor),
   family(isEngineeringSectionType, withEngineeringDefaults, EngineeringSectionEditor),
+  family(isExpertiseSectionType, withExpertiseDefaults, ExpertiseSectionEditor),
   family(isBlogSectionType, withBlogDefaults, BlogSectionEditor),
 ];
 

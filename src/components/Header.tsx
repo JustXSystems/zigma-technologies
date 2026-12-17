@@ -125,6 +125,17 @@ const DEFAULT_NAV: NavItem[] = [
           { label: 'Design & Development', href: '/services?category=engineering-design' },
         ],
       },
+      {
+        heading: 'Expertise',
+        headingHref: '/expertise',
+        links: [
+          { label: 'Expertise Overview', href: '/expertise' },
+          { label: 'Find your problem', href: '/expertise#problems' },
+          { label: 'What we work on', href: '/expertise#capabilities' },
+          { label: 'Building blocks', href: '/expertise#foundation' },
+          { label: 'Technical consultation', href: '/expertise#consultation' },
+        ],
+      },
     ],
   },
   { label: 'Industries', href: '/industries' },

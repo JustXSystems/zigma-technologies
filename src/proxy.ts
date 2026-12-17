@@ -198,6 +198,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the Expertise CMS page (slug expertise)
+  const EXPERTISE_ALIASES = new Set([
+    '/expertise.html',
+    '/power-electronics',
+    '/industrial-electronics',
+    '/industrial-power-electronics',
+    '/industrial-electronics-expertise',
+  ]);
+  if (EXPERTISE_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/expertise';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {
