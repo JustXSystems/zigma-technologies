@@ -13,7 +13,7 @@ import { useSiteCopy } from '@/lib/use-site-copy';
 import { useSiteShell } from '@/components/SiteProviders';
 import { filterNavForFeatures } from '@/lib/nav-features';
 import { appHref } from '@/lib/base-path';
-import { downloadLinkProps, ensureCompanyProfileInHeaderNav } from '@/lib/company-profile';
+import { downloadLinkProps } from '@/lib/company-profile';
 
 /** Matches the CSS drawer-nav breakpoint (`max-width: 1199px`). */
 const MOBILE_NAV_MQ = '(max-width: 1199px)';
@@ -48,10 +48,6 @@ const DEFAULT_NAV: NavItem[] = [
         links: [
           { label: 'Life at Zigma', href: '/careers#why-join-us' },
           { label: 'Careers', href: '/careers' },
-          {
-            label: 'Company Profile',
-            href: '/assets/pdf/Zigma%20Technologies_Compony%20Profile.pdf',
-          },
         ],
       },
     ],
@@ -156,10 +152,7 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const copy = useSiteCopy();
   const navItems = useMemo(
-    () =>
-      ensureCompanyProfileInHeaderNav(
-        filterNavForFeatures(shellNav?.length ? shellNav : DEFAULT_NAV, copy.features)
-      ),
+    () => filterNavForFeatures(shellNav?.length ? shellNav : DEFAULT_NAV, copy.features),
     [shellNav, copy.features]
   );
   const navMenuStyle = sanitizeNavMenuStyle(site.navMenuStyle);

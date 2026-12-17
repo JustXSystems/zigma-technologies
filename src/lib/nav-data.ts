@@ -4,10 +4,6 @@ import type { RowDataPacket } from 'mysql2';
 import { parseJsonField } from '@/lib/types';
 import { buildFooterColumns, buildNavTree, type FlatNavRow, type FooterColumn } from '@/lib/nav-tree';
 import type { NavItem } from '@/lib/nav-types';
-import {
-  ensureCompanyProfileInFooterColumns,
-  ensureCompanyProfileInHeaderNav,
-} from '@/lib/company-profile';
 
 function rowEnabled(row: RowDataPacket): boolean {
   if (row.enabled == null) return true;
@@ -93,7 +89,7 @@ export async function resolvePublicFooterColumns(): Promise<FooterColumn[]> {
   try {
     const rows = await loadAllNavRowsForLocation('footer');
     if (!rows.length) return [];
-    return ensureCompanyProfileInFooterColumns(buildFooterColumns(rows));
+    return buildFooterColumns(rows);
   } catch (err) {
     if (isDbUnavailableError(err)) return [];
     throw err;
@@ -104,5 +100,5 @@ export async function resolvePublicHeaderNav(): Promise<NavItem[] | null> {
   const rows = await getPublicNavRows('header');
   if (!rows.length) return null;
   const tree = buildNavTree(rows);
-  return tree.length ? ensureCompanyProfileInHeaderNav(tree) : null;
+  return tree.length ? tree : null;
 }

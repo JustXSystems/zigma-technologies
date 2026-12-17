@@ -48,10 +48,6 @@ export const HEADER_NAV_SEED: NavSeedNode[] = [
         children: [
           { label: 'Life at Zigma', href: '/careers#why-join-us' },
           { label: 'Careers', href: '/careers' },
-          {
-            label: 'Company Profile',
-            href: '/assets/pdf/Zigma%20Technologies_Compony%20Profile.pdf',
-          },
         ],
       },
     ],
