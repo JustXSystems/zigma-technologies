@@ -17,15 +17,14 @@
   --gray-100: #F4F6F9;
   --gray-200: #E7EBF1;
   --graphite-800: #1E2530;
-  --graphite-500: #5B6472;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --graphite-500: #4A5565;
+  /* Inherit site fonts from :root (home / Theme Studio) — do not hardcode stacks */
   --section-pad: 5rem;
   font-family: var(--font-body);
+  font-size: var(--text-base, 1.075rem);
   color: var(--graphite-800);
   background: var(--white);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -56,8 +55,8 @@
 .pwr-page h4 {
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .pwr-page .container {
   max-width: 1600px;
@@ -66,8 +65,8 @@
 }
 .pwr-page .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: var(--text-eyebrow, 0.9rem);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 600;
   display: inline-flex;
@@ -521,12 +520,12 @@
   --gray-100: #F4F6F9;
   --gray-200: #E7EBF1;
   --graphite-800: #1E2530;
-  --graphite-500: #5B6472;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --graphite-500: #4A5565;
   font-family: var(--font-body);
+  font-size: var(--text-base, 1.075rem);
   color: var(--graphite-800);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
   position: fixed;
   inset: 0;
   z-index: 2000;
@@ -590,7 +589,8 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.5rem;
-  line-height: 1.08;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: var(--graphite-800);
 }
 .pwr-modal .modal-head p {

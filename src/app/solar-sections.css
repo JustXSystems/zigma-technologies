@@ -14,9 +14,12 @@
   --sol-gray-100: var(--gray-100, #F4F6F9);
   --sol-gray-200: var(--gray-200, #E7EBF1);
   --sol-graphite-800: var(--graphite-800, #1E2530);
-  --sol-graphite-500: var(--graphite-500, #5B6472);
+  --sol-graphite-500: var(--graphite-500, #4A5565);
+  font-family: var(--font-body);
+  font-size: var(--text-base, 1.075rem);
   color: var(--sol-graphite-800);
-  line-height: 1.6;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 .sol-page img, .sol-page svg { display: block; max-width: 100%; }
@@ -24,10 +27,10 @@
 .sol-page ul, .sol-page ol { list-style: none; margin: 0; padding: 0; }
 .sol-page button { font-family: inherit; cursor: pointer; border: none; background: none; }
 .sol-page h1, .sol-page h2, .sol-page h3, .sol-page h4, .sol-page h5 {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .sol-page .container { max-width: 1600px; margin: 0 auto; padding: 0 3rem; }
 .sol-page .section { padding: var(--section-pad, 9rem) 0; }
@@ -48,9 +51,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow, 0.9rem);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 600;
 }

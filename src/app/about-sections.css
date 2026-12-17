@@ -4,9 +4,9 @@
  * admin overrides arrive as inline styles or --az-* custom properties.
  */
 
-.az-block{position:relative;overflow:hidden;line-height:1.6;}
+.az-block{position:relative;overflow:hidden;font-family:var(--font-body);font-size:var(--text-base,1.075rem);line-height:1.65;-webkit-font-smoothing:antialiased;}
 .az-block > .az-inner{position:relative;z-index:1;}
-.az-block :is(h1,h2,h3,h4,h5){font-family:var(--font-display);font-weight:700;line-height:1.08;letter-spacing:-0.01em;}
+.az-block :is(h1,h2,h3,h4,h5){font-family:var(--font-display);font-weight:700;line-height:1.12;letter-spacing:-0.02em;}
 .az-section{padding:var(--az-pt,9rem) 0 var(--az-pb,9rem);}
 .az-tone-light{color:#1E2530;}
 .az-tone-dark{color:#FFFFFF;}
@@ -35,7 +35,7 @@
 .az-bg-video-overlay{position:absolute;inset:0;}
 
 .az-eyebrow{
-  font-family:var(--font-mono);font-size:var(--text-eyebrow-lg);letter-spacing:0.14em;
+  font-family:var(--font-mono);font-size:var(--text-eyebrow-lg);letter-spacing:0.12em;
   text-transform:uppercase;font-weight:600;
   display:inline-flex;align-items:center;gap:0.6rem;
 }
@@ -45,7 +45,7 @@
 .az-head--center{margin-left:auto;margin-right:auto;text-align:center;}
 .az-head--right{margin-left:auto;text-align:right;}
 .az-head .az-head-title{font-size:var(--text-h3);margin-top:1rem;}
-.az-head .az-head-sub{font-size:1.08rem;color:#5B6472;margin-top:1.1rem;}
+.az-head .az-head-sub{font-size:1.08rem;color:var(--graphite-500,#4A5565);margin-top:1.1rem;line-height:1.65;}
 .az-tone-dark .az-head .az-head-sub{color:#B7C2D6;}
 
 .az-img-overlay{position:absolute;inset:0;pointer-events:none;}

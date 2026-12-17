@@ -30,14 +30,16 @@
   --line: #E3E8EF;
   --ice: #F0F7FB;
   --white: #fff;
-  --f-display: 'Space Grotesk', system-ui, sans-serif;
-  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Alias to site :root fonts (Space Grotesk / Inter / IBM Plex Mono) */
+  --f-display: var(--font-display);
+  --f-body: var(--font-body);
+  --f-mono: var(--font-mono);
   --pad: 8rem;
 }
 
 .bess-page {
-  font-family: var(--f-body);
-  font-size: 1.04rem;
+  font-family: var(--font-body);
+  font-size: var(--text-base, 1.075rem);
   color: var(--ink);
   background: var(--white);
   line-height: 1.65;
@@ -76,9 +78,9 @@
 .bess-page h2,
 .bess-page h3,
 .bess-page h4 {
-  font-family: var(--f-display);
-  line-height: 1.1;
-  letter-spacing: -.02em;
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   font-weight: 700;
 }
 .bess-page :focus-visible,
@@ -210,10 +212,11 @@
   border: 0;
   background: none;
   border-radius: 0;
-  font-size: .76rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow, 0.9rem);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: .16em;
+  letter-spacing: 0.12em;
   color: var(--orange);
   margin-bottom: 1.3rem;
 }

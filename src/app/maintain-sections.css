@@ -31,16 +31,17 @@
   --line: #E3E8EF;
   --ice: #F0F7FB;
   --white: #fff;
-  --f-display: 'Space Grotesk', system-ui, sans-serif;
-  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  /* Alias to site :root fonts — was JetBrains Mono (not loaded); match home IBM Plex Mono */
+  --f-display: var(--font-display);
+  --f-body: var(--font-body);
+  --f-mono: var(--font-mono);
   --pad: 7rem;
 }
 
 .mnt-page {
-  font-family: var(--f-body);
+  font-family: var(--font-body);
   font-weight: 400;
-  font-size: 1.04rem;
+  font-size: var(--text-base, 1.075rem);
   line-height: 1.65;
   color: var(--ink);
   background: var(--white);
@@ -80,10 +81,10 @@
 .mnt-page h2,
 .mnt-page h3,
 .mnt-page h4 {
-  font-family: var(--f-display);
+  font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -.02em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .mnt-page em { font-style: italic; color: #D14E08; }
 .mnt-page :focus-visible,
@@ -157,17 +158,17 @@
 /* ------------------------------------------------------------------ */
 .mnt-page .kicker {
   margin-bottom: 1rem;
-  font-family: var(--f-mono);
-  font-weight: 700;
-  font-size: .78rem;
-  letter-spacing: .18em;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--text-eyebrow, 0.9rem);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #056A8C;
 }
 .mnt-page .head { max-width: 700px; margin-bottom: 3rem; }
 .mnt-page .head.center { margin-inline: auto; text-align: center; }
-.mnt-page .head h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; text-wrap: balance; }
-.mnt-page .head p { margin-top: 1rem; color: var(--muted); font-size: 1.06rem; max-width: 60ch; }
+.mnt-page .head h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.mnt-page .head p { margin-top: 1rem; color: var(--muted); font-size: 1.08rem; max-width: 60ch; line-height: 1.65; }
 .mnt-page .head.center p { margin-inline: auto; }
 
 /* ------------------------------------------------------------------ */
