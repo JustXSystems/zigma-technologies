@@ -139,17 +139,37 @@ jobs:
         shell: bash
         env:
           TARGET_DIR: ${{ inputs.target_dir }}
+          PLANE: ${{ steps.ssh.outputs.plane }}
+          DEST_USER: ${{ steps.ssh.outputs.user }}
+          DEST_HOST_ONLY: ${{ steps.ssh.outputs.host }}
         run: |
           set -euo pipefail
+          # Sidecar is best-effort. Hostinger (prod) often rate-limits / blocks ephemeral
+          # GitHub Actions IPs on :22 — never fail the parent website deploy for that.
+          soft_fail() {
+            echo "::warning::Meridian sidecar skipped (plane=${PLANE}) — $1. Website deploy is unaffected."
+            echo "Optional: open SSH for GitHub runners, or ship Meridian from a self-hosted runner / laptop."
+            echo "Preferred path tip: sudo mkdir -p '${TARGET_DIR}' && sudo chown ${DEST_USER}:${DEST_USER} '${TARGET_DIR}'"
+            exit 0
+          }
+
           KEYFILE="$(mktemp)"
           trap 'rm -f "$KEYFILE"' EXIT
           printf '%s\n' "${{ steps.ssh.outputs.key }}" > "$KEYFILE"
           chmod 600 "$KEYFILE"
-          DEST_HOST="${{ steps.ssh.outputs.user }}@${{ steps.ssh.outputs.host }}"
-          SSH=(ssh -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no)
+          DEST_HOST="${DEST_USER}@${DEST_HOST_ONLY}"
+          SSH=(ssh -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no -o ConnectTimeout=15 -o ConnectionAttempts=2 -o ServerAliveInterval=5 -o ServerAliveCountMax=2)
           export RSYNC_RSH="${SSH[*]}"
-          rsync -a --partial --info=progress2 dist/meridian.tgz "$DEST_HOST:/tmp/meridian.tgz"
-          # Best-effort sidecar: never fail the parent site deploy if VPS /var/www perms are missing.
+
+          echo "Probing SSH ${DEST_HOST_ONLY}:22 …"
+          if ! timeout 18 bash -c "echo >/dev/tcp/${DEST_HOST_ONLY}/22" 2>/dev/null; then
+            soft_fail "TCP ${DEST_HOST_ONLY}:22 unreachable (firewall / UFW / Hostinger rate-limit)"
+          fi
+
+          if ! rsync -a --partial --info=progress2 dist/meridian.tgz "$DEST_HOST:/tmp/meridian.tgz"; then
+            soft_fail "rsync to ${DEST_HOST} failed (SSH timeout or auth)"
+          fi
+
           if ! "${SSH[@]}" "$DEST_HOST" "set -euo pipefail
             PREFERRED='${TARGET_DIR}'
             FALLBACK=\"\$HOME/zigma-meridian\"
@@ -157,7 +177,6 @@ jobs:
             ensure_dir() {
               local dir=\"\$1\"
               if [ -d \"\$dir\" ]; then
-                # Need write access to extract the tarball into an existing tree.
                 if [ -w \"\$dir\" ]; then return 0; fi
                 return 1
               fi
@@ -181,11 +200,9 @@ jobs:
             tar -xzf /tmp/meridian.tgz -C \"\$TARGET\"
             test -f \"\$TARGET/bin/meridian.mjs\"
             rm -f /tmp/meridian.tgz
-            # Leave a pointer so site .env pinning can find the install even after fallback.
             printf '%s\n' \"\$TARGET\" > \"\$HOME/.zigma-meridian-home\"
-            echo \"Meridian ready at \$TARGET (plane=${{ steps.ssh.outputs.plane }})\"
+            echo \"Meridian ready at \$TARGET (plane=${PLANE})\"
             ls -la \"\$TARGET/bin\" \"\$TARGET/profiles\" | head -40
           "; then
-            echo "::warning::Meridian sidecar ship failed (plane=${{ steps.ssh.outputs.plane }}). Website deploy is unaffected."
-            echo "Optional one-time VPS fix: sudo mkdir -p '${TARGET_DIR}' && sudo chown ${{ steps.ssh.outputs.user }}:${{ steps.ssh.outputs.user }} '${TARGET_DIR}'"
+            soft_fail "extract/install on ${DEST_HOST} failed (perms or SSH dropped)"
           fi

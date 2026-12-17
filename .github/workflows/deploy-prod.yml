@@ -215,8 +215,22 @@ jobs:
         run: |
           set -euo pipefail
           HOST="${{ steps.ssh.outputs.host }}"
-          if ! timeout 12 bash -c "echo >/dev/tcp/${HOST}/22" 2>/dev/null; then
-            echo "GitHub cannot reach ${HOST}:22 — open Hostinger firewall/UFW for SSH or use a self-hosted runner." >&2
+          # Hostinger often blocks ephemeral GitHub Actions IPs; retry a few times before failing hard.
+          # (Website deploy must still fail clearly if SSH is down — unlike Meridian sidecar soft-fail.)
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            if timeout 12 bash -c "echo >/dev/tcp/${HOST}/22" 2>/dev/null; then
+              ok=1
+              echo "SSH ${HOST}:22 reachable (attempt ${attempt})"
+              break
+            fi
+            echo "SSH probe attempt ${attempt}/5 timed out — waiting…"
+            sleep $((attempt * 4))
+          done
+          if [[ "$ok" != "1" ]]; then
+            echo "::error::GitHub cannot reach ${HOST}:22 after retries."
+            echo "Open Hostinger firewall/UFW for SSH from GitHub Actions, temporarily allow all :22,"
+            echo "or install a self-hosted runner (scripts/install-github-runner-zigma.sh)." >&2
             exit 1
           fi
 
@@ -246,7 +260,7 @@ jobs:
           chmod 600 "$KEYFILE"
           DEST_HOST="${{ steps.ssh.outputs.user }}@${{ steps.ssh.outputs.host }}"
           REMOTE_STAGE=/tmp/zigma-release-stage
-          SSH_BASE=( -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no )
+          SSH_BASE=( -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 )
           export RSYNC_RSH="ssh ${SSH_BASE[*]}"
           ssh "${SSH_BASE[@]}" "$DEST_HOST" "mkdir -p '$REMOTE_STAGE'"
           echo "Delta-rsync release-stage/ → ${DEST_HOST}:${REMOTE_STAGE}/"
