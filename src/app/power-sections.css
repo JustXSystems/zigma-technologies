@@ -18,8 +18,7 @@
   --gray-200: #E7EBF1;
   --graphite-800: #1E2530;
   --graphite-500: #4A5565;
-  /* Inherit site fonts from :root (home / Theme Studio) — do not hardcode stacks */
-  --section-pad: 5rem;
+  /* Inherit site fonts + section pad from :root (home / Theme Studio) */
   font-family: var(--font-body);
   font-size: var(--text-base, 1.075rem);
   color: var(--graphite-800);
@@ -58,14 +57,19 @@
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
+.pwr-page h1 { font-size: var(--text-h1); }
+.pwr-page h2 { font-size: var(--text-h2); }
+.pwr-page h3 { font-size: var(--text-h3); }
+.pwr-page h4 { font-size: var(--text-h4); }
 .pwr-page .container {
   max-width: 1600px;
   margin: 0 auto;
   padding: 0 3rem;
 }
+/* Match home / about section eyebrows (--text-eyebrow-lg) */
 .pwr-page .eyebrow {
   font-family: var(--font-mono);
-  font-size: var(--text-eyebrow, 0.9rem);
+  font-size: var(--text-eyebrow-lg);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 600;
@@ -87,28 +91,35 @@
 
 .pwr-page .section { padding: var(--section-pad) 0; }
 .pwr-page .section-light { background: var(--white); }
+/* Match home .section-head */
 .pwr-page .section-head {
-  max-width: 680px;
-  margin-bottom: 2.4rem;
+  max-width: 820px;
+  margin-bottom: 3.5rem;
 }
 .pwr-page .section-head.center {
   margin-left: auto;
   margin-right: auto;
   text-align: center;
 }
+.pwr-page .section-head :is(h1, h2, h3) {
+  margin-top: 0.85rem;
+  letter-spacing: -0.025em;
+}
 .pwr-page .section-head h2 {
-  font-size: clamp(2rem, 3.6vw, 2.9rem);
-  margin-top: 1rem;
+  font-size: var(--text-h2);
 }
 .pwr-page .section-head p {
-  font-size: 1.08rem;
+  font-size: var(--text-lead);
   color: var(--graphite-500);
-  margin-top: 1.1rem;
+  margin-top: 1.15rem;
+  line-height: 1.65;
+  max-width: 720px;
 }
+.pwr-page .section-head.center p { margin-left: auto; margin-right: auto; }
 .pwr-page .section-head .strap {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.15rem;
+  font-size: var(--text-h4);
   color: var(--navy-950);
   margin: 0.9rem auto 0;
   max-width: 760px;
@@ -134,11 +145,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.95rem 1.8rem;
+  padding: 1rem 1.9rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 1rem;
   border-radius: 2px;
-  transition: all .25s ease;
+  transition: background .25s ease, transform .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -162,8 +173,8 @@
 }
 .pwr-page .btn-sm,
 .pwr-modal .btn-sm {
-  padding: 0.65rem 1.2rem;
-  font-size: 0.82rem;
+  padding: 0.72rem 1.3rem;
+  font-size: 0.9rem;
 }
 
 .pwr-page .cta-band {
@@ -173,7 +184,7 @@
   color: var(--white);
 }
 .pwr-page .cta-band h2 {
-  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-size: var(--text-h3);
   max-width: 780px;
   margin: 0 auto 1.2rem;
   color: var(--white);
@@ -1402,8 +1413,8 @@
   animation: pwrPulseDot 1.6s infinite;
 }
 .pwr-page .uh-copy h1 {
-  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
-  line-height: 1.04;
+  font-size: var(--text-h1);
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--white);
@@ -1431,10 +1442,11 @@
   padding: 0.32rem 0.9rem;
 }
 .pwr-page .uh-copy p {
-  max-width: 580px;
-  font-size: 1.08rem;
-  line-height: 1.7;
-  color: #C9D8EE;
+  max-width: 640px;
+  font-size: var(--text-lead);
+  line-height: 1.65;
+  color: #C9D4E5;
+  margin: 1.25rem 0 0;
 }
 .pwr-page .uh-btns {
   display: flex;
@@ -1444,8 +1456,8 @@
   margin-top: 1.9rem;
 }
 .pwr-page .uh .btn {
-  padding: 1rem 1.6rem;
-  font-size: 0.95rem;
+  padding: 1rem 1.9rem;
+  font-size: 1rem;
 }
 .pwr-page .uh-ghost {
   border: 1.5px solid rgba(255, 255, 255, 0.5);
@@ -2258,7 +2270,6 @@
   }
 }
 @media (max-width: 760px) {
-  .pwr-page { --section-pad: 5rem; }
   .pwr-page .container { padding: 0 1.4rem; }
   .pwr-page .cta-actions { flex-direction: column; align-items: stretch; }
   .pwr-page .roi-cta { padding: 2rem 1.5rem; }
