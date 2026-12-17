@@ -292,7 +292,7 @@ jobs:
           chmod 600 "$KEYFILE"
           DEST_HOST="${{ steps.ssh.outputs.user }}@${{ steps.ssh.outputs.host }}"
           REMOTE_STAGE=/tmp/zigma-release-stage
-          SSH_BASE=( -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no )
+          SSH_BASE=( -i "$KEYFILE" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -o Compression=no -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 )
           export RSYNC_RSH="ssh ${SSH_BASE[*]}"
           ssh "${SSH_BASE[@]}" "$DEST_HOST" "mkdir -p '$REMOTE_STAGE'"
           echo "Delta-rsync release-stage/ → ${DEST_HOST}:${REMOTE_STAGE}/"
