@@ -14,6 +14,7 @@ import { TERMS_SEED_SECTIONS_V2 } from '@/lib/terms-sections';
 import { QS_SEED_SECTIONS, QS_SLUG } from '@/lib/qualitysafety-sections';
 import { SOLAR_SEED_SECTIONS, SOLAR_SLUG, SOLAR_SOLUTION_SEED_SECTIONS, SOLAR_SOLUTION_SLUG } from '@/lib/solar-sections';
 import { POWER_SOLUTION_SEED_SECTIONS, POWER_SOLUTION_SLUG } from '@/lib/power-sections';
+import { BESS_SEED_SECTIONS, BESS_SLUG } from '@/lib/bess-sections';
 import { BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { bootstrapHiringFromCareersCms, careerJobToPublicCard, listOpenCareerJobs } from '@/lib/career-hiring';
@@ -31,6 +32,7 @@ function seedForSlug(slug: string) {
   if (slug === SOLAR_SLUG) return SOLAR_SEED_SECTIONS;
   if (slug === SOLAR_SOLUTION_SLUG) return SOLAR_SOLUTION_SEED_SECTIONS;
   if (slug === POWER_SOLUTION_SLUG) return POWER_SOLUTION_SEED_SECTIONS;
+  if (slug === BESS_SLUG) return BESS_SEED_SECTIONS;
   return null;
 }
 
@@ -43,6 +45,7 @@ function seedPage(slug: string, sections: ReturnType<typeof seedForSlug>): CmsPa
     [SOLAR_SLUG]: 'Solar Solutions',
     [SOLAR_SOLUTION_SLUG]: 'Solar Solution',
     [POWER_SOLUTION_SLUG]: 'Power Continuity Solutions',
+    [BESS_SLUG]: 'Battery Energy Storage Systems',
     [BLOG_SLUG]: 'Blog',
     [PROJECTS101_SLUG]: 'Projects',
   };

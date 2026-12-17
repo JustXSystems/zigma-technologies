@@ -81,13 +81,15 @@ export const HEADER_NAV_SEED: NavSeedNode[] = [
       },
       {
         label: 'BESS',
-        href: '/#bess',
+        href: '/bess',
         meta_json: { kind: 'column' },
         children: [
+          { label: 'BESS Overview', href: '/bess' },
+          { label: 'What we deliver', href: '/bess#solutions' },
+          { label: 'Applications', href: '/bess#applications' },
+          { label: 'Inside a BESS', href: '/bess#inside' },
           { label: 'Utility-Scale BESS', href: '/products?category=bess' },
-          { label: 'Peak Shaving & EMS', href: '/products?category=bess&tag=EMS' },
           { label: 'Hybrid Solar + BESS', href: '/products?category=studer-hybrid' },
-          { label: 'Hybrid Projects', href: '/projects?category=hybrid-power' },
         ],
       },
       {

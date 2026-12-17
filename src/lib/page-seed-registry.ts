@@ -29,6 +29,11 @@ import {
   POWER_SOLUTION_SEED_SECTIONS,
   POWER_SOLUTION_SLUG,
 } from '@/lib/power-sections';
+import {
+  BESS_PAGE_META,
+  BESS_SEED_SECTIONS,
+  BESS_SLUG,
+} from '@/lib/bess-sections';
 import { BLOG_BASE_PATH, BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { TERMS_SEED_SECTIONS_V2, TERMS_SLUG, isTermsSectionType, upgradeTermsSection } from '@/lib/terms-sections';
@@ -175,6 +180,18 @@ const CORE_AND_COMPANY: PageSeedDef[] = [
       meta_description: POWER_SOLUTION_PAGE_META.meta_description,
     },
     sections: () => POWER_SOLUTION_SEED_SECTIONS,
+  },
+  {
+    slug: BESS_SLUG,
+    label: 'BESS',
+    group: 'Company',
+    path: `/${BESS_SLUG}`,
+    page: {
+      title: BESS_PAGE_META.title,
+      meta_title: BESS_PAGE_META.meta_title,
+      meta_description: BESS_PAGE_META.meta_description,
+    },
+    sections: () => BESS_SEED_SECTIONS,
   },
   {
     slug: BLOG_SLUG,

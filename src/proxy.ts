@@ -153,6 +153,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the BESS CMS page (slug bess)
+  const BESS_ALIASES = new Set([
+    '/bess.html',
+    '/battery-energy-storage',
+    '/battery-energy-storage.html',
+    '/battery-energy-storage-systems',
+    '/battery-energy-storage-systems.html',
+  ]);
+  if (BESS_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/bess';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {

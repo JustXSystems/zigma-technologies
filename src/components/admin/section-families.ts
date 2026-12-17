@@ -16,6 +16,7 @@ import Projects101SectionEditor from '@/components/admin/projects101/Projects101
 import QualitySafetySectionEditor from '@/components/admin/qualitysafety/QualitySafetySectionEditor';
 import SolarSectionEditor from '@/components/admin/solar/SolarSectionEditor';
 import PowerSectionEditor from '@/components/admin/power/PowerSectionEditor';
+import BessSectionEditor from '@/components/admin/bess/BessSectionEditor';
 import TermsSectionEditor from '@/components/admin/terms/TermsSectionEditor';
 import { isAboutSectionType, withAboutDefaults } from '@/lib/about-sections';
 import { isBlogSectionType, withBlogDefaults } from '@/lib/blog-sections';
@@ -33,6 +34,7 @@ import { isProjects101SectionType, withProjects101Defaults } from '@/lib/project
 import { isQsSectionType, withQsDefaults } from '@/lib/qualitysafety-sections';
 import { isSolarSectionType, withSolarDefaults } from '@/lib/solar-sections';
 import { isPowerSectionType, withPowerDefaults } from '@/lib/power-sections';
+import { isBessSectionType, withBessDefaults } from '@/lib/bess-sections';
 import { isTermsSectionType, withTermsDefaults } from '@/lib/terms-sections';
 
 /** A page's set of configurable section types and the editor that owns them. */
@@ -72,6 +74,7 @@ export const SECTION_FAMILIES: readonly SectionFamily[] = [
   family(isQsSectionType, withQsDefaults, QualitySafetySectionEditor),
   family(isSolarSectionType, withSolarDefaults, SolarSectionEditor),
   family(isPowerSectionType, withPowerDefaults, PowerSectionEditor),
+  family(isBessSectionType, withBessDefaults, BessSectionEditor),
   family(isBlogSectionType, withBlogDefaults, BlogSectionEditor),
 ];
 

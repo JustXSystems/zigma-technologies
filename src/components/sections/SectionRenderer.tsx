@@ -21,6 +21,7 @@ import { renderProjects101Section } from '@/components/sections/Projects101Secti
 import { renderQualitySafetySection } from '@/components/sections/QualitySafetySections';
 import { renderSolarSection } from '@/components/sections/SolarSections';
 import { renderPowerSection } from '@/components/sections/PowerSections';
+import { renderBessSection } from '@/components/sections/BessSections';
 import { renderBlogSection } from '@/components/sections/BlogSections';
 import { renderHomeSection } from '@/components/sections/HomeSections';
 import { highlightText } from '@/components/sections/highlight-text';
@@ -2339,6 +2340,17 @@ export function renderCmsSection(section: CmsSection) {
     case 'power_industries':
     case 'power_cta':
       return wrap(renderPowerSection(section.type, { key, content, sectionKey: section.section_key }));
+    case 'bess_hero':
+    case 'bess_field':
+    case 'bess_solutions':
+    case 'bess_applications':
+    case 'bess_architecture':
+    case 'bess_sizing':
+    case 'bess_why':
+    case 'bess_process':
+    case 'bess_faq':
+    case 'bess_cta':
+      return wrap(renderBessSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'blog_hero':
     case 'blog_featured':
     case 'blog_topics':
