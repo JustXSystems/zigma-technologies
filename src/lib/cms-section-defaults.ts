@@ -21,6 +21,7 @@ import { defaultQsSectionContent } from '@/lib/qualitysafety-sections';
 import { defaultSolarSectionContent } from '@/lib/solar-sections';
 import { defaultPowerSectionContent } from '@/lib/power-sections';
 import { defaultBessSectionContent } from '@/lib/bess-sections';
+import { defaultMaintainSectionContent } from '@/lib/maintain-sections';
 import { defaultHomeSectionContent } from '@/lib/home-sections';
 import { defaultBlogSectionContent } from '@/lib/blog-sections';
 
@@ -49,6 +50,7 @@ export function defaultCmsSectionContent(type: string, pageSlug?: string): Recor
     defaultSolarSectionContent(type) ||
     defaultPowerSectionContent(type) ||
     defaultBessSectionContent(type) ||
+    defaultMaintainSectionContent(type) ||
     defaultHomeSectionContent(type) ||
     defaultBlogSectionContent(type) ||
     {}

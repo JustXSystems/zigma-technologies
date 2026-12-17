@@ -90,11 +90,13 @@ const DEFAULT_NAV: NavItem[] = [
       },
       {
         heading: 'Maintain',
-        headingHref: '/#maintain',
+        headingHref: '/maintain',
         links: [
+          { label: 'AMC & O&M Overview', href: '/maintain' },
+          { label: 'Our services', href: '/maintain#services' },
+          { label: 'How an AMC works', href: '/maintain#process' },
           { label: 'Field Commissioning', href: '/services?category=field-services' },
           { label: 'UPS Repair Support', href: '/services?category=ups-repair' },
-          { label: 'UPS Rental', href: '/services?category=ups-rental' },
           { label: 'Solar O&M', href: '/services?category=solar-om' },
         ],
       },

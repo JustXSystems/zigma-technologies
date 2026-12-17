@@ -167,6 +167,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the Maintain / AMC & O&M CMS page (slug maintain)
+  const MAINTAIN_ALIASES = new Set([
+    '/maintain.html',
+    '/amc',
+    '/amc.html',
+    '/om',
+    '/o-and-m',
+    '/o-and-m.html',
+    '/amc-om',
+    '/amc-om.html',
+  ]);
+  if (MAINTAIN_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/maintain';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {

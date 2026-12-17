@@ -22,6 +22,7 @@ import { renderQualitySafetySection } from '@/components/sections/QualitySafetyS
 import { renderSolarSection } from '@/components/sections/SolarSections';
 import { renderPowerSection } from '@/components/sections/PowerSections';
 import { renderBessSection } from '@/components/sections/BessSections';
+import { renderMaintainSection } from '@/components/sections/MaintainSections';
 import { renderBlogSection } from '@/components/sections/BlogSections';
 import { renderHomeSection } from '@/components/sections/HomeSections';
 import { highlightText } from '@/components/sections/highlight-text';
@@ -2351,6 +2352,16 @@ export function renderCmsSection(section: CmsSection) {
     case 'bess_faq':
     case 'bess_cta':
       return wrap(renderBessSection(section.type, { key, content, sectionKey: section.section_key }));
+    case 'maintain_hero':
+    case 'maintain_services':
+    case 'maintain_assets':
+    case 'maintain_field':
+    case 'maintain_process':
+    case 'maintain_testimonial':
+    case 'maintain_why':
+    case 'maintain_faq':
+    case 'maintain_cta':
+      return wrap(renderMaintainSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'blog_hero':
     case 'blog_featured':
     case 'blog_topics':
