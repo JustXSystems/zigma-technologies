@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { FooterColumn } from '@/lib/nav-tree';
 import { appHref } from '@/lib/base-path';
+import { downloadLinkProps } from '@/lib/company-profile';
 
 type Props = {
   columns: FooterColumn[];
@@ -35,7 +36,12 @@ export default function FooterLinkColumns({
           <div key={col.id} className={`foot-col${isContact ? ' foot-col-contact' : ''}`}>
             <h6>{col.heading}</h6>
             {col.links.map((link) => (
-              <a key={link.id} href={appHref(link.href)} className={link.className}>
+              <a
+                key={link.id}
+                href={appHref(link.href)}
+                className={link.className}
+                {...downloadLinkProps(link.href)}
+              >
                 {link.label}
               </a>
             ))}

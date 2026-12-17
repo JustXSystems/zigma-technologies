@@ -48,6 +48,10 @@ export const HEADER_NAV_SEED: NavSeedNode[] = [
         children: [
           { label: 'Life at Zigma', href: '/careers#why-join-us' },
           { label: 'Careers', href: '/careers' },
+          {
+            label: 'Company Profile',
+            href: '/assets/pdf/Zigma%20Technologies_Compony%20Profile.pdf',
+          },
         ],
       },
     ],
@@ -144,6 +148,10 @@ export const FOOTER_NAV_SEED: NavSeedNode[] = [
       { label: 'About Zigma', href: '/#why' },
       { label: '20-Year Legacy', href: '/#legacy' },
       { label: 'Careers', href: '/careers' },
+      {
+        label: 'Company Profile',
+        href: '/assets/pdf/Zigma%20Technologies_Compony%20Profile.pdf',
+      },
       { label: 'Certifications', href: '/certifications' },
       { label: 'Case studies', href: '/projects' },
       { label: 'Industries', href: '/industries' },
