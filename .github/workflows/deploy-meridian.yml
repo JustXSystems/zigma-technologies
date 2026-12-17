@@ -150,22 +150,38 @@ jobs:
           export RSYNC_RSH="${SSH[*]}"
           rsync -a --partial --info=progress2 dist/meridian.tgz "$DEST_HOST:/tmp/meridian.tgz"
           "${SSH[@]}" "$DEST_HOST" "set -euo pipefail
-            TARGET='${TARGET_DIR}'
-            if [ ! -d \"\$TARGET\" ]; then
-              if ! mkdir -p \"\$TARGET\" 2>/dev/null; then
-                if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-                  sudo -n mkdir -p \"\$TARGET\"
-                  sudo -n chown \"\$(id -un):\$(id -gn)\" \"\$TARGET\"
-                else
-                  echo \"ERROR: Cannot create \$TARGET as \$(id -un) (no write permission on parent dir and no passwordless sudo).\" >&2
-                  echo \"Run once on the VPS as root: sudo mkdir -p '\$TARGET' && sudo chown \$(id -un):\$(id -gn) '\$TARGET'\" >&2
-                  exit 1
-                fi
+            PREFERRED='${TARGET_DIR}'
+            FALLBACK=\"\$HOME/zigma-meridian\"
+            TARGET=\"\$PREFERRED\"
+            ensure_dir() {
+              local dir=\"\$1\"
+              if [ -d \"\$dir\" ]; then
+                # Need write access to extract the tarball into an existing tree.
+                if [ -w \"\$dir\" ]; then return 0; fi
+                return 1
+              fi
+              if mkdir -p \"\$dir\" 2>/dev/null; then return 0; fi
+              if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+                sudo -n mkdir -p \"\$dir\"
+                sudo -n chown \"\$(id -un):\$(id -gn)\" \"\$dir\"
+                return 0
+              fi
+              return 1
+            }
+            if ! ensure_dir \"\$TARGET\"; then
+              echo \"WARN: Cannot create or write \$PREFERRED as \$(id -un); falling back to \$FALLBACK\" >&2
+              echo \"TIP (optional, as root): sudo mkdir -p '\$PREFERRED' && sudo chown \$(id -un):\$(id -gn) '\$PREFERRED'\" >&2
+              TARGET=\"\$FALLBACK\"
+              if ! ensure_dir \"\$TARGET\"; then
+                echo \"ERROR: Cannot create Meridian dir at \$PREFERRED or \$FALLBACK\" >&2
+                exit 1
               fi
             fi
             tar -xzf /tmp/meridian.tgz -C \"\$TARGET\"
             test -f \"\$TARGET/bin/meridian.mjs\"
             rm -f /tmp/meridian.tgz
+            # Leave a pointer so site .env pinning can find the install even after fallback.
+            printf '%s\n' \"\$TARGET\" > \"\$HOME/.zigma-meridian-home\"
             echo \"Meridian ready at \$TARGET (plane=${{ steps.ssh.outputs.plane }})\"
             ls -la \"\$TARGET/bin\" \"\$TARGET/profiles\" | head -40
           "

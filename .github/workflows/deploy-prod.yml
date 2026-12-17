@@ -173,6 +173,8 @@ jobs:
     name: Meridian sidecar (parallel)
     needs: gate
     if: ${{ inputs.ship_meridian }}
+    # Sidecar is best-effort: website deploy must stay green if /var/www perms are missing.
+    continue-on-error: true
     uses: ./.github/workflows/deploy-meridian.yml
     with:
       plane: prod
@@ -320,7 +322,17 @@ jobs:
             # Keep $STAGE as delta cache for the next deploy.
 
             # Pin Meridian control-plane env (best-effort — never fail the website deploy)
-            MDIR="${MERIDIAN_DIR:-/var/www/zigma-meridian}"
+            PREFERRED="${MERIDIAN_DIR:-/var/www/zigma-meridian}"
+            FALLBACK="$HOME/zigma-meridian"
+            POINTER="$HOME/.zigma-meridian-home"
+            MDIR=""
+            if [ -f "$PREFERRED/bin/meridian.mjs" ]; then
+              MDIR="$PREFERRED"
+            elif [ -f "$POINTER" ] && [ -f "$(tr -d '\r\n' < "$POINTER")/bin/meridian.mjs" ]; then
+              MDIR="$(tr -d '\r\n' < "$POINTER")"
+            elif [ -f "$FALLBACK/bin/meridian.mjs" ]; then
+              MDIR="$FALLBACK"
+            fi
             APP=/var/www/zigma-technologies
             ENV_FILE="$APP/.env"
             pin_env() {
@@ -341,10 +353,10 @@ jobs:
             CHANGED=0
             if [ -f "$ENV_FILE" ]; then
               pin_env MERIDIAN_SITE_ROOT "$APP" && CHANGED=1 || true
-              if [ -f "$MDIR/bin/meridian.mjs" ]; then
+              if [ -n "$MDIR" ]; then
                 pin_env MERIDIAN_HOME "$MDIR" && CHANGED=1 || true
               else
-                echo "Skip MERIDIAN_HOME pin (sidecar missing at $MDIR)"
+                echo "Skip MERIDIAN_HOME pin (sidecar missing at $PREFERRED and $FALLBACK)"
               fi
               if [ "$CHANGED" = "1" ] && [ "${IN_RESTART}" = "true" ] && [ "${IN_DRY}" != "true" ]; then
                 pm2 restart zigma --update-env || echo "WARNING: pm2 --update-env failed (site already restarted by apply)"
