@@ -1419,13 +1419,7 @@
   letter-spacing: -0.02em;
   color: var(--white);
 }
-.pwr-page .uh-copy h1 em {
-  font-style: normal;
-  background: linear-gradient(90deg, #FF8A3D, #FFC24A);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Accent <em> styled by product-type-scale.css (QS lime→cyan highlight) */
 .pwr-page .uh-chips {
   display: flex;
   flex-wrap: wrap;

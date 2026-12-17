@@ -90,7 +90,7 @@
 .mnt-page h2 { font-size: var(--text-h2); }
 .mnt-page h3 { font-size: var(--text-h3); }
 .mnt-page h4 { font-size: var(--text-h4); }
-.mnt-page em { font-style: italic; color: #D14E08; }
+/* Accent <em> styled by product-type-scale.css (QS lime→cyan highlight) */
 .mnt-page :focus-visible,
 .mnt-sticky :focus-visible {
   outline: 2px solid var(--cyan);

@@ -264,15 +264,7 @@
 .eg-page .breadcrumb .sep { margin: 0 .35rem; opacity: .7; }
 
 .eg-page .qs-hero h1 { font-size: var(--text-h1); max-width: 820px; animation: eg-fadeUp .8s .12s ease both; }
-.eg-page .qs-hero h1 em {
-  font-style: normal;
-  background: linear-gradient(90deg, #9BE38B, #22D3EE);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: eg-shine 6s ease-in-out infinite alternate;
-}
+/* Accent <em> styled by product-type-scale.css (QS lime→cyan highlight) */
 .eg-page .qs-hero .lead {
   font-size: var(--text-lead);
   color: #B7C2D6;

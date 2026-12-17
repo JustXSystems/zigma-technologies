@@ -109,12 +109,7 @@
   white-space: nowrap;
 }
 
-/* italic accent phrase in headings */
-.exp-page h1 em,
-.exp-page h2 em { font-style: italic; color: var(--accent-dk); font-weight: inherit; }
-.exp-page .hero .st em,
-.exp-page .dark h2 em,
-.exp-page .cta h2 em { color: var(--accent-lt); }
+/* Accent <em> styled by product-type-scale.css (QS lime→cyan highlight) */
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */

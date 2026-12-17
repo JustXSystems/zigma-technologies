@@ -97,11 +97,7 @@
 
 .bess-page .wrap { max-width: 1240px; margin: 0 auto; padding: 0 2rem; }
 
-/* italic accent phrase in headings */
-.bess-page h1 em,
-.bess-page h2 em { font-style: italic; color: var(--orange); font-weight: inherit; }
-.bess-page .dark h2 em,
-.bess-page .cta h2 em { color: #FF8A3D; }
+/* Accent <em> styled by product-type-scale.css (QS lime→cyan highlight) */
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
