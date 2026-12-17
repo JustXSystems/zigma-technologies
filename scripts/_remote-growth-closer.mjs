@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Phase 25 — close GSC growth opportunities on Production DB (no rebuild).
- * - Upsert homepage rich_text FAQ (visible crawlable proof)
  * - Upsert/publish FAQ blog post (FAQPage JSON-LD)
  * - Soft-polish home meta when brand+city query is a defend-winner
+ * Homepage rich_text FAQ (meridian-growth-faq) is intentionally NOT injected —
+ * that section was removed from the live site and must stay off.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -83,21 +84,6 @@ function faqHtml(faqs) {
     .join('\n');
 }
 
-function homeRichHtml(op, faqs) {
-  return `<!-- ${MARKER} -->
-<section class="meridian-growth-faq" data-query="${esc(op.query)}">
-<h2>Zigma Technologies ${/\bbangalore\b|\bbengaluru\b/i.test(op.query) ? 'Bengaluru' : ''} — quick answers</h2>
-<p>Defending brand search visibility with clear local proof. Enquire for solar EPC, UPS, BESS and EV charging.</p>
-${faqs
-  .map(
-    (f) =>
-      `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`
-  )
-  .join('\n')}
-<p><a href="/contact">Contact Zigma Technologies</a> · <a href="/projects">View projects</a> · <a href="/blog/${esc(slugify(op.query))}">Read the FAQ guide</a></p>
-</section>`;
-}
-
 if (!opportunities.length) {
   console.log(JSON.stringify({ ok: true, status: 'noop', message: 'No opportunities to close', closed: 0 }));
   process.exit(0);
@@ -146,36 +132,17 @@ ${faqHtml(faqs)}
     blog = { action: 'inserted', id: ins.insertId, slug };
   }
 
-  let home = { action: 'skip' };
+  let home = { action: 'skip_homepage_faq' };
   const [pages] = await c.query(`SELECT id, meta_title, meta_description FROM pages WHERE slug = 'home' LIMIT 1`);
   if (pages.length) {
     const pageId = pages[0].id;
-    const html = homeRichHtml(op, faqs);
-    const content = JSON.stringify({ html, body: html, markdown: html });
-    const [sec] = await c.query(
-      `SELECT id FROM page_sections WHERE page_id = ? AND section_key = ? LIMIT 1`,
-      [pageId, MARKER]
-    );
-    if (!APPLY) {
-      home = { action: sec.length ? 'would_update_section' : 'would_insert_section' };
-    } else if (sec.length) {
-      await c.query(`UPDATE page_sections SET type='rich_text', title=?, content_json=?, enabled=1 WHERE id=?`, [
-        'Growth FAQ',
-        content,
-        sec[0].id,
-      ]);
-      home = { action: 'updated_section', id: sec[0].id };
-    } else {
-      const [maxRow] = await c.query(`SELECT COALESCE(MAX(sort_order), 0) AS m FROM page_sections WHERE page_id = ?`, [
+    // Keep any existing homepage growth FAQ section disabled (do not re-enable).
+    if (APPLY) {
+      await c.query(`UPDATE page_sections SET enabled = 0 WHERE page_id = ? AND section_key = ?`, [
         pageId,
+        MARKER,
       ]);
-      const sort = Number(maxRow[0]?.m || 0) + 10;
-      const [ins] = await c.query(
-        `INSERT INTO page_sections (page_id, type, section_key, title, sort_order, enabled, content_json)
-         VALUES (?, 'rich_text', ?, 'Growth FAQ', ?, 1, ?)`,
-        [pageId, MARKER, sort, content]
-      );
-      home = { action: 'inserted_section', id: ins.insertId };
+      home = { action: 'kept_disabled' };
     }
 
     // Soft meta: include Bangalore when defending that query and meta lacks it
@@ -201,10 +168,7 @@ ${faqHtml(faqs)}
     }
   }
 
-  const bridged =
-    APPLY &&
-    (['inserted', 'updated'].includes(blog.action) ||
-      ['inserted_section', 'updated_section'].includes(home.action));
+  const bridged = APPLY && ['inserted', 'updated'].includes(blog.action);
   if (bridged) closed++;
   results.push({
     query: op.query,

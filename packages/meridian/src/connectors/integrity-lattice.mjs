@@ -87,10 +87,16 @@ export async function runIntegrityLattice(profile, opts = {}) {
 
   const home = await fetchText(origin + '/');
   const faqBlog = await fetchText(`${origin}/blog/faq-zigma-technologies-bangalore`);
+  // Homepage meridian-growth-faq was removed from the live site on purpose —
+  // treat absence as healthy so auto-heal does not re-inject it.
   checks.push({
     id: 'home-growth-faq',
-    ok: home.ok && home.text.includes('meridian-growth-faq'),
-    detail: home.ok ? (home.text.includes('meridian-growth-faq') ? 'present' : 'missing') : `http ${home.status}`,
+    ok: home.ok && !home.text.includes('meridian-growth-faq'),
+    detail: home.ok
+      ? home.text.includes('meridian-growth-faq')
+        ? 'present (should stay off)'
+        : 'absent (ok)'
+      : `http ${home.status}`,
   });
   checks.push({
     id: 'faq-blog',
@@ -146,15 +152,22 @@ export async function runIntegrityLattice(profile, opts = {}) {
     checks.find((c) => c.id === 'live-throne').detail = `hasMap=${!!liveData.hasMap} sameAs=${!!liveData.sameAs} (healed)`;
   }
 
-  const homeFaqMissing = !checks.find((c) => c.id === 'home-growth-faq')?.ok;
+  const homeFaqBack = !checks.find((c) => c.id === 'home-growth-faq')?.ok;
   const blogFaqMissing = !checks.find((c) => c.id === 'faq-blog')?.ok;
-  if (wantHeal && (homeFaqMissing || blogFaqMissing)) {
+  if (wantHeal && (homeFaqBack || blogFaqMissing)) {
     const radar = await runGrowthRadar(profile, { outDir });
     const closer = await runGrowthCloser(profile, { outDir, apply: true, radar, skipIndex: true });
-    heals.push({ id: 'heal-growth-faq', ok: closer.ok !== false, message: closer.message });
+    heals.push({
+      id: 'heal-growth-faq',
+      ok: closer.ok !== false,
+      message: homeFaqBack
+        ? `${closer.message} (homepage growth FAQ kept off)`
+        : closer.message,
+    });
     const home2 = await fetchText(origin + '/');
     const blog2 = await fetchText(`${origin}/blog/faq-zigma-technologies-bangalore`);
-    checks.find((c) => c.id === 'home-growth-faq').ok = home2.ok && home2.text.includes('meridian-growth-faq');
+    checks.find((c) => c.id === 'home-growth-faq').ok =
+      home2.ok && !home2.text.includes('meridian-growth-faq');
     checks.find((c) => c.id === 'faq-blog').ok =
       blog2.ok && (blog2.text.includes('FAQPage') || blog2.text.includes('blg-faq'));
   }
