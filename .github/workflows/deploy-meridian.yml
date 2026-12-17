@@ -187,5 +187,5 @@ jobs:
             ls -la \"\$TARGET/bin\" \"\$TARGET/profiles\" | head -40
           "; then
             echo "::warning::Meridian sidecar ship failed (plane=${{ steps.ssh.outputs.plane }}). Website deploy is unaffected."
-            echo "Optional one-time VPS fix: sudo mkdir -p '${TARGET_DIR}' && sudo chown \${SSH_USER}:\${SSH_USER} '${TARGET_DIR}'"
+            echo "Optional one-time VPS fix: sudo mkdir -p '${TARGET_DIR}' && sudo chown ${{ steps.ssh.outputs.user }}:${{ steps.ssh.outputs.user }} '${TARGET_DIR}'"
           fi
