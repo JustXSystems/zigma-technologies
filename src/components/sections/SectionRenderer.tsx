@@ -23,6 +23,7 @@ import { renderSolarSection } from '@/components/sections/SolarSections';
 import { renderPowerSection } from '@/components/sections/PowerSections';
 import { renderBessSection } from '@/components/sections/BessSections';
 import { renderMaintainSection } from '@/components/sections/MaintainSections';
+import { renderEngineeringSection } from '@/components/sections/EngineeringSections';
 import { renderBlogSection } from '@/components/sections/BlogSections';
 import { renderHomeSection } from '@/components/sections/HomeSections';
 import { highlightText } from '@/components/sections/highlight-text';
@@ -2362,6 +2363,17 @@ export function renderCmsSection(section: CmsSection) {
     case 'maintain_faq':
     case 'maintain_cta':
       return wrap(renderMaintainSection(section.type, { key, content, sectionKey: section.section_key }));
+    case 'engineering_hero':
+    case 'engineering_stats':
+    case 'engineering_studio':
+    case 'engineering_compare':
+    case 'engineering_approach':
+    case 'engineering_services':
+    case 'engineering_deliverables':
+    case 'engineering_brief':
+    case 'engineering_commitment':
+    case 'engineering_cta':
+      return wrap(renderEngineeringSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'blog_hero':
     case 'blog_featured':
     case 'blog_topics':

@@ -1,0 +1,127 @@
+{
+  "generatedFrom": "ENGINEERING_Page.html",
+  "files": [
+    {
+      "file": "public/images/engineering/brief-form-options.json",
+      "bytes": 3734,
+      "description": "Brief form options: service groups (checkboxes), facility/location optgroups, stage and timeline options"
+    },
+    {
+      "file": "public/images/engineering/compare-cad.svg",
+      "bytes": 1430,
+      "description": "Compare slider right side: finished engineering drawing (.c2)",
+      "viewBox": "0 0 800 400",
+      "ariaLabel": "Finished engineering drawing"
+    },
+    {
+      "file": "public/images/engineering/compare-sketch.svg",
+      "bytes": 1054,
+      "description": "Compare slider left side: rough hand sketch (.c1)",
+      "viewBox": "0 0 800 400",
+      "ariaLabel": "Rough hand sketch"
+    },
+    {
+      "file": "public/images/engineering/deliverables-path.svg",
+      "bytes": 2508,
+      "description": "Engineering deliverables timeline: project path from survey to as-built record",
+      "viewBox": "20 20 960 110",
+      "ariaLabel": "Project path from survey to as-built record"
+    },
+    {
+      "file": "public/images/engineering/gallery-1.svg",
+      "bytes": 3317,
+      "description": "Gallery figure 1: Panel layouts & schematics Prepared in EPLAN and AutoCAD",
+      "viewBox": "0 0 320 240",
+      "ariaLabel": "Control panel layout drawing",
+      "figcaption": "Panel layouts & schematics Prepared in EPLAN and AutoCAD"
+    },
+    {
+      "file": "public/images/engineering/gallery-2.svg",
+      "bytes": 1109,
+      "description": "Gallery figure 2: Protection coordination The right device clears the fault",
+      "viewBox": "0 0 320 240",
+      "ariaLabel": "Protection coordination curves",
+      "figcaption": "Protection coordination The right device clears the fault"
+    },
+    {
+      "file": "public/images/engineering/gallery-3.svg",
+      "bytes": 6208,
+      "description": "Gallery figure 3: Power electronics Rectifiers, converters and drives",
+      "viewBox": "0 0 320 240",
+      "ariaLabel": "AC and rectified waveforms",
+      "figcaption": "Power electronics Rectifiers, converters and drives"
+    },
+    {
+      "file": "public/images/engineering/hero-1.jpg",
+      "bytes": 113407,
+      "description": "Hero slide 1 background photo (JPEG, decoded from inline base64)",
+      "alt": null
+    },
+    {
+      "file": "public/images/engineering/hero-2.jpg",
+      "bytes": 311134,
+      "description": "Hero slide 2 background photo (JPEG, downloaded from remote URL - not base64 in source)",
+      "alt": null,
+      "sourceUrl": "https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&q=70&w=1920"
+    },
+    {
+      "file": "public/images/engineering/hero-3.jpg",
+      "bytes": 510259,
+      "description": "Hero slide 3 background photo (JPEG, downloaded from remote URL - not base64 in source)",
+      "alt": null,
+      "sourceUrl": "https://images.unsplash.com/photo-1615774925655-a0e97fc85c14?auto=format&fit=crop&q=70&w=1920"
+    },
+    {
+      "file": "public/images/engineering/hero-sld.svg",
+      "bytes": 8034,
+      "description": "Hero single-line diagram board: grid + solar PV -> main LT panel -> UPS/critical load, battery, EV (animated dots)",
+      "viewBox": "0 0 560 468",
+      "ariaLabel": "Single-line diagram: grid and solar PV feed the main LT panel, which supplies a UPS with critical load, battery storage and EV charging"
+    },
+    {
+      "file": "public/images/engineering/studio-cad.svg",
+      "bytes": 29333,
+      "description": "Full studio CAD SVG with all 4 sheets (g.sheet[data-s]); sheets 1-3 keep source display:none (only sheet 0 visible); remove it to show others",
+      "viewBox": "0 0 960 560",
+      "ariaLabel": "Sample engineering drawings"
+    },
+    {
+      "file": "public/images/engineering/studio-parts.json",
+      "bytes": 4287,
+      "description": "Interactive .part elements per CAD sheet: {name (data-n), description (data-d)}"
+    },
+    {
+      "file": "public/images/engineering/studio-sheet-0.svg",
+      "bytes": 11580,
+      "description": "Studio CAD sheet 0: Solar EPC design",
+      "viewBox": "0 0 960 560",
+      "ariaLabel": "Solar EPC design - sample engineering drawing",
+      "note": "aria-label synthesized from tab label (sheet <g> has no aria-label)"
+    },
+    {
+      "file": "public/images/engineering/studio-sheet-1.svg",
+      "bytes": 7040,
+      "description": "Studio CAD sheet 1: Single-line diagram",
+      "viewBox": "0 0 960 560",
+      "ariaLabel": "Single-line diagram - sample engineering drawing",
+      "note": "aria-label synthesized from tab label (sheet <g> has no aria-label)"
+    },
+    {
+      "file": "public/images/engineering/studio-sheet-2.svg",
+      "bytes": 7176,
+      "description": "Studio CAD sheet 2: Panel layout",
+      "viewBox": "0 0 960 560",
+      "ariaLabel": "Panel layout - sample engineering drawing",
+      "note": "aria-label synthesized from tab label (sheet <g> has no aria-label)"
+    },
+    {
+      "file": "public/images/engineering/studio-sheet-3.svg",
+      "bytes": 5898,
+      "description": "Studio CAD sheet 3: Cable layout",
+      "viewBox": "0 0 960 560",
+      "ariaLabel": "Cable layout - sample engineering drawing",
+      "note": "aria-label synthesized from tab label (sheet <g> has no aria-label)"
+    }
+  ],
+  "failures": []
+}

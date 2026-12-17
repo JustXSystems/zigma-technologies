@@ -184,6 +184,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Friendly aliases for the Engineering CMS page (slug engineering)
+  const ENGINEERING_ALIASES = new Set([
+    '/engineering.html',
+    '/engineering-design',
+    '/engineering-design.html',
+    '/engineering-design-technical-services',
+    '/engineering-design-technical-services.html',
+  ]);
+  if (ENGINEERING_ALIASES.has(pathname.toLowerCase().replace(/\/+$/, ''))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/engineering';
+    return NextResponse.redirect(url, 308);
+  }
+
   try {
     const hit = await findRedirect(pathname);
     if (hit) {

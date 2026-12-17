@@ -16,6 +16,7 @@ import { SOLAR_SEED_SECTIONS, SOLAR_SLUG, SOLAR_SOLUTION_SEED_SECTIONS, SOLAR_SO
 import { POWER_SOLUTION_SEED_SECTIONS, POWER_SOLUTION_SLUG } from '@/lib/power-sections';
 import { BESS_SEED_SECTIONS, BESS_SLUG } from '@/lib/bess-sections';
 import { MAINTAIN_SEED_SECTIONS, MAINTAIN_SLUG } from '@/lib/maintain-sections';
+import { ENGINEERING_SEED_SECTIONS, ENGINEERING_SLUG } from '@/lib/engineering-sections';
 import { BLOG_SEED_SECTIONS, BLOG_SLUG } from '@/lib/blog-sections';
 import { PROJECTS101_SEED_SECTIONS, PROJECTS101_SLUG } from '@/lib/projects101-sections';
 import { bootstrapHiringFromCareersCms, careerJobToPublicCard, listOpenCareerJobs } from '@/lib/career-hiring';
@@ -35,6 +36,7 @@ function seedForSlug(slug: string) {
   if (slug === POWER_SOLUTION_SLUG) return POWER_SOLUTION_SEED_SECTIONS;
   if (slug === BESS_SLUG) return BESS_SEED_SECTIONS;
   if (slug === MAINTAIN_SLUG) return MAINTAIN_SEED_SECTIONS;
+  if (slug === ENGINEERING_SLUG) return ENGINEERING_SEED_SECTIONS;
   return null;
 }
 
@@ -49,6 +51,7 @@ function seedPage(slug: string, sections: ReturnType<typeof seedForSlug>): CmsPa
     [POWER_SOLUTION_SLUG]: 'Power Continuity Solutions',
     [BESS_SLUG]: 'Battery Energy Storage Systems',
     [MAINTAIN_SLUG]: 'O&M, AMC and Service',
+    [ENGINEERING_SLUG]: 'Engineering Design & Technical Services',
     [BLOG_SLUG]: 'Blog',
     [PROJECTS101_SLUG]: 'Projects',
   };

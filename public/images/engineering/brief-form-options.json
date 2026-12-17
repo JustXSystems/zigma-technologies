@@ -1,0 +1,161 @@
+{
+  "services": {
+    "name": "need",
+    "question": "What do you need? (choose one or more)",
+    "type": "checkbox-multi",
+    "placeholder": "Select services",
+    "groups": [
+      {
+        "group": "Solar",
+        "options": [
+          "Solar EPC design",
+          "Rooftop solar layout",
+          "Ground-mounted solar design",
+          "Solar + battery (BESS) design"
+        ]
+      },
+      {
+        "group": "Electrical design",
+        "options": [
+          "Single-line diagram",
+          "Load calculations",
+          "Protection coordination",
+          "Cable layout",
+          "Earthing and lightning protection",
+          "Lighting layout"
+        ]
+      },
+      {
+        "group": "Drafting and documentation",
+        "options": [
+          "Panel drawings",
+          "Control schematics",
+          "EPLAN drafting",
+          "AutoCAD drafting",
+          "As-built documentation"
+        ]
+      },
+      {
+        "group": "Consulting and support",
+        "options": [
+          "Energy audit",
+          "Feasibility study",
+          "Technical consultation",
+          "UPS and power backup design",
+          "EV charging design",
+          "Outsourced design team"
+        ]
+      }
+    ]
+  },
+  "facility": {
+    "name": "fac",
+    "question": "Type of facility or area",
+    "placeholder": "Select a facility",
+    "optgroups": [
+      {
+        "label": "Industry",
+        "options": [
+          "Manufacturing",
+          "Automotive and components",
+          "Pharma and life sciences",
+          "Food processing",
+          "Textiles and garments",
+          "Chemicals",
+          "Metals and foundry",
+          "Electronics",
+          "Warehousing and logistics"
+        ]
+      },
+      {
+        "label": "Commercial",
+        "options": [
+          "Office building",
+          "IT park",
+          "Data centre",
+          "Retail and mall",
+          "Hotel and hospitality",
+          "Telecom site"
+        ]
+      },
+      {
+        "label": "Institutional and public",
+        "options": [
+          "Hospital and healthcare",
+          "School or college",
+          "Research laboratory",
+          "Government building",
+          "Water treatment plant"
+        ]
+      },
+      {
+        "label": "Energy and residential",
+        "options": [
+          "Solar power plant",
+          "Substation",
+          "Apartment community",
+          "Farm or agriculture",
+          "Other"
+        ]
+      }
+    ]
+  },
+  "location": {
+    "name": "loc",
+    "question": "Project location",
+    "placeholder": "Select a location",
+    "optgroups": [
+      {
+        "label": "Karnataka",
+        "options": [
+          "Bengaluru",
+          "Mysuru",
+          "Hubballi-Dharwad",
+          "Mangaluru",
+          "Elsewhere in Karnataka"
+        ]
+      },
+      {
+        "label": "Other regions",
+        "options": [
+          "Tamil Nadu",
+          "Kerala",
+          "Andhra Pradesh",
+          "Telangana",
+          "Maharashtra",
+          "Gujarat",
+          "Delhi NCR",
+          "Elsewhere in India",
+          "Outside India"
+        ]
+      }
+    ]
+  },
+  "stage": {
+    "name": "stage",
+    "question": "Project stage",
+    "placeholder": "Select a stage",
+    "options": [
+      "Idea or feasibility",
+      "New project",
+      "Under construction",
+      "Expansion",
+      "Retrofit or modernisation",
+      "Drawing update",
+      "Operations and maintenance"
+    ]
+  },
+  "when": {
+    "name": "when",
+    "question": "When do you need it?",
+    "placeholder": "Select a timeline",
+    "options": [
+      "Urgent",
+      "Within 2 weeks",
+      "Within a month",
+      "1 to 3 months",
+      "3 to 6 months",
+      "Just exploring"
+    ]
+  }
+}

@@ -111,11 +111,13 @@ const DEFAULT_NAV: NavItem[] = [
       },
       {
         heading: 'Engineering',
-        headingHref: '/#engineering-design',
+        headingHref: '/engineering',
         links: [
+          { label: 'Engineering Overview', href: '/engineering' },
+          { label: 'Design Studio', href: '/engineering#studio' },
+          { label: 'What we engineer', href: '/engineering#services' },
+          { label: 'Project brief', href: '/engineering#brief' },
           { label: 'Design & Development', href: '/services?category=engineering-design' },
-          { label: 'Electrical Engineering', href: '/services?category=engineering-design&tag=EPLAN' },
-          { label: 'Project Support', href: '/services?category=field-services' },
         ],
       },
     ],

@@ -1,0 +1,124 @@
+{
+  "sheets": [
+    {
+      "sheet": 0,
+      "label": "Solar EPC design",
+      "parts": [
+        {
+          "name": "PV string 1",
+          "description": "Ten modules in series. String length is matched to the inverter voltage window, with shading checked on the roof."
+        },
+        {
+          "name": "PV string 2",
+          "description": "Ten modules in series. String length is matched to the inverter voltage window, with shading checked on the roof."
+        },
+        {
+          "name": "PV string 3",
+          "description": "Ten modules in series. String length is matched to the inverter voltage window, with shading checked on the roof."
+        },
+        {
+          "name": "PV string 4",
+          "description": "Ten modules in series. String length is matched to the inverter voltage window, with shading checked on the roof."
+        },
+        {
+          "name": "DC distribution box",
+          "description": "Fuses and surge protection for each string, with a DC isolator for safe maintenance."
+        },
+        {
+          "name": "Grid-tie inverter",
+          "description": "Converts DC from the panels to AC. Sized against the array so it works efficiently through the day."
+        },
+        {
+          "name": "AC distribution box",
+          "description": "Protection and isolation on the AC side before connecting to the building supply."
+        },
+        {
+          "name": "Net meter",
+          "description": "Records power imported and exported, for net-metering with the DISCOM."
+        }
+      ]
+    },
+    {
+      "sheet": 1,
+      "label": "Single-line diagram",
+      "parts": [
+        {
+          "name": "Incoming transformer",
+          "description": "Steps the utility supply down to LT. Its rating comes from the load calculation."
+        },
+        {
+          "name": "Main incomer breaker",
+          "description": "Protects the whole installation. Its settings are coordinated with every breaker downstream."
+        },
+        {
+          "name": "Main busbar",
+          "description": "Distributes power to all feeders. Sized for full-load and fault current."
+        },
+        {
+          "name": "UPS feeder",
+          "description": "Feeds critical loads through an uninterruptible supply."
+        },
+        {
+          "name": "Motor feeder with VFD",
+          "description": "A variable frequency drive controls motor speed and starting current."
+        },
+        {
+          "name": "Lighting and small power",
+          "description": "Distribution boards for lighting and socket circuits."
+        },
+        {
+          "name": "Solar PV incomer",
+          "description": "Brings rooftop generation into the panel with the right protection."
+        },
+        {
+          "name": "Capacitor bank",
+          "description": "Corrects power factor to avoid utility penalties."
+        }
+      ]
+    },
+    {
+      "sheet": 2,
+      "label": "Panel layout",
+      "parts": [
+        {
+          "name": "Incomer section",
+          "description": "Houses the main breaker, metering and incoming cable terminations."
+        },
+        {
+          "name": "Outgoing feeder section",
+          "description": "Compartments for each outgoing breaker, so one can be serviced safely."
+        },
+        {
+          "name": "VFD section",
+          "description": "Ventilated compartment for drives, with heat load considered in the design."
+        },
+        {
+          "name": "Capacitor section",
+          "description": "Switched capacitor steps for power factor correction."
+        }
+      ]
+    },
+    {
+      "sheet": 3,
+      "label": "Cable layout",
+      "parts": [
+        {
+          "name": "Electrical room",
+          "description": "Panel and transformer location, chosen for short cable runs and safe access."
+        },
+        {
+          "name": "Production hall",
+          "description": "Cable trays sized for current load, spare capacity and segregation."
+        },
+        {
+          "name": "Server room",
+          "description": "Critical loads fed from the UPS on a dedicated route."
+        },
+        {
+          "name": "Offices",
+          "description": "Lighting and small-power circuits from a local distribution board."
+        }
+      ]
+    }
+  ]
+}
