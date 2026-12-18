@@ -297,7 +297,19 @@
     linear-gradient(90deg, rgba(5, 14, 34, .94) 0%, rgba(5, 14, 34, .7) 45%, rgba(5, 14, 34, .35) 100%),
     linear-gradient(0deg, #050E22 0%, transparent 35%);
 }
-.bess-page .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; border-radius: 0; }
+/* Override globals `.slide` (homepage hero-slider) — keep as absolute bg layers */
+.bess-page .slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  align-items: unset;
+  opacity: 0;
+  visibility: visible;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+  border-radius: 0;
+  z-index: 0;
+}
 .bess-page .slide.on { opacity: 1; z-index: 1; }
 .bess-page .slide img { transform: scale(1.06); transition: transform 9s linear; }
 .bess-page .slide.on img { transform: scale(1); }
@@ -1011,6 +1023,9 @@
   .bess-page { --pad: var(--section-pad, 4.25rem); padding-bottom: 64px; }
   .bess-page .wrap { padding: 0 1.25rem; }
   .bess-page .hero { padding-top: 7.5rem; }
+  /* Re-assert against globals mobile `.slide { display:none }` */
+  .bess-page .slide { display: block; position: absolute; inset: 0; }
+  .bess-page .slide.on { display: block; opacity: 1; }
   .bess-page .facts { margin-top: 4rem; }
   .bess-page .facts ul { grid-template-columns: 1fr 1fr; }
   .bess-page .facts li { padding: 1.4rem 1rem 1.3rem 0; }
