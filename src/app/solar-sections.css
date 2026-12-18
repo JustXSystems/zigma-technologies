@@ -935,6 +935,7 @@
   /* industries */
   .sol-page .ind-wrap{display:flex;flex-wrap:wrap;gap:0.9rem;justify-content:center;}
   .sol-page .ind-pill{display:inline-flex;align-items:center;gap:0.6rem;background:var(--white);border:1px solid var(--gray-200);border-radius:100px;padding:0.8rem 1.4rem;font-weight:600;font-size:0.92rem;transition:all .25s ease;}
+  .sol-page .ind-pill.no-dot{gap:0;}
   .sol-page .ind-pill i{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block;}
   .sol-page .ind-pill:hover{background:var(--orange);color:var(--white);border-color:var(--orange);transform:translateY(-3px);}
   .sol-page .ind-pill:hover i{background:var(--white);}

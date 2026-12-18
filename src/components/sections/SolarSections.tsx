@@ -1945,11 +1945,11 @@ export function SolarIndustriesSection({ content, sectionKey }: SectionProps) {
                   {pills.map((p, i) => (
                     <span
                       key={i}
-                      className={`ind-pill${p.residential ? ' res' : ''}`}
+                      className={`ind-pill${p.residential ? ' res' : ''}${p.showDot === false ? ' no-dot' : ''}`}
                       style={pillStyle}
                       aria-hidden={copy ? true : undefined}
                     >
-                      <i />
+                      {p.showDot !== false ? <i /> : null}
                       {p.label}
                     </span>
                   ))}

@@ -1353,8 +1353,8 @@ function SolarIndustriesEditor({ content: c, onChange }: EditorProps<SolarIndust
               <ShowToggle hidden={p.hidden} onChange={(hidden) => patch({ ...p, hidden })} label="Show this pill" />
               <div className="admin-form-grid">
                 <TextInput label="Label" value={p.label} onChange={(label) => patch({ ...p, label })} />
-                <Field label="Dot color">
-                  <Toggle label="Green dot (residential)" checked={Boolean(p.residential)} onChange={(residential) => patch({ ...p, residential })} />
+                <Field label="Style">
+                  <Toggle label="Residential" checked={Boolean(p.residential)} onChange={(residential) => patch({ ...p, residential })} />
                 </Field>
               </div>
             </>
