@@ -664,6 +664,7 @@ export const ABOUT_STORY_IMAGE =
 
 export function defaultAboutHeroContent(): AboutHeroContent {
   return {
+    heroHeight: 'full-1',
     section: {
       tone: 'dark',
       bgColor: '#0A1628',
@@ -1088,6 +1089,19 @@ export const ABOUT_ZIGMA_SEED_SECTIONS: Array<{
   content_json: Record<string, unknown>;
 }> = [
   { type: 'about_hero', section_key: 'top', title: 'Page hero', content_json: defaultAboutHeroContent() },
+  {
+    type: 'stats',
+    section_key: 'about-stats',
+    title: 'Stat bar',
+    content_json: {
+      stats: [
+        { label: 'Years of Experience', value: 20, suffix: '+' },
+        { label: 'Skilled Employees', value: 250, suffix: '+' },
+        { label: 'Success Stories', value: 5000, suffix: '+' },
+        { label: 'Happy Customers', value: 3000, suffix: '+' },
+      ],
+    },
+  },
   {
     type: 'services_marquee',
     section_key: 'services-marquee',

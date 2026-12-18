@@ -1311,6 +1311,22 @@
   padding: 7.6rem 0 2rem;
   background: #050E22;
 }
+.pwr-page .uh.hero-full { min-height: var(--hero-vh); }
+.pwr-page .uh.hero-auto:not(.hero-compact) { min-height: auto; }
+.pwr-page .uh.hero-compact { min-height: calc(var(--hero-vh) * var(--hero-compact, 0.5)); }
+.pwr-page .uh:is(.hero-full, .hero-compact) > .container { width: 100%; }
+
+/* Standalone stats bar (reuses .uh-stats / .uh-stat) */
+.pwr-page .pwr-stats {
+  position: relative;
+  background: #050E22;
+  color: var(--white);
+  padding: 1.4rem 0;
+}
+.pwr-page .pwr-stats .uh-stats {
+  border-top: 0;
+  padding-top: 0;
+}
 .pwr-page .uh-bg {
   position: absolute;
   inset: 0;

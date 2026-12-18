@@ -34,6 +34,7 @@ import {
   type TextEl,
 } from '@/lib/about-sections';
 import { appHref } from '@/lib/base-path';
+import { heroHeightClass } from '@/lib/hero-height';
 import {
   ENGINEERING_CONSULT_HREF,
   withEngineeringDefaults,
@@ -675,7 +676,7 @@ function HeroSection({ content, sectionKey }: SectionProps) {
   const pad = (v: number) => String(v).padStart(2, '0');
 
   return (
-    <Frame id={id} box={c.box} className="qs-hero" sig={content}>
+    <Frame id={id} box={c.box} className={`qs-hero ${heroHeightClass(c.heroHeight, 'full-1')}`} sig={content}>
       {n ? (
         <div
           className="hero-slides"

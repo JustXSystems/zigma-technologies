@@ -1,5 +1,6 @@
 'use client';
 
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
@@ -31,6 +32,7 @@ import {
   defaultExpertiseProblemItem,
   defaultExpertiseProcessStep,
   defaultExpertiseStage,
+  defaultExpertiseStatItem,
   withExpertiseDefaults,
   type ExpertiseBox,
   type ExpertiseCapabilitiesContent,
@@ -71,6 +73,9 @@ import {
   type ExpertiseProcessStyleKey,
   type ExpertiseSectionType,
   type ExpertiseStage,
+  type ExpertiseStatItem,
+  type ExpertiseStatsContent,
+  type ExpertiseStatsStyleKey,
   type ExpertiseSurfaceStyle,
   type ExpertiseSystemType,
 } from '@/lib/expertise-sections';
@@ -756,6 +761,12 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
+
       <Group title="Hero slides" description="Each slide has its own copy, buttons, chips and background photo" open>
         <ListEditor<ExpertiseHeroSlide>
           label=""
@@ -840,8 +851,11 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
 
       <OrbitGroup value={c.orbit} onChange={(orbit) => set({ orbit })} />
 
-      <Group title="Facts strip">
-        <ShowToggle hidden={c.showFacts === false} onChange={(hidden) => set({ showFacts: !hidden })} label="Show facts strip" />
+      <Group
+        title="Facts strip (legacy)"
+        description="Off by default — use the Expertise · Stats bar section after the hero for the public layout"
+      >
+        <ShowToggle hidden={c.showFacts !== true} onChange={(hidden) => set({ showFacts: !hidden })} label="Show embedded facts strip" />
         <ListEditor<ExpertiseHeroFact>
           label=""
           items={c.facts || []}
@@ -895,7 +909,94 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. expertise_problems                                               */
+/* 2. expertise_stats                                                  */
+/* ------------------------------------------------------------------ */
+
+const STATS_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseStatsStyleKey, string]> = [
+  ['value', 'Number'],
+  ['suffix', 'Suffix'],
+  ['label', 'Label'],
+];
+
+function ExpertiseStatsEditor({ content: c, onChange }: EditorProps<ExpertiseStatsContent>) {
+  const set = (p: Partial<ExpertiseStatsContent>) => onChange({ ...c, ...p });
+  return (
+    <>
+      <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+      <Group title="Statistics" open>
+        <ListEditor<ExpertiseStatItem>
+          label=""
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="+ Add statistic"
+          create={defaultExpertiseStatItem}
+          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
+          renderItem={(it, patch) => (
+            <>
+              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+              <div className="admin-form-grid">
+                <TextInput
+                  label="Prefix (before number)"
+                  value={it.prefix || ''}
+                  onChange={(prefix) => patch({ ...it, prefix })}
+                />
+                <NumberInput
+                  label="Number (counter target)"
+                  value={it.value}
+                  onChange={(value) => patch({ ...it, value })}
+                  min={0}
+                />
+                <TextInput
+                  label="Suffix (after number)"
+                  value={it.suffix || ''}
+                  onChange={(suffix) => patch({ ...it, suffix })}
+                  placeholder="+"
+                />
+                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
+              </div>
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Counter animation & layout">
+        <div className="admin-form-grid">
+          <Field label="Animation">
+            <Toggle
+              label="Count up from 0 when scrolled into view"
+              checked={c.animateCount !== false}
+              onChange={(animateCount) => set({ animateCount })}
+            />
+          </Field>
+          <NumberInput
+            label="Count-up duration (ms)"
+            value={c.durationMs}
+            onChange={(durationMs) => set({ durationMs })}
+            min={0}
+            step={100}
+            placeholder="1600"
+          />
+          <GridFields
+            columns={c.columns}
+            gap={c.gap}
+            onColumns={(columns) => set({ columns })}
+            onGap={(gap) => set({ gap })}
+            columnsPlaceholder="4"
+          />
+          <ColorInput
+            label="Divider color between stats"
+            value={c.dividerColor || ''}
+            onChange={(dividerColor) => set({ dividerColor })}
+          />
+        </div>
+      </Group>
+      <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
+      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. expertise_problems                                               */
 /* ------------------------------------------------------------------ */
 
 const PROBLEMS_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseProblemsStyleKey, string]> = [
@@ -1026,7 +1127,7 @@ function ExpertiseProblemsEditor({ content: c, onChange }: EditorProps<Expertise
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. expertise_capabilities                                           */
+/* 4. expertise_capabilities                                           */
 /* ------------------------------------------------------------------ */
 
 const CAPABILITIES_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseCapabilitiesStyleKey, string]> = [
@@ -1127,7 +1228,7 @@ function ExpertiseCapabilitiesEditor({ content: c, onChange }: EditorProps<Exper
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. expertise_foundation                                             */
+/* 5. expertise_foundation                                             */
 /* ------------------------------------------------------------------ */
 
 const FOUNDATION_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseFoundationStyleKey, string]> = [
@@ -1290,7 +1391,7 @@ function ExpertiseFoundationEditor({ content: c, onChange }: EditorProps<Experti
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. expertise_process                                                */
+/* 6. expertise_process                                                */
 /* ------------------------------------------------------------------ */
 
 const PROCESS_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseProcessStyleKey, string]> = [
@@ -1357,7 +1458,7 @@ function ExpertiseProcessEditor({ content: c, onChange }: EditorProps<ExpertiseP
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. expertise_consultation                                           */
+/* 7. expertise_consultation                                           */
 /* ------------------------------------------------------------------ */
 
 const CONSULTATION_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseConsultationStyleKey, string]> = [
@@ -1477,7 +1578,7 @@ function ExpertiseConsultationEditor({ content: c, onChange }: EditorProps<Exper
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. expertise_cta                                                    */
+/* 8. expertise_cta                                                    */
 /* ------------------------------------------------------------------ */
 
 const CTA_STYLE_KEYS: ReadonlyArray<readonly [ExpertiseCtaStyleKey, string]> = [
@@ -1600,6 +1701,7 @@ export default createSectionFamilyEditor<ExpertiseSectionType>({
   withDefaults: withExpertiseDefaults,
   editors: {
     expertise_hero: ExpertiseHeroEditor,
+    expertise_stats: ExpertiseStatsEditor,
     expertise_problems: ExpertiseProblemsEditor,
     expertise_capabilities: ExpertiseCapabilitiesEditor,
     expertise_foundation: ExpertiseFoundationEditor,

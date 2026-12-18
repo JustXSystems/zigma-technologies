@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
@@ -34,6 +35,7 @@ import {
   defaultBessHeroSlide,
   defaultBessProcessStep,
   defaultBessSolutionCard,
+  defaultBessStatItem,
   defaultBessWhyItem,
   withBessDefaults,
   type BessApplicationItem,
@@ -78,6 +80,9 @@ import {
   type BessSizingParams,
   type BessSizingStyleKey,
   type BessSolutionCard,
+  type BessStatItem,
+  type BessStatsContent,
+  type BessStatsStyleKey,
   type BessSolutionsContent,
   type BessSolutionsStyleKey,
   type BessSurfaceStyle,
@@ -851,6 +856,12 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
+
       <Group title="Hero copy" open>
         <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
         <TextElementEditor
@@ -962,8 +973,11 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
 
       <DemoGroup value={c.demo} onChange={(demo) => set({ demo })} />
 
-      <Group title="Facts bar">
-        <ShowToggle hidden={c.showFacts === false} onChange={(hidden) => set({ showFacts: !hidden })} label="Show facts bar" />
+      <Group
+        title="Facts strip (legacy)"
+        description="Off by default — use the Bess · Stats bar section after the hero for the public layout"
+      >
+        <ShowToggle hidden={c.showFacts !== true} onChange={(hidden) => set({ showFacts: !hidden })} label="Show embedded facts strip" />
         <ListEditor<BessHeroFact>
           label=""
           items={c.facts || []}
@@ -994,7 +1008,94 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. bess_field                                                       */
+/* 2. bess_stats                                                       */
+/* ------------------------------------------------------------------ */
+
+const STATS_STYLE_KEYS: ReadonlyArray<readonly [BessStatsStyleKey, string]> = [
+  ['value', 'Number'],
+  ['suffix', 'Suffix'],
+  ['label', 'Label'],
+];
+
+function BessStatsEditor({ content: c, onChange }: EditorProps<BessStatsContent>) {
+  const set = (p: Partial<BessStatsContent>) => onChange({ ...c, ...p });
+  return (
+    <>
+      <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+      <Group title="Statistics" open>
+        <ListEditor<BessStatItem>
+          label=""
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="+ Add statistic"
+          create={defaultBessStatItem}
+          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
+          renderItem={(it, patch) => (
+            <>
+              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+              <div className="admin-form-grid">
+                <TextInput
+                  label="Prefix (before number)"
+                  value={it.prefix || ''}
+                  onChange={(prefix) => patch({ ...it, prefix })}
+                />
+                <NumberInput
+                  label="Number (counter target)"
+                  value={it.value}
+                  onChange={(value) => patch({ ...it, value })}
+                  min={0}
+                />
+                <TextInput
+                  label="Suffix (after number)"
+                  value={it.suffix || ''}
+                  onChange={(suffix) => patch({ ...it, suffix })}
+                  placeholder="+"
+                />
+                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
+              </div>
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Counter animation & layout">
+        <div className="admin-form-grid">
+          <Field label="Animation">
+            <Toggle
+              label="Count up from 0 when scrolled into view"
+              checked={c.animateCount !== false}
+              onChange={(animateCount) => set({ animateCount })}
+            />
+          </Field>
+          <NumberInput
+            label="Count-up duration (ms)"
+            value={c.durationMs}
+            onChange={(durationMs) => set({ durationMs })}
+            min={0}
+            step={100}
+            placeholder="1600"
+          />
+          <GridFields
+            columns={c.columns}
+            gap={c.gap}
+            onColumns={(columns) => set({ columns })}
+            onGap={(gap) => set({ gap })}
+            columnsPlaceholder="4"
+          />
+          <ColorInput
+            label="Divider color between stats"
+            value={c.dividerColor || ''}
+            onChange={(dividerColor) => set({ dividerColor })}
+          />
+        </div>
+      </Group>
+      <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
+      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. bess_field                                                       */
 /* ------------------------------------------------------------------ */
 
 const FIELD_STYLE_KEYS: ReadonlyArray<readonly [BessFieldStyleKey, string]> = [
@@ -1981,6 +2082,7 @@ export default createSectionFamilyEditor<BessSectionType>({
   withDefaults: withBessDefaults,
   editors: {
     bess_hero: BessHeroEditor,
+    bess_stats: BessStatsEditor,
     bess_field: BessFieldEditor,
     bess_solutions: BessSolutionsEditor,
     bess_applications: BessApplicationsEditor,

@@ -6,12 +6,14 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
   type ElementType,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AzVideo } from '@/components/sections/AboutSections';
@@ -52,10 +54,13 @@ import {
   type BessSectionType,
   type BessSizingContent,
   type BessSolutionsContent,
+  type BessStatsContent,
+  type BessStatsStyleKey,
   type BessStyles,
   type BessSurfaceStyle,
   type BessWhyContent,
 } from '@/lib/bess-sections';
+import { heroHeightClass } from '@/lib/hero-height';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -327,6 +332,7 @@ function Frame({
   id,
   box,
   baseClass,
+  className,
   tone = '',
   css = '',
   reserveSticky = false,
@@ -335,7 +341,8 @@ function Frame({
 }: {
   id: string;
   box?: BessBox;
-  baseClass: 'hero' | 'sec' | 'cta';
+  baseClass: 'hero' | 'sec' | 'cta' | 'facts';
+  className?: string;
   tone?: ToneBase;
   css?: string;
   reserveSticky?: boolean;
@@ -343,7 +350,7 @@ function Frame({
   children: ReactNode;
 }) {
   const tc = baseClass === 'sec' ? toneClass(box, tone) : '';
-  const cls = [baseClass, tc].filter(Boolean).join(' ');
+  const cls = [baseClass, tc, className].filter(Boolean).join(' ');
   return (
     <div className="bess-page" style={reserveSticky ? undefined : { paddingBottom: 0 }}>
       <section id={id} className={cls} style={boxStyle(box)}>
@@ -354,6 +361,51 @@ function Frame({
       {after}
     </div>
   );
+}
+
+function styleHidden(s?: ElementStyle): boolean {
+  return Boolean(s?.hidden);
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+}
+
+function useCountUp(ref: RefObject<HTMLElement | null>, enabled: boolean, durationMs: number): number {
+  const [progress, setProgress] = useState(enabled ? 0 : 1);
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      raf = requestAnimationFrame(() => setProgress(1));
+      return () => cancelAnimationFrame(raf);
+    }
+    const run = () => {
+      const s = performance.now();
+      const tick = (now: number) => {
+        const g = Math.min((now - s) / durationMs, 1);
+        setProgress(g);
+        if (g < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        run();
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [ref, enabled, durationMs]);
+  return enabled ? progress : 1;
 }
 
 /* ---- surfaces (cards / panels) ---- */
@@ -1041,7 +1093,7 @@ function HeroSection({ content, sectionKey }: SectionProps) {
   const activeSlide = slides[idx];
 
   return (
-    <Frame id={id} box={c.box} baseClass="hero">
+    <Frame id={id} box={c.box} baseClass="hero" className={heroHeightClass(c.heroHeight, 'full-1')}>
       <div
         className="hero-slides"
         aria-roledescription="carousel"
@@ -1128,8 +1180,8 @@ function HeroSection({ content, sectionKey }: SectionProps) {
           </div>
         ) : null}
 
-        {c.showFacts !== false && facts.length ? (
-          <div className="facts">
+        {c.showFacts === true && facts.length ? (
+          <div className="facts facts--embedded">
             <ul>
               {facts.map((f, i) => (
                 <li key={i}>
@@ -1146,7 +1198,64 @@ function HeroSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. bess_field — gallery                                             */
+/* 2. bess_stats — standalone count-up bar                             */
+/* ------------------------------------------------------------------ */
+
+function StatsSection({ content, sectionKey }: SectionProps) {
+  const c = useMemo(() => withBessDefaults<BessStatsContent>('bess_stats', content), [content]);
+  const id = sectionKey || 'stats';
+  const st = c.styles as BessStyles<BessStatsStyleKey> | undefined;
+  const items = (c.items || []).filter((it) => it && !it.hidden);
+  const gridRef = useRef<HTMLUListElement | null>(null);
+  const g = useCountUp(gridRef, c.animateCount !== false, Math.max(200, num(c.durationMs, 1600)));
+  const cols = Math.max(1, Math.min(6, Math.round(num(c.columns, items.length || 4))));
+  const divider = clean(c.dividerColor);
+
+  return (
+    <Frame
+      id={id}
+      box={c.box}
+      baseClass="facts"
+      css={[
+        hoverRule(`${scope(id)} li`, c.itemStyle),
+        divider ? `${scope(id)} li + li{border-left:1px solid ${safeVal(divider)}}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')}
+    >
+      <div className="wrap" style={wrapStyle(c.box)}>
+        <ul
+          ref={gridRef}
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            ...(clean(c.gap) ? { gap: c.gap!.trim() } : null),
+          }}
+        >
+          {items.map((it, i) => {
+            const target = num(it.value, 0);
+            const shown = g >= 1 ? target : Math.floor(g * target);
+            return (
+              <li key={i} style={surfaceCss(c.itemStyle)}>
+                <SurfaceMedia s={c.itemStyle} />
+                {!styleHidden(st?.value) ? (
+                  <b style={elStyle(st?.value)}>
+                    {it.prefix || ''}
+                    {shown}
+                    {it.suffix && !styleHidden(st?.suffix) ? <i style={elStyle(st?.suffix)}>{it.suffix}</i> : null}
+                  </b>
+                ) : null}
+                {it.label && !styleHidden(st?.label) ? <span style={elStyle(st?.label)}>{it.label}</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Frame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. bess_field — gallery                                             */
 /* ------------------------------------------------------------------ */
 
 function FieldSection({ content, sectionKey }: SectionProps) {
@@ -1936,6 +2045,8 @@ export function renderBessSection(
   switch (type) {
     case 'bess_hero':
       return <HeroSection key={key} content={content} sectionKey={sectionKey} />;
+    case 'bess_stats':
+      return <StatsSection key={key} content={content} sectionKey={sectionKey} />;
     case 'bess_field':
       return <FieldSection key={key} content={content} sectionKey={sectionKey} />;
     case 'bess_solutions':

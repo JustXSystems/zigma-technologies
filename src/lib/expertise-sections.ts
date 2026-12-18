@@ -1,4 +1,5 @@
 import type { ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 /**
@@ -9,6 +10,7 @@ import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 export const EXPERTISE_SECTION_TYPES = [
   'expertise_hero',
+  'expertise_stats',
   'expertise_problems',
   'expertise_capabilities',
   'expertise_foundation',
@@ -257,16 +259,51 @@ export type ExpertiseHeroContent = {
   photoOverlay?: string;
   note?: ExpertiseHeroNote;
   orbit?: ExpertiseOrbit;
+  /**
+   * Legacy embedded facts strip (kept for backward compat). Public layout defaults to
+   * the standalone `expertise_stats` section instead — leave `showFacts` off.
+   */
   facts?: ExpertiseHeroFact[];
   showFacts?: boolean;
   factsStyle?: ExpertiseSurfaceStyle;
   seo?: ExpertiseHeroSeo;
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: ExpertiseStyles<ExpertiseHeroStyleKey>;
   box?: ExpertiseBox;
 };
 
 /* ------------------------------------------------------------------ */
-/* 2. expertise_problems                                               */
+/* 2. expertise_stats                                                  */
+/* ------------------------------------------------------------------ */
+
+export type ExpertiseStatItem = {
+  /** Numeric target the counter animates to */
+  value?: number;
+  /** Shown after the number, e.g. `+` */
+  suffix?: string;
+  prefix?: string;
+  label?: string;
+  hidden?: boolean;
+};
+
+export type ExpertiseStatsStyleKey = 'value' | 'suffix' | 'label';
+
+export type ExpertiseStatsContent = {
+  items?: ExpertiseStatItem[];
+  /** Count up from 0 when scrolled into view */
+  animateCount?: boolean;
+  durationMs?: number;
+  columns?: number;
+  gap?: string;
+  itemStyle?: ExpertiseSurfaceStyle;
+  dividerColor?: string;
+  styles?: ExpertiseStyles<ExpertiseStatsStyleKey>;
+  box?: ExpertiseBox;
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. expertise_problems                                               */
 /* ------------------------------------------------------------------ */
 
 export type ExpertiseProblemItem = {
@@ -313,7 +350,7 @@ export type ExpertiseProblemsContent = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 3. expertise_capabilities                                           */
+/* 4. expertise_capabilities                                           */
 /* ------------------------------------------------------------------ */
 
 export type ExpertiseCapabilityCard = {
@@ -347,7 +384,7 @@ export type ExpertiseCapabilitiesContent = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 4. expertise_foundation                                             */
+/* 5. expertise_foundation                                             */
 /* ------------------------------------------------------------------ */
 
 /** 0 = not typical, 1 = in some designs, 2 = typical */
@@ -405,7 +442,7 @@ export type ExpertiseFoundationContent = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 5. expertise_process                                                */
+/* 6. expertise_process                                                */
 /* ------------------------------------------------------------------ */
 
 export type ExpertiseProcessStep = {
@@ -429,7 +466,7 @@ export type ExpertiseProcessContent = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 6. expertise_consultation                                           */
+/* 7. expertise_consultation                                           */
 /* ------------------------------------------------------------------ */
 
 export type ExpertiseConsultCard = {
@@ -486,7 +523,7 @@ export type ExpertiseConsultationContent = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 7. expertise_cta                                                    */
+/* 8. expertise_cta                                                    */
 /* ------------------------------------------------------------------ */
 
 export type ExpertisePairLink = {
@@ -589,7 +626,8 @@ export function defaultExpertiseHeroContent(): ExpertiseHeroContent {
     prevLabel: 'Previous slide',
     nextLabel: 'Next slide',
     photoOpacity: 0.62,
-    showFacts: true,
+    showFacts: false,
+    heroHeight: 'full-1',
     slides: [
       {
         eyebrow: { text: 'Expertise', tone: 'cyan' },
@@ -657,6 +695,25 @@ export function defaultExpertiseHeroContent(): ExpertiseHeroContent {
         'Rectifiers and converters, drives and motor control, power electronics consulting, and inverter installation and service for industry.',
       areaServed: 'IN',
     },
+  };
+}
+
+export function defaultExpertiseStatItem(): ExpertiseStatItem {
+  return { value: 100, suffix: '+', label: 'New statistic' };
+}
+
+export function defaultExpertiseStatsContent(): ExpertiseStatsContent {
+  return {
+    animateCount: true,
+    durationMs: 1600,
+    columns: 4,
+    items: [
+      { value: 20, suffix: '+', label: 'Years of Experience' },
+      { value: 250, suffix: '+', label: 'Skilled Employees' },
+      { value: 5000, suffix: '+', label: 'Success Stories' },
+      { value: 3000, suffix: '+', label: 'Happy Customers' },
+    ],
+    box: { bg: '#101F3F' },
   };
 }
 
@@ -1042,6 +1099,8 @@ export function defaultExpertiseSectionContent(type: string): Record<string, unk
   switch (type) {
     case 'expertise_hero':
       return defaultExpertiseHeroContent() as Record<string, unknown>;
+    case 'expertise_stats':
+      return defaultExpertiseStatsContent() as Record<string, unknown>;
     case 'expertise_problems':
       return defaultExpertiseProblemsContent() as Record<string, unknown>;
     case 'expertise_capabilities':
@@ -1104,6 +1163,12 @@ export const EXPERTISE_SEED_SECTIONS = [
     section_key: 'top',
     title: 'Hero — Industrial & Power Electronics',
     content_json: defaultExpertiseHeroContent() as Record<string, unknown>,
+  },
+  {
+    type: 'expertise_stats' as const,
+    section_key: 'stats',
+    title: 'Stats bar',
+    content_json: defaultExpertiseStatsContent() as Record<string, unknown>,
   },
   {
     type: 'expertise_problems' as const,

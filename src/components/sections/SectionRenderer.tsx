@@ -2321,6 +2321,7 @@ export function renderCmsSection(section: CmsSection) {
     case 'qs_cta':
       return wrap(renderQualitySafetySection(section.type, { key, content, sectionKey: section.section_key }));
     case 'solar_hero':
+    case 'solar_stats':
     case 'solar_delivery':
     case 'solar_banner':
     case 'solar_e2e':
@@ -2334,6 +2335,7 @@ export function renderCmsSection(section: CmsSection) {
     case 'solar_cta':
       return wrap(renderSolarSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'power_hero':
+    case 'power_stats':
     case 'power_lanes':
     case 'power_e2e':
     case 'power_guide':
@@ -2344,6 +2346,7 @@ export function renderCmsSection(section: CmsSection) {
     case 'power_cta':
       return wrap(renderPowerSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'bess_hero':
+    case 'bess_stats':
     case 'bess_field':
     case 'bess_solutions':
     case 'bess_applications':
@@ -2355,6 +2358,7 @@ export function renderCmsSection(section: CmsSection) {
     case 'bess_cta':
       return wrap(renderBessSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'maintain_hero':
+    case 'maintain_stats':
     case 'maintain_services':
     case 'maintain_assets':
     case 'maintain_field':
@@ -2376,6 +2380,7 @@ export function renderCmsSection(section: CmsSection) {
     case 'engineering_cta':
       return wrap(renderEngineeringSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'expertise_hero':
+    case 'expertise_stats':
     case 'expertise_problems':
     case 'expertise_capabilities':
     case 'expertise_foundation':

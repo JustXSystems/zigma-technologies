@@ -1,4 +1,5 @@
 import type { CtaButton, ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 /**
@@ -498,6 +499,8 @@ export type EngineeringHeroContent = {
   slideshow?: EngineeringHeroSlideshow;
   board?: EngineeringHeroBoard;
   credit?: EngineeringHeroCredit;
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: EngineeringStyles<EngineeringHeroStyleKey>;
   box?: EngineeringBox;
 };
@@ -1072,6 +1075,7 @@ export function defaultEngineeringHeroContent(): EngineeringHeroContent {
       alt: 'Single-line diagram: grid and solar PV feed the main LT panel, which supplies a UPS with critical load, battery storage and EV charging',
     },
     credit: { text: 'Photos: Zigma, Unsplash' },
+    heroHeight: 'full-1',
     box: { tone: 'dark' },
   };
 }

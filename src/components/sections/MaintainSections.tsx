@@ -12,6 +12,7 @@ import {
   type CSSProperties,
   type ElementType,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AzVideo } from '@/components/sections/AboutSections';
@@ -28,6 +29,7 @@ import {
   type TextEl,
 } from '@/lib/about-sections';
 import { appHref } from '@/lib/base-path';
+import { heroHeightClass } from '@/lib/hero-height';
 import {
   MAINTAIN_CONSULT_HREF,
   MAINTAIN_FAULT_DEFAULTS,
@@ -47,6 +49,8 @@ import {
   type MaintainProcessStep,
   type MaintainSectionType,
   type MaintainServicesContent,
+  type MaintainStatsContent,
+  type MaintainStatsStyleKey,
   type MaintainStyles,
   type MaintainSurfaceStyle,
   type MaintainTestimonialContent,
@@ -306,6 +310,51 @@ function Frame({
       {after}
     </div>
   );
+}
+
+function styleHidden(s?: ElementStyle): boolean {
+  return Boolean(s?.hidden);
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+}
+
+function useCountUp(ref: RefObject<HTMLElement | null>, enabled: boolean, durationMs: number): number {
+  const [progress, setProgress] = useState(enabled ? 0 : 1);
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      raf = requestAnimationFrame(() => setProgress(1));
+      return () => cancelAnimationFrame(raf);
+    }
+    const run = () => {
+      const s = performance.now();
+      const tick = (now: number) => {
+        const g = Math.min((now - s) / durationMs, 1);
+        setProgress(g);
+        if (g < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        run();
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [ref, enabled, durationMs]);
+  return enabled ? progress : 1;
 }
 
 /* ---- surfaces (cards / panels) ---- */
@@ -699,7 +748,13 @@ function HeroSection({ content, sectionKey }: SectionProps) {
   }
 
   return (
-    <Frame id={id} box={c.box} className="hero" css={cssParts.join('\n')} visibleY>
+    <Frame
+      id={id}
+      box={c.box}
+      className={`hero ${heroHeightClass(c.heroHeight, 'full-1')}`}
+      css={cssParts.join('\n')}
+      visibleY
+    >
       <div className="wrap" style={wrapStyle(c.box)}>
         <div className="hero-grid" style={photo ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
           <div>
@@ -750,8 +805,8 @@ function HeroSection({ content, sectionKey }: SectionProps) {
           ) : null}
         </div>
 
-        {c.showFacts !== false && facts.length ? (
-          <div className="facts" style={surfaceCss(c.factsStyle)}>
+        {c.showFacts === true && facts.length ? (
+          <div className="facts facts--embedded" style={surfaceCss(c.factsStyle)}>
             <SurfaceMedia s={c.factsStyle} />
             <ul>
               {facts.map((f, i) => (
@@ -769,7 +824,62 @@ function HeroSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. maintain_services — four service cards                           */
+/* 2. maintain_stats — standalone count-up bar                         */
+/* ------------------------------------------------------------------ */
+
+function StatsSection({ content, sectionKey }: SectionProps) {
+  const c = useMemo(() => withMaintainDefaults<MaintainStatsContent>('maintain_stats', content), [content]);
+  const id = sectionKey || 'stats';
+  const st = c.styles as MaintainStyles<MaintainStatsStyleKey> | undefined;
+  const items = (c.items || []).filter((it) => it && !it.hidden);
+  const gridRef = useRef<HTMLUListElement | null>(null);
+  const g = useCountUp(gridRef, c.animateCount !== false, Math.max(200, num(c.durationMs, 1600)));
+  const cols = Math.max(1, Math.min(6, Math.round(num(c.columns, items.length || 4))));
+  const divider = clean(c.dividerColor);
+
+  return (
+    <Frame
+      id={id}
+      box={c.box}
+      className="facts"
+      css={[
+        hoverRule(`${scope(id)} li`, c.itemStyle),
+        divider ? `${scope(id)} li + li{border-left:1px solid ${safeVal(divider)}}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')}
+    >
+      <ul
+        ref={gridRef}
+        style={{
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          ...(clean(c.gap) ? { gap: c.gap!.trim() } : null),
+        }}
+      >
+        {items.map((it, i) => {
+          const target = num(it.value, 0);
+          const shown = g >= 1 ? target : Math.floor(g * target);
+          return (
+            <li key={i} style={surfaceCss(c.itemStyle)}>
+              <SurfaceMedia s={c.itemStyle} />
+              {!styleHidden(st?.value) ? (
+                <b style={elStyle(st?.value)}>
+                  {it.prefix || ''}
+                  {shown}
+                  {it.suffix && !styleHidden(st?.suffix) ? <i style={elStyle(st?.suffix)}>{it.suffix}</i> : null}
+                </b>
+              ) : null}
+              {it.label && !styleHidden(st?.label) ? <span style={elStyle(st?.label)}>{it.label}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </Frame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. maintain_services — four service cards                           */
 /* ------------------------------------------------------------------ */
 
 function ServicesSection({ content, sectionKey }: SectionProps) {
@@ -1477,6 +1587,8 @@ export function renderMaintainSection(
   switch (type) {
     case 'maintain_hero':
       return <HeroSection key={key} content={content} sectionKey={sectionKey} />;
+    case 'maintain_stats':
+      return <StatsSection key={key} content={content} sectionKey={sectionKey} />;
     case 'maintain_services':
       return <ServicesSection key={key} content={content} sectionKey={sectionKey} />;
     case 'maintain_assets':

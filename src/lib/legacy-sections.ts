@@ -503,6 +503,7 @@ const header = (eyebrow: string, color: string, title: string, subtitle: string)
 
 export function defaultLegacyHeroContent(): LegacyHeroContent {
   return {
+    heroHeight: 'full-1',
     section: {
       tone: 'dark',
       bgColor: '#0A1628',

@@ -382,7 +382,7 @@ export function defaultQsHeroContent(): QsHeroContent {
       patternColor: 'rgba(255,255,255,0.035)',
       patternSize: '64px',
     },
-    heroHeight: 'auto',
+    heroHeight: 'full-1',
     background: {
       items: [
         { src: US(QS_IMAGES.panelTest), title: 'Engineer testing an electrical panel with a multimeter for quality checks' },

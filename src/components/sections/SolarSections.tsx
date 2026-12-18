@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { appHref } from '@/lib/base-path';
+import { heroHeightClass } from '@/lib/hero-height';
 import { heroScrimStyle } from '@/lib/hero-scrim';
 import { AzText, AzVideo, hasText, vars, withLines } from '@/components/sections/AboutSections';
 import { LgBackground } from '@/components/sections/LegacySections';
@@ -27,6 +28,7 @@ import {
   type SolarProcessContent,
   type SolarProjectsContent,
   type SolarRoiModal,
+  type SolarStatsContent,
   type SolarSurfaceStyle,
   type SolarTypesContent,
 } from '@/lib/solar-sections';
@@ -382,7 +384,7 @@ export function SolarHeroSection({ content, sectionKey }: SectionProps) {
   return (
     <SolPage>
       <section
-        className={`solar-hero${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        className={`solar-hero${hasBackdrop(c.section) ? ' sol-has-bg' : ''} ${heroHeightClass(c.heroHeight, 'full-1')}`}
         id={sectionKey || 'top'}
         style={{ ...boxStyle(c.section), ...heroScrimStyle(c.scrimStrength) }}
         {...boxDataAttrs(c.section)}
@@ -526,8 +528,8 @@ export function SolarHeroSection({ content, sectionKey }: SectionProps) {
             ))}
           </div>
         ) : null}
-        {!c.stats?.hidden && stats.length ? (
-          <div className="hero-stats">
+        {c.stats?.hidden === false && stats.length ? (
+          <div className="hero-stats hero-stats--embedded">
             {stats.map((s, i) => (
               <div className="hs" key={i}>
                 <SolIcon svg={s.icon} />
@@ -539,6 +541,46 @@ export function SolarHeroSection({ content, sectionKey }: SectionProps) {
             ))}
           </div>
         ) : null}
+      </section>
+    </SolPage>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* solar_stats — standalone stats bar                                  */
+/* ------------------------------------------------------------------ */
+
+export function SolarStatsSection({ content, sectionKey }: SectionProps) {
+  const c = withSolarDefaults<SolarStatsContent>('solar_stats', content);
+  const items = (c.items || []).filter((s) => !s.hidden && (String(s.value || '').trim() || String(s.label || '').trim()));
+  const cols = Math.max(1, Math.min(6, Math.round(num(c.columns, items.length || 4))));
+  const st = c.styles;
+  return (
+    <SolPage>
+      <section
+        className={`solar-stats${hasBackdrop(c.section) ? ' sol-has-bg' : ''}`}
+        id={sectionKey || 'stats'}
+        style={boxStyle(c.section)}
+        {...boxDataAttrs(c.section)}
+      >
+        <SolBackdrop box={c.section} />
+        <div
+          className="hero-stats"
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+          }}
+        >
+          {items.map((s, i) => (
+            <div className="hs" key={i}>
+              <SolIcon svg={s.icon} />
+              <div>
+                <b style={elStyle(st?.statValue)}>{s.value}</b>
+                <span style={elStyle(st?.statLabel)}>{withLines(String(s.label || ''))}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     </SolPage>
   );
@@ -2090,6 +2132,8 @@ export function renderSolarSection(type: string, props: SectionProps & { key?: n
   switch (type) {
     case 'solar_hero':
       return <SolarHeroSection key={key} {...rest} />;
+    case 'solar_stats':
+      return <SolarStatsSection key={key} {...rest} />;
     case 'solar_delivery':
       return <SolarDeliverySection key={key} {...rest} />;
     case 'solar_banner':

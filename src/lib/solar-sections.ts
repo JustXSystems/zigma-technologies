@@ -5,12 +5,13 @@ import {
   type SectionBox,
   type TextEl,
 } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 import { SOLAR_INVERTER_FLOW_SVG, SOLAR_TYPE_ILLUSTRATIONS } from '@/lib/solar-illustrations';
 
 /**
  * Fully configurable "Solar Solutions" section family (page /solar):
- * solar_hero, solar_delivery, solar_banner, solar_e2e, solar_types, solar_process, solar_performance,
+ * solar_hero, solar_stats, solar_delivery, solar_banner, solar_e2e, solar_types, solar_process, solar_performance,
  * solar_expertise, solar_inverters, solar_industries, solar_projects, solar_cta.
  *
  * Markup and class names mirror ZigmaSolarSolutionPage.html and are styled by the scoped `.sol-page`
@@ -22,6 +23,7 @@ import { SOLAR_INVERTER_FLOW_SVG, SOLAR_TYPE_ILLUSTRATIONS } from '@/lib/solar-i
 
 export const SOLAR_SECTION_TYPES = [
   'solar_hero',
+  'solar_stats',
   'solar_delivery',
   'solar_banner',
   'solar_e2e',
@@ -149,8 +151,33 @@ export type SolarHeroContent = {
   /** Dark gradient over the slides; empty = design default */
   shade?: string;
   nodes: { hidden?: boolean; ariaLabel: string; arc: string; items: SolarHeroNode[] };
+  /**
+   * Legacy embedded stats strip (kept for backward compat). Public layout defaults to
+   * the standalone `solar_stats` section instead — leave `stats.hidden` on.
+   */
   stats: { hidden?: boolean; items: SolarHeroStat[] };
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: SolarHeroStyles;
+};
+
+/* ------------------------------------------------------------------ */
+/* solar_stats — standalone stats bar (reuses hero-stats CSS)          */
+/* ------------------------------------------------------------------ */
+
+export type SolarStatItem = SolarHeroStat;
+
+export type SolarStatsStyles = {
+  statValue?: ElementStyle;
+  statLabel?: ElementStyle;
+};
+
+export type SolarStatsContent = {
+  section?: SolarBox;
+  items?: SolarStatItem[];
+  columns?: number;
+  gap?: string;
+  styles?: SolarStatsStyles;
 };
 
 export type SolarPillarCard = {
@@ -610,6 +637,23 @@ const orb = (tone: SolarOrbTone, patch: Partial<SolarOrb> = {}): SolarOrb => ({
   ...patch,
 });
 
+export function defaultSolarStatItem(): SolarStatItem {
+  return { icon: icon('sol-bolt'), value: '100+', label: 'New statistic' };
+}
+
+export function defaultSolarStatsContent(): SolarStatsContent {
+  return {
+    section: { bgColor: '#07142E' },
+    columns: 4,
+    items: [
+      { icon: icon('sol-bolt'), value: '25+', label: 'Project Sites\nAcross India' },
+      { icon: icon('sol-panel'), value: '30+ MW', label: 'Solar Capacity\nCommissioned' },
+      { icon: icon('sol-hardhat'), value: '150+', label: 'Certified Engineers\n& Technical Experts' },
+      { icon: icon('sol-shield-check'), value: '24×7', label: 'Monitoring &\nSupport' },
+    ],
+  };
+}
+
 export function defaultSolarHeroContent(): SolarHeroContent {
   const proposal = (): SolarCta => ({ label: 'Get a Solar Proposal →', href: QUOTE_HREF, variant: 'primary' });
   return {
@@ -618,6 +662,7 @@ export function defaultSolarHeroContent(): SolarHeroContent {
     showDots: true,
     wordSeparator: '·',
     shade: '',
+    heroHeight: 'full-1',
     slides: [
       {
         image: US(SOLAR_IMAGES.rooftop, 1920, 75),
@@ -661,6 +706,7 @@ export function defaultSolarHeroContent(): SolarHeroContent {
       ],
     },
     stats: {
+      hidden: true,
       items: [
         { icon: icon('sol-bolt'), value: '25+', label: 'Project Sites\nAcross India' },
         { icon: icon('sol-panel'), value: '30+ MW', label: 'Solar Capacity\nCommissioned' },
@@ -1371,6 +1417,8 @@ export function defaultSolarSectionContent(type: string): Record<string, unknown
   switch (type) {
     case 'solar_hero':
       return defaultSolarHeroContent();
+    case 'solar_stats':
+      return defaultSolarStatsContent() as Record<string, unknown>;
     case 'solar_delivery':
       return defaultSolarDeliveryContent();
     case 'solar_banner':
@@ -1447,6 +1495,9 @@ export function withSolarDefaults<T extends object>(type: SolarSectionType, raw:
       out.stats = { ...stats, items: arr<SolarHeroStat>(stats?.items) };
       break;
     }
+    case 'solar_stats':
+      out.items = arr<SolarStatItem>(out.items);
+      break;
     case 'solar_delivery':
       out.cards = arr<SolarPillarCard>(out.cards).map((c) => ({ ...c, items: strs(c.items) }));
       break;
@@ -1535,6 +1586,7 @@ export const SOLAR_SEED_SECTIONS: Array<{
   content_json: Record<string, unknown>;
 }> = [
   { type: 'solar_hero', section_key: 'top', title: 'Page hero (3 slides, capability nodes, stats bar)', content_json: defaultSolarHeroContent() },
+  { type: 'solar_stats', section_key: 'stats', title: 'Stats bar', content_json: defaultSolarStatsContent() },
   { type: 'solar_delivery', section_key: 'services', title: 'What we deliver (3 pillar cards)', content_json: defaultSolarDeliveryContent() },
   { type: 'solar_banner', section_key: 'epc', title: 'Part banner 01 · Solar EPC', content_json: defaultSolarBannerContent('epc') },
   { type: 'solar_e2e', section_key: 'epc-e2e', title: 'End-to-end · Solar EPC (timeline)', content_json: defaultSolarE2eContent('timeline') },
@@ -1571,6 +1623,7 @@ export const SOLAR_SOLUTION_SEED_SECTIONS: Array<{
   content_json: Record<string, unknown>;
 }> = [
   { type: 'solar_hero', section_key: 'top', title: 'Page hero (3 slides, capability nodes, stats bar)', content_json: defaultSolarHeroContent() },
+  { type: 'solar_stats', section_key: 'stats', title: 'Stats bar', content_json: defaultSolarStatsContent() },
   { type: 'solar_delivery', section_key: 'services', title: 'What we deliver (3 pillar cards)', content_json: defaultSolarDeliveryContent() },
   { type: 'solar_banner', section_key: 'epc', title: 'Part banner · Solar EPC', content_json: solarSolutionBanner('epc') },
   { type: 'solar_e2e', section_key: 'epc-e2e', title: 'End-to-end · Solar EPC (timeline)', content_json: defaultSolarE2eContent('timeline') },

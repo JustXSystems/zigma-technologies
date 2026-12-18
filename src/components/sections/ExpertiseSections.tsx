@@ -6,6 +6,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -13,6 +14,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AzVideo } from '@/components/sections/AboutSections';
@@ -48,9 +50,12 @@ import {
   type ExpertiseProblemsContent,
   type ExpertiseProcessContent,
   type ExpertiseSectionType,
+  type ExpertiseStatsContent,
+  type ExpertiseStatsStyleKey,
   type ExpertiseStyles,
   type ExpertiseSurfaceStyle,
 } from '@/lib/expertise-sections';
+import { heroHeightClass } from '@/lib/hero-height';
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers                                                      */
@@ -343,6 +348,7 @@ function Frame({
   id,
   box,
   baseClass,
+  className,
   tone = '',
   css = '',
   reserveSticky = false,
@@ -352,7 +358,8 @@ function Frame({
 }: {
   id: string;
   box?: ExpertiseBox;
-  baseClass: 'hero' | 'sec' | 'zp' | 'cta';
+  baseClass: 'hero' | 'sec' | 'zp' | 'cta' | 'facts';
+  className?: string;
   tone?: string;
   css?: string;
   reserveSticky?: boolean;
@@ -366,7 +373,7 @@ function Frame({
   children: ReactNode;
 }) {
   const tc = baseClass === 'sec' || baseClass === 'zp' ? toneClass(box, tone) : tone;
-  const cls = [baseClass, tc].filter(Boolean).join(' ');
+  const cls = [baseClass, tc, className].filter(Boolean).join(' ');
   return (
     <div className="exp-page" style={reserveSticky ? undefined : { paddingBottom: 0 }}>
       <section id={id} className={cls} style={boxStyle(box)} {...sectionProps}>
@@ -377,6 +384,51 @@ function Frame({
       {after}
     </div>
   );
+}
+
+function styleHidden(s?: ElementStyle): boolean {
+  return Boolean(s?.hidden);
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+}
+
+function useCountUp(ref: RefObject<HTMLElement | null>, enabled: boolean, durationMs: number): number {
+  const [progress, setProgress] = useState(enabled ? 0 : 1);
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      raf = requestAnimationFrame(() => setProgress(1));
+      return () => cancelAnimationFrame(raf);
+    }
+    const run = () => {
+      const s = performance.now();
+      const tick = (now: number) => {
+        const g = Math.min((now - s) / durationMs, 1);
+        setProgress(g);
+        if (g < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        run();
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [ref, enabled, durationMs]);
+  return enabled ? progress : 1;
 }
 
 /* ---- surfaces (cards / panels) ---- */
@@ -653,7 +705,7 @@ function cssString(v: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. expertise_hero — text slideshow, orbit diagram, facts strip      */
+/* 1. expertise_hero — text slideshow, orbit diagram (legacy facts)    */
 /* ------------------------------------------------------------------ */
 
 const ORBIT_PATH = 'M110,260 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0';
@@ -931,6 +983,7 @@ function HeroSection({ content, sectionKey }: SectionProps) {
       id={id}
       box={c.box}
       baseClass="hero"
+      className={heroHeightClass(c.heroHeight, 'full-1')}
       css={css.join('\n')}
       sectionProps={{
         onMouseEnter: pause,
@@ -1054,8 +1107,8 @@ function HeroSection({ content, sectionKey }: SectionProps) {
         </div>
       </div>
 
-      {c.showFacts !== false && facts.length ? (
-        <div className="facts" style={surfaceCss(c.factsStyle)}>
+      {c.showFacts === true && facts.length ? (
+        <div className="facts facts--embedded" style={surfaceCss(c.factsStyle)}>
           <SurfaceMedia s={c.factsStyle} />
           <div className="wrap" style={wrapStyle(c.box, false)}>
             <ul style={{ gridTemplateColumns: `repeat(${Math.min(facts.length, 6)}, minmax(0, 1fr))` }}>
@@ -1077,7 +1130,64 @@ function HeroSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. expertise_problems — accordion with WhatsApp links               */
+/* 2. expertise_stats — standalone count-up bar                        */
+/* ------------------------------------------------------------------ */
+
+function StatsSection({ content, sectionKey }: SectionProps) {
+  const c = useMemo(() => withExpertiseDefaults<ExpertiseStatsContent>('expertise_stats', content), [content]);
+  const id = sectionKey || 'stats';
+  const st = c.styles as ExpertiseStyles<ExpertiseStatsStyleKey> | undefined;
+  const items = (c.items || []).filter((it) => it && !it.hidden);
+  const gridRef = useRef<HTMLUListElement | null>(null);
+  const g = useCountUp(gridRef, c.animateCount !== false, Math.max(200, num(c.durationMs, 1600)));
+  const cols = Math.max(1, Math.min(6, Math.round(num(c.columns, items.length || 4))));
+  const divider = clean(c.dividerColor);
+
+  return (
+    <Frame
+      id={id}
+      box={c.box}
+      baseClass="facts"
+      css={[
+        hoverRule(`${scope(id)} li`, c.itemStyle),
+        divider ? `${scope(id)} li + li{border-left:1px solid ${safeVal(divider)}}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')}
+    >
+      <div className="wrap" style={wrapStyle(c.box)}>
+        <ul
+          ref={gridRef}
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            ...(clean(c.gap) ? { gap: c.gap!.trim() } : null),
+          }}
+        >
+          {items.map((it, i) => {
+            const target = num(it.value, 0);
+            const shown = g >= 1 ? target : Math.floor(g * target);
+            return (
+              <li key={i} style={surfaceCss(c.itemStyle)}>
+                <SurfaceMedia s={c.itemStyle} />
+                {!styleHidden(st?.value) ? (
+                  <b style={elStyle(st?.value)}>
+                    {it.prefix || ''}
+                    {shown}
+                    {it.suffix && !styleHidden(st?.suffix) ? <i style={elStyle(st?.suffix)}>{it.suffix}</i> : null}
+                  </b>
+                ) : null}
+                {it.label && !styleHidden(st?.label) ? <span style={elStyle(st?.label)}>{it.label}</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Frame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. expertise_problems — accordion with WhatsApp links               */
 /* ------------------------------------------------------------------ */
 
 function whatsappHref(numberRaw: string | undefined, prefix: string | undefined, question: string): string {
@@ -1161,7 +1271,7 @@ function ProblemsSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. expertise_capabilities — four compact cards with scope lists     */
+/* 4. expertise_capabilities — four compact cards with scope lists     */
 /* ------------------------------------------------------------------ */
 
 function CapabilitiesSection({ content, sectionKey }: SectionProps) {
@@ -1230,7 +1340,7 @@ function CapabilitiesSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. expertise_foundation — conversion stage cards + key              */
+/* 5. expertise_foundation — conversion stage cards + key              */
 /* ------------------------------------------------------------------ */
 
 function levelOf(v: unknown): 0 | 1 | 2 {
@@ -1367,7 +1477,7 @@ function FoundationSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. expertise_process — numbered step cards                          */
+/* 6. expertise_process — numbered step cards                          */
 /* ------------------------------------------------------------------ */
 
 function ProcessSection({ content, sectionKey }: SectionProps) {
@@ -1409,7 +1519,7 @@ function ProcessSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. expertise_consultation — expertise cards + consult band          */
+/* 7. expertise_consultation — expertise cards + consult band          */
 /* ------------------------------------------------------------------ */
 
 function ConsultationSection({ content, sectionKey }: SectionProps) {
@@ -1506,7 +1616,7 @@ function ConsultationSection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. expertise_cta (+ sticky mobile CTA)                              */
+/* 8. expertise_cta (+ sticky mobile CTA)                              */
 /* ------------------------------------------------------------------ */
 
 function ExpSticky({
@@ -1613,6 +1723,8 @@ export function renderExpertiseSection(
   switch (type) {
     case 'expertise_hero':
       return <HeroSection key={key} content={content} sectionKey={sectionKey} />;
+    case 'expertise_stats':
+      return <StatsSection key={key} content={content} sectionKey={sectionKey} />;
     case 'expertise_problems':
       return <ProblemsSection key={key} content={content} sectionKey={sectionKey} />;
     case 'expertise_capabilities':

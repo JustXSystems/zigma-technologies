@@ -24,6 +24,7 @@ import {
   type TextEl,
 } from '@/lib/about-sections';
 import { appHref } from '@/lib/base-path';
+import { heroHeightClass } from '@/lib/hero-height';
 import {
   POWER_GUIDE_SVGS,
   POWER_HERO_PANEL_SVG,
@@ -47,6 +48,7 @@ import {
   type PowerSectionType,
   type PowerSizingModalConfig,
   type PowerSolutionsContent,
+  type PowerStatsContent,
   type PowerSurfaceStyle,
 } from '@/lib/power-sections';
 
@@ -393,7 +395,7 @@ function PowerHeroSection({
   return (
     <div className="pwr-page">
       <section
-        className={`uh${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        className={`uh${hasBackdrop(c.box) ? ' pwr-has-bg' : ''} ${heroHeightClass(c.heroHeight, 'full-1')}`}
         id={sectionKey || 'top'}
         style={boxStyle(c.box)}
         {...boxDataAttrs(c.box)}
@@ -613,8 +615,8 @@ function PowerHeroSection({
             </div>
           ) : null}
 
-          {c.showStats !== false && stats.length ? (
-            <div className="uh-stats" ref={statsRef}>
+          {c.showStats === true && stats.length ? (
+            <div className="uh-stats uh-stats--embedded" ref={statsRef}>
               {stats.map((s, i) => (
                 <div className="uh-stat" key={i}>
                   <b data-count={s.value} style={elStyle(st?.statValue)}>
@@ -633,7 +635,91 @@ function PowerHeroSection({
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. power_lanes                                                      */
+/* 2. power_stats — standalone count-up bar                            */
+/* ------------------------------------------------------------------ */
+
+function PowerStatsSection({
+  content,
+  sectionKey,
+}: {
+  content: Record<string, unknown>;
+  sectionKey?: string | null;
+}) {
+  const c = useMemo(() => withPowerDefaults<PowerStatsContent>('power_stats', content), [content]);
+  const items = useMemo(() => (c.items || []).filter((s) => s && !s.hidden), [c.items]);
+  const cols = Math.max(1, Math.min(6, Math.round(Number(c.columns) || items.length || 4)));
+  const duration = Math.max(200, Number(c.durationMs) || 1400);
+  const animate = c.animateCount !== false;
+  const [counts, setCounts] = useState<number[]>(() => items.map((s) => (animate ? 0 : Number(s.value) || 0)));
+  const statsRef = useRef<HTMLDivElement>(null);
+  const animatedRef = useRef(false);
+  const st = c.styles;
+
+  useEffect(() => {
+    animatedRef.current = false;
+    setCounts(items.map((s) => (animate ? 0 : Number(s.value) || 0)));
+    const el = statsRef.current;
+    if (!el || !items.length) return;
+    if (!animate) {
+      setCounts(items.map((s) => Number(s.value) || 0));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || animatedRef.current) return;
+        animatedRef.current = true;
+        const start = performance.now();
+        function tick(now: number) {
+          const p = Math.min((now - start) / duration, 1);
+          setCounts(items.map((s) => (p < 1 ? Math.floor(p * (Number(s.value) || 0)) : Number(s.value) || 0)));
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        io.disconnect();
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [items, animate, duration]);
+
+  return (
+    <div className="pwr-page">
+      <section
+        className={`pwr-stats${hasBackdrop(c.box) ? ' pwr-has-bg' : ''}`}
+        id={sectionKey || 'stats'}
+        style={boxStyle(c.box)}
+        {...boxDataAttrs(c.box)}
+      >
+        <PowerBackdrop box={c.box} />
+        <div className="container" style={containerStyle(c.box)}>
+          <div
+            className="uh-stats"
+            ref={statsRef}
+            style={{
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+              ...(c.gap?.trim() ? { gap: c.gap.trim() } : null),
+            }}
+          >
+            {items.map((s, i) => (
+              <div className="uh-stat" key={i}>
+                <b data-count={s.value} style={elStyle(st?.value)}>
+                  {s.prefix || ''}
+                  {counts[i] ?? s.value ?? 0}
+                </b>
+                {s.suffix ? <i style={elStyle(st?.suffix || st?.value)}>{s.suffix}</i> : null}
+                {s.label ? <span style={elStyle(st?.label)}>{s.label}</span> : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. power_lanes                                                      */
 /* ------------------------------------------------------------------ */
 
 function PowerLanesSection({
@@ -2058,6 +2144,8 @@ export function renderPowerSection(
   switch (type) {
     case 'power_hero':
       return <PowerHeroSection key={key} content={content} sectionKey={sectionKey} />;
+    case 'power_stats':
+      return <PowerStatsSection key={key} content={content} sectionKey={sectionKey} />;
     case 'power_lanes':
       return <PowerLanesSection key={key} content={content} sectionKey={sectionKey} />;
     case 'power_e2e':

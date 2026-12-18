@@ -1,4 +1,5 @@
 import type { CtaButton, ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 /**
@@ -9,6 +10,7 @@ import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 export const MAINTAIN_SECTION_TYPES = [
   'maintain_hero',
+  'maintain_stats',
   'maintain_services',
   'maintain_assets',
   'maintain_field',
@@ -267,15 +269,50 @@ export type MaintainHeroContent = {
   note?: MaintainHeroNote;
   photo?: MaintainHeroPhoto;
   ticket?: MaintainTicket;
+  /**
+   * Legacy embedded facts strip (kept for backward compat). Public layout defaults to
+   * the standalone `maintain_stats` section instead — leave `showFacts` off.
+   */
   facts?: MaintainHeroFact[];
   showFacts?: boolean;
   factsStyle?: MaintainSurfaceStyle;
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: MaintainStyles<MaintainHeroStyleKey>;
   box?: MaintainBox;
 };
 
 /* ------------------------------------------------------------------ */
-/* 2. maintain_services                                                */
+/* 2. maintain_stats                                                   */
+/* ------------------------------------------------------------------ */
+
+export type MaintainStatItem = {
+  /** Numeric target the counter animates to */
+  value?: number;
+  /** Shown after the number, e.g. `+` or `×7` */
+  suffix?: string;
+  prefix?: string;
+  label?: string;
+  hidden?: boolean;
+};
+
+export type MaintainStatsStyleKey = 'value' | 'suffix' | 'label';
+
+export type MaintainStatsContent = {
+  items?: MaintainStatItem[];
+  /** Count up from 0 when scrolled into view */
+  animateCount?: boolean;
+  durationMs?: number;
+  columns?: number;
+  gap?: string;
+  itemStyle?: MaintainSurfaceStyle;
+  dividerColor?: string;
+  styles?: MaintainStyles<MaintainStatsStyleKey>;
+  box?: MaintainBox;
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. maintain_services                                                */
 /* ------------------------------------------------------------------ */
 
 export type MaintainServiceCard = {
@@ -702,7 +739,8 @@ export function defaultMaintainFault(): MaintainFaultConfig {
 
 export function defaultMaintainHeroContent(): MaintainHeroContent {
   return {
-    showFacts: true,
+    showFacts: false,
+    heroHeight: 'full-1',
     eyebrow: { text: 'Engineering Operations & Lifecycle Services', tone: 'cyan' },
     title: { text: 'O&amp;M, AMC<br><em>&amp; Service</em>' },
     lead: { text: 'Keep every system reliable, from the first day to the last.' },
@@ -732,6 +770,24 @@ export function defaultMaintainHeroContent(): MaintainHeroContent {
       { value: '1500+', label: 'Projects delivered across India' },
       { value: '100+', label: 'Certified engineers' },
       { value: '24×7', label: 'Service and support' },
+    ],
+  };
+}
+
+export function defaultMaintainStatItem(): MaintainStatItem {
+  return { value: 100, suffix: '+', label: 'New statistic' };
+}
+
+export function defaultMaintainStatsContent(): MaintainStatsContent {
+  return {
+    animateCount: true,
+    durationMs: 1600,
+    columns: 4,
+    items: [
+      { value: 20, suffix: '+', label: 'Years of power engineering, since 2006' },
+      { value: 1500, suffix: '+', label: 'Projects delivered across India' },
+      { value: 100, suffix: '+', label: 'Certified engineers' },
+      { value: 24, suffix: '×7', label: 'Service and support' },
     ],
   };
 }
@@ -1106,6 +1162,8 @@ export function defaultMaintainSectionContent(type: string): Record<string, unkn
   switch (type) {
     case 'maintain_hero':
       return defaultMaintainHeroContent() as Record<string, unknown>;
+    case 'maintain_stats':
+      return defaultMaintainStatsContent() as Record<string, unknown>;
     case 'maintain_services':
       return defaultMaintainServicesContent() as Record<string, unknown>;
     case 'maintain_assets':
@@ -1193,6 +1251,12 @@ export const MAINTAIN_SEED_SECTIONS = [
     section_key: 'top',
     title: 'Hero — O&M, AMC & Service',
     content_json: defaultMaintainHeroContent() as Record<string, unknown>,
+  },
+  {
+    type: 'maintain_stats' as const,
+    section_key: 'stats',
+    title: 'Stats bar',
+    content_json: defaultMaintainStatsContent() as Record<string, unknown>,
   },
   {
     type: 'maintain_services' as const,

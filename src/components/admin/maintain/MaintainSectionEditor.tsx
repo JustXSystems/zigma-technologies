@@ -1,5 +1,6 @@
 'use client';
 
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
@@ -32,6 +33,7 @@ import {
   defaultMaintainProcessCheck,
   defaultMaintainProcessStep,
   defaultMaintainServiceCard,
+  defaultMaintainStatItem,
   defaultMaintainTicketItem,
   defaultMaintainVisitItem,
   defaultMaintainWhyItem,
@@ -63,6 +65,9 @@ import {
   type MaintainServiceCard,
   type MaintainServiceSchema,
   type MaintainServicesContent,
+  type MaintainStatItem,
+  type MaintainStatsContent,
+  type MaintainStatsStyleKey,
   type MaintainStyles,
   type MaintainSurfaceStyle,
   type MaintainTestimonialContent,
@@ -653,6 +658,12 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
+
       <Group title="Headline & copy" open>
         <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
         <TextElementEditor
@@ -764,10 +775,12 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
 
       <TicketGroup value={c.ticket} onChange={(ticket) => set({ ticket })} />
 
-      <Group title="Facts bar" open>
-        <Field label="Visibility">
-          <Toggle label="Show facts bar" checked={c.showFacts !== false} onChange={(showFacts) => set({ showFacts })} />
-        </Field>
+      <Group
+        title="Facts strip (legacy)"
+        description="Off by default — use the Maintain · Stats bar section after the hero for the public layout"
+        open
+      >
+        <ShowToggle hidden={c.showFacts !== true} onChange={(hidden) => set({ showFacts: !hidden })} label="Show embedded facts strip" />
         <ListEditor<MaintainHeroFact>
           label=""
           items={c.facts || []}
@@ -786,7 +799,7 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
           )}
         />
       </Group>
-      <SurfaceGroup title="Facts bar surface" value={c.factsStyle} onChange={(factsStyle) => set({ factsStyle })} />
+      <SurfaceGroup title="Facts strip surface" value={c.factsStyle} onChange={(factsStyle) => set({ factsStyle })} />
 
       <StylesGroup
         title="Hero element typography & styling"
@@ -799,7 +812,94 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. maintain_services                                                */
+/* 2. maintain_stats                                                   */
+/* ------------------------------------------------------------------ */
+
+const STATS_STYLE_KEYS = [
+  { key: 'value' as const, label: 'Number' },
+  { key: 'suffix' as const, label: 'Suffix' },
+  { key: 'label' as const, label: 'Label' },
+] satisfies ReadonlyArray<{ key: MaintainStatsStyleKey; label: string }>;
+
+function MaintainStatsEditor({ content: c, onChange }: EditorProps<MaintainStatsContent>) {
+  const set = (p: Partial<MaintainStatsContent>) => onChange({ ...c, ...p });
+  return (
+    <>
+      <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+      <Group title="Statistics" open>
+        <ListEditor<MaintainStatItem>
+          label=""
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="+ Add statistic"
+          create={defaultMaintainStatItem}
+          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
+          renderItem={(it, patch) => (
+            <>
+              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+              <div className="admin-form-grid">
+                <TextInput
+                  label="Prefix (before number)"
+                  value={it.prefix || ''}
+                  onChange={(prefix) => patch({ ...it, prefix })}
+                />
+                <NumberInput
+                  label="Number (counter target)"
+                  value={it.value}
+                  onChange={(value) => patch({ ...it, value })}
+                  min={0}
+                />
+                <TextInput
+                  label="Suffix (after number)"
+                  value={it.suffix || ''}
+                  onChange={(suffix) => patch({ ...it, suffix })}
+                  placeholder="+"
+                />
+                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
+              </div>
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Counter animation & layout">
+        <div className="admin-form-grid">
+          <Field label="Animation">
+            <Toggle
+              label="Count up from 0 when scrolled into view"
+              checked={c.animateCount !== false}
+              onChange={(animateCount) => set({ animateCount })}
+            />
+          </Field>
+          <NumberInput
+            label="Count-up duration (ms)"
+            value={c.durationMs}
+            onChange={(durationMs) => set({ durationMs })}
+            min={0}
+            step={100}
+            placeholder="1600"
+          />
+          <GridFields
+            columns={c.columns}
+            gap={c.gap}
+            onColumns={(columns) => set({ columns })}
+            onGap={(gap) => set({ gap })}
+            placeholderColumns="4"
+          />
+          <ColorInput
+            label="Divider color between stats"
+            value={c.dividerColor || ''}
+            onChange={(dividerColor) => set({ dividerColor })}
+          />
+        </div>
+      </Group>
+      <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
+      <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. maintain_services                                                */
 /* ------------------------------------------------------------------ */
 
 const SERVICES_STYLE_KEYS = [
@@ -1667,6 +1767,7 @@ export default createSectionFamilyEditor<MaintainSectionType>({
   withDefaults: withMaintainDefaults,
   editors: {
     maintain_hero: MaintainHeroEditor,
+    maintain_stats: MaintainStatsEditor,
     maintain_services: MaintainServicesEditor,
     maintain_assets: MaintainAssetsEditor,
     maintain_field: MaintainFieldEditor,

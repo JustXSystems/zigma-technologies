@@ -425,7 +425,7 @@ export function defaultContactHeroContent(): ContactHeroContent {
       patternColor: 'rgba(255,255,255,0.035)',
       patternSize: '64px',
     },
-    heroHeight: 'full',
+    heroHeight: 'full-1',
     background: {
       items: [
         {

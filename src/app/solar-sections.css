@@ -862,6 +862,13 @@
 
   /* =========== HERO (3-slide, glass nodes + stats bar) =========== */
   .sol-page .solar-hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;color:var(--white);overflow:hidden;padding:8.6rem 0 2.2rem;background:#07142E;}
+  .sol-page .solar-hero.hero-full{min-height:var(--hero-vh);}
+  .sol-page .solar-hero.hero-auto:not(.hero-compact){min-height:auto;}
+  .sol-page .solar-hero.hero-compact{min-height:calc(var(--hero-vh) * var(--hero-compact, 0.5));}
+  .sol-page .solar-hero:is(.hero-full,.hero-compact) > .container{width:100%;}
+  /* Standalone stats bar (reuses .hero-stats / .hs) */
+  .sol-page .solar-stats{position:relative;background:#07142E;color:var(--white);padding:1.4rem 0 2rem;}
+  .sol-page .solar-stats .hero-stats{margin:0 auto;}
   .sol-page .hero-bgs,.sol-page .hero-shade{position:absolute;inset:0;}
   .sol-page .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.02);transition:opacity 1.3s ease;}
   .sol-page .hero-bg.on{opacity:1;animation:solHeroZoom 14s ease-out forwards;}

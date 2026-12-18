@@ -423,6 +423,7 @@ const CM = (name: string) => `https://commons.wikimedia.org/wiki/Special:FilePat
 
 export function defaultLifeHeroContent(): LifeHeroContent {
   return {
+    heroHeight: 'full-1',
     section: {
       tone: 'dark',
       bgColor: '#0A1628',

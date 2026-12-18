@@ -1,5 +1,6 @@
 'use client';
 
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
@@ -586,6 +587,12 @@ function EngineeringHeroEditor({ content: c, onChange }: EditorProps<Engineering
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
 
       <Group title="Breadcrumb" open>
         <ShowToggle

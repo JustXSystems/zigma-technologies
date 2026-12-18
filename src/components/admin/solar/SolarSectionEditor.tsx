@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
@@ -35,6 +36,7 @@ import {
   defaultSolarProcessStep,
   defaultSolarProject,
   defaultSolarService,
+  defaultSolarStatItem,
   defaultSolarTypeItem,
   withSolarDefaults,
   type SolarBannerContent,
@@ -69,6 +71,8 @@ import {
   type SolarRoiModal,
   type SolarSectionType,
   type SolarService,
+  type SolarStatItem,
+  type SolarStatsContent,
   type SolarSurfaceStyle,
   type SolarTypeItem,
   type SolarTypesContent,
@@ -388,6 +392,13 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
   return (
     <>
       <BoxGroup value={c.section} onChange={(section) => set({ section })} />
+
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
+
       <Group title="Slides" open description="Full-bleed photo, heading, key words and buttons; the slider rotates automatically">
         <ListEditor<SolarHeroSlide>
           label="Slides"
@@ -459,14 +470,21 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
           )}
         />
       </Group>
-      <Group title="Stats strip" description="Small highlights along the bottom of the hero">
-        <Toggle label="Show the stats strip" checked={!stats.hidden} onChange={(v) => set({ stats: { ...stats, hidden: !v } })} />
+      <Group
+        title="Stats strip (legacy)"
+        description="Off by default — use the Solar · Stats bar section after the hero for the public layout"
+      >
+        <Toggle
+          label="Show embedded stats strip"
+          checked={stats.hidden === false}
+          onChange={(v) => set({ stats: { ...stats, hidden: !v } })}
+        />
         <ListEditor<SolarHeroStat>
           label="Stats"
           items={stats.items || []}
           onChange={(items) => set({ stats: { ...stats, items } })}
           addLabel="Stat"
-          create={() => ({ icon: '', value: '100+', label: 'New stat' })}
+          create={defaultSolarStatItem}
           itemTitle={(s) => `${s.hidden ? '(hidden) ' : ''}${s.value} ${s.label}`.replace(/\n/g, ' ')}
           renderItem={(s, patch) => (
             <>
@@ -483,6 +501,49 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
       <Group title="Hero element typography & styling">
         <StyleEditor title="Slide eyebrow" value={c.styles?.eyebrow} onChange={(eyebrow) => set({ styles: { ...c.styles, eyebrow } })} />
         <StyleEditor title="Key words row" value={c.styles?.words} onChange={(words) => set({ styles: { ...c.styles, words } })} />
+        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} />
+        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} />
+      </Group>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* solar_stats                                                         */
+/* ------------------------------------------------------------------ */
+
+function SolarStatsEditor({ content: c, onChange }: EditorProps<SolarStatsContent>) {
+  const set = (patch: Partial<SolarStatsContent>) => onChange({ ...c, ...patch });
+  return (
+    <>
+      <BoxGroup value={c.section || {}} onChange={(section) => set({ section })} />
+      <Group title="Statistics" open>
+        <ListEditor<SolarStatItem>
+          label="Stats"
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="Stat"
+          create={defaultSolarStatItem}
+          itemTitle={(s, i) => `${s.hidden ? '(hidden) ' : ''}${i + 1}. ${s.value} ${s.label}`.replace(/\n/g, ' ')}
+          renderItem={(s, patch) => (
+            <>
+              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} label="Show this stat" />
+              <div className="admin-form-grid">
+                <TextInput label="Value" value={s.value} onChange={(value) => patch({ ...s, value })} />
+                <TextArea label="Label (new line = line break)" value={s.label} rows={2} onChange={(label) => patch({ ...s, label })} />
+              </div>
+              <SvgIconField value={s.icon} onChange={(icon) => patch({ ...s, icon })} />
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Layout">
+        <div className="admin-form-grid">
+          <NumberInput label="Columns" value={c.columns} min={1} max={6} placeholder="4" onChange={(columns) => set({ columns })} />
+          <TextInput label="Gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.2rem" />
+        </div>
+      </Group>
+      <Group title="Stat typography & styling">
         <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} />
         <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} />
       </Group>
@@ -1415,6 +1476,7 @@ export default createSectionFamilyEditor<SolarSectionType>({
   withDefaults: withSolarDefaults,
   editors: {
     solar_hero: SolarHeroEditor,
+    solar_stats: SolarStatsEditor,
     solar_delivery: SolarDeliveryEditor,
     solar_banner: SolarBannerEditor,
     solar_e2e: SolarE2eEditor,

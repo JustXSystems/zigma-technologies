@@ -1,4 +1,5 @@
 import type { CtaButton, ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 import type { PowerGuideArtKey, PowerHeroSlideArtKey } from '@/lib/power-illustrations';
 
@@ -10,6 +11,7 @@ import type { PowerGuideArtKey, PowerHeroSlideArtKey } from '@/lib/power-illustr
 
 export const POWER_SECTION_TYPES = [
   'power_hero',
+  'power_stats',
   'power_lanes',
   'power_e2e',
   'power_guide',
@@ -252,14 +254,49 @@ export type PowerHeroContent = {
   showDots?: boolean;
   panel?: PowerHeroPanel;
   panelStyle?: PowerSurfaceStyle;
+  /**
+   * Legacy embedded stats strip (kept for backward compat). Public layout defaults to
+   * the standalone `power_stats` section instead — leave `showStats` off.
+   */
   stats?: PowerHeroStat[];
   showStats?: boolean;
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: PowerHeroStyles;
   box?: PowerBox;
 };
 
 /* ------------------------------------------------------------------ */
-/* 2. power_lanes                                                      */
+/* 2. power_stats                                                      */
+/* ------------------------------------------------------------------ */
+
+export type PowerStatItem = {
+  value?: number;
+  suffix?: string;
+  prefix?: string;
+  label?: string;
+  hidden?: boolean;
+};
+
+export type PowerStatsStyles = {
+  value?: ElementStyle;
+  suffix?: ElementStyle;
+  label?: ElementStyle;
+};
+
+export type PowerStatsContent = {
+  items?: PowerStatItem[];
+  /** Count up from 0 when scrolled into view */
+  animateCount?: boolean;
+  durationMs?: number;
+  columns?: number;
+  gap?: string;
+  styles?: PowerStatsStyles;
+  box?: PowerBox;
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. power_lanes                                                      */
 /* ------------------------------------------------------------------ */
 
 export type PowerLaneCard = {
@@ -713,11 +750,31 @@ export function defaultPowerExpertiseCard(): PowerExpertiseCard {
   };
 }
 
+export function defaultPowerStatItem(): PowerStatItem {
+  return { value: 100, suffix: '+', label: 'New statistic' };
+}
+
+export function defaultPowerStatsContent(): PowerStatsContent {
+  return {
+    animateCount: true,
+    durationMs: 1400,
+    columns: 4,
+    items: [
+      { value: 20, suffix: '+', label: 'Years of power engineering' },
+      { value: 1500, suffix: '+', label: 'Projects delivered' },
+      { value: 150, suffix: '+', label: 'Certified engineers & experts' },
+      { value: 24, suffix: '×7', label: 'Emergency support' },
+    ],
+    box: { bg: '#050E22' },
+  };
+}
+
 export function defaultPowerHeroContent(): PowerHeroContent {
   return {
     autoplayMs: 6500,
     showDots: true,
-    showStats: true,
+    showStats: false,
+    heroHeight: 'full-1',
     slides: [
       {
         pill: 'PROTECT · UPS POWER SOLUTIONS',
@@ -1489,6 +1546,8 @@ export function defaultPowerSectionContent(type: string): Record<string, unknown
   switch (type) {
     case 'power_hero':
       return defaultPowerHeroContent() as Record<string, unknown>;
+    case 'power_stats':
+      return defaultPowerStatsContent() as Record<string, unknown>;
     case 'power_lanes':
       return defaultPowerLanesContent() as Record<string, unknown>;
     case 'power_e2e':
@@ -1561,6 +1620,12 @@ export const POWER_SOLUTION_SEED_SECTIONS = [
     section_key: 'top',
     title: 'Hero — Power That Never Pauses',
     content_json: defaultPowerHeroContent() as Record<string, unknown>,
+  },
+  {
+    type: 'power_stats' as const,
+    section_key: 'stats',
+    title: 'Stats bar',
+    content_json: defaultPowerStatsContent() as Record<string, unknown>,
   },
   {
     type: 'power_lanes' as const,

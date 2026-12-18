@@ -1,4 +1,5 @@
 import type { CtaButton, ElementStyle, SectionBox, TextEl } from '@/lib/about-sections';
+import type { HeroHeight } from '@/lib/hero-height';
 import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 /**
@@ -9,6 +10,7 @@ import type { LegacyBgMedia, LegacyCardStyle } from '@/lib/legacy-sections';
 
 export const BESS_SECTION_TYPES = [
   'bess_hero',
+  'bess_stats',
   'bess_field',
   'bess_solutions',
   'bess_applications',
@@ -291,14 +293,49 @@ export type BessHeroContent = {
   showDots?: boolean;
   showPlayPause?: boolean;
   demo?: BessDemoConfig;
+  /**
+   * Legacy embedded facts strip (kept for backward compat). Public layout defaults to
+   * the standalone `bess_stats` section instead — leave `showFacts` off.
+   */
   facts?: BessHeroFact[];
   showFacts?: boolean;
+  /** Viewport height mode; default `full-1` (hero + next section). */
+  heroHeight?: HeroHeight;
   styles?: BessStyles<BessHeroStyleKey>;
   box?: BessBox;
 };
 
 /* ------------------------------------------------------------------ */
-/* 2. bess_field                                                       */
+/* 2. bess_stats                                                       */
+/* ------------------------------------------------------------------ */
+
+export type BessStatItem = {
+  /** Numeric target the counter animates to */
+  value?: number;
+  /** Shown after the number, e.g. `+` or `×7` */
+  suffix?: string;
+  prefix?: string;
+  label?: string;
+  hidden?: boolean;
+};
+
+export type BessStatsStyleKey = 'value' | 'suffix' | 'label';
+
+export type BessStatsContent = {
+  items?: BessStatItem[];
+  /** Count up from 0 when scrolled into view */
+  animateCount?: boolean;
+  durationMs?: number;
+  columns?: number;
+  gap?: string;
+  itemStyle?: BessSurfaceStyle;
+  dividerColor?: string;
+  styles?: BessStyles<BessStatsStyleKey>;
+  box?: BessBox;
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. bess_field                                                       */
 /* ------------------------------------------------------------------ */
 
 export type BessFieldItem = {
@@ -812,7 +849,8 @@ export function defaultBessHeroContent(): BessHeroContent {
     autoplayMs: 6500,
     showDots: true,
     showPlayPause: true,
-    showFacts: true,
+    showFacts: false,
+    heroHeight: 'full-1',
     slidesAriaLabel: 'BESS project photos',
     eyebrow: { text: 'Energy storage for industry', tone: 'green' },
     title: { text: '<em>Battery Energy Storage</em> Systems (BESS)' },
@@ -852,6 +890,25 @@ export function defaultBessHeroContent(): BessHeroContent {
       { value: '100+', label: 'Certified engineers' },
       { value: '24×7', label: 'Service and support' },
     ],
+  };
+}
+
+export function defaultBessStatItem(): BessStatItem {
+  return { value: 100, suffix: '+', label: 'New statistic' };
+}
+
+export function defaultBessStatsContent(): BessStatsContent {
+  return {
+    animateCount: true,
+    durationMs: 1600,
+    columns: 4,
+    items: [
+      { value: 20, suffix: '+', label: 'Years of power engineering, since 2006' },
+      { value: 1500, suffix: '+', label: 'Projects delivered across India' },
+      { value: 100, suffix: '+', label: 'Certified engineers' },
+      { value: 24, suffix: '×7', label: 'Service and support' },
+    ],
+    box: { bg: '#050E22' },
   };
 }
 
@@ -1229,6 +1286,8 @@ export function defaultBessSectionContent(type: string): Record<string, unknown>
   switch (type) {
     case 'bess_hero':
       return defaultBessHeroContent() as Record<string, unknown>;
+    case 'bess_stats':
+      return defaultBessStatsContent() as Record<string, unknown>;
     case 'bess_field':
       return defaultBessFieldContent() as Record<string, unknown>;
     case 'bess_solutions':
@@ -1297,6 +1356,12 @@ export const BESS_SEED_SECTIONS = [
     section_key: 'top',
     title: 'Hero — Battery Energy Storage Systems',
     content_json: defaultBessHeroContent() as Record<string, unknown>,
+  },
+  {
+    type: 'bess_stats' as const,
+    section_key: 'stats',
+    title: 'Stats bar',
+    content_json: defaultBessStatsContent() as Record<string, unknown>,
   },
   {
     type: 'bess_field' as const,

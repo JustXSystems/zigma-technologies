@@ -1,5 +1,6 @@
 'use client';
 
+import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
@@ -41,6 +42,7 @@ import {
   defaultPowerHeroSlide,
   defaultPowerLaneCard,
   defaultPowerSolutionCard,
+  defaultPowerStatItem,
   withPowerDefaults,
   type PowerAmcRow,
   type PowerAmcTableContent,
@@ -73,6 +75,8 @@ import {
   type PowerSizingModalConfig,
   type PowerSolutionCard,
   type PowerSolutionsContent,
+  type PowerStatItem,
+  type PowerStatsContent,
   type PowerSurfaceStyle,
 } from '@/lib/power-sections';
 
@@ -455,6 +459,13 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+
+      <Group title="Layout & height" description="How tall the hero is on the public page">
+        <div className="admin-form-grid">
+          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
+        </div>
+      </Group>
+
       <Group title="Slideshow behavior">
         <div className="admin-form-grid">
           <NumberInput
@@ -469,13 +480,6 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
               label="Show progress dots"
               checked={c.showDots !== false}
               onChange={(showDots) => set({ showDots })}
-            />
-          </Field>
-          <Field label="Stats bar">
-            <Toggle
-              label="Show bottom stats bar"
-              checked={c.showStats !== false}
-              onChange={(showStats) => set({ showStats })}
             />
           </Field>
         </div>
@@ -695,7 +699,15 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
         />
       </Group>
 
-      <Group title="Bottom stats bar">
+      <Group
+        title="Stats strip (legacy)"
+        description="Off by default — use the Power · Stats bar section after the hero for the public layout"
+      >
+        <ShowToggle
+          hidden={c.showStats !== true}
+          onChange={(hidden) => set({ showStats: !hidden })}
+          label="Show embedded stats strip"
+        />
         <ListEditor<PowerHeroStat>
           label=""
           items={c.stats || []}
@@ -811,7 +823,88 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. power_lanes                                                      */
+/* 2. power_stats                                                      */
+/* ------------------------------------------------------------------ */
+
+function PowerStatsEditor({ content: c, onChange }: EditorProps<PowerStatsContent>) {
+  const set = (p: Partial<PowerStatsContent>) => onChange({ ...c, ...p });
+  return (
+    <>
+      <BoxGroup value={c.box} onChange={(box) => set({ box })} />
+      <Group title="Statistics" open>
+        <ListEditor<PowerStatItem>
+          label=""
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="+ Add statistic"
+          create={defaultPowerStatItem}
+          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
+          renderItem={(it, patch) => (
+            <>
+              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+              <div className="admin-form-grid">
+                <TextInput
+                  label="Prefix (before number)"
+                  value={it.prefix || ''}
+                  onChange={(prefix) => patch({ ...it, prefix })}
+                />
+                <NumberInput
+                  label="Number (counter target)"
+                  value={it.value}
+                  onChange={(value) => patch({ ...it, value })}
+                  min={0}
+                />
+                <TextInput
+                  label="Suffix (after number)"
+                  value={it.suffix || ''}
+                  onChange={(suffix) => patch({ ...it, suffix })}
+                  placeholder="+ or ×7"
+                />
+                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
+              </div>
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Counter animation & layout">
+        <div className="admin-form-grid">
+          <Field label="Animation">
+            <Toggle
+              label="Count up from 0 when scrolled into view"
+              checked={c.animateCount !== false}
+              onChange={(animateCount) => set({ animateCount })}
+            />
+          </Field>
+          <NumberInput
+            label="Count-up duration (ms)"
+            value={c.durationMs}
+            onChange={(durationMs) => set({ durationMs })}
+            min={0}
+            step={100}
+            placeholder="1400"
+          />
+          <NumberInput
+            label="Columns"
+            value={c.columns}
+            onChange={(columns) => set({ columns })}
+            min={1}
+            max={6}
+            placeholder="4"
+          />
+          <TextInput label="Gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.2rem" />
+        </div>
+      </Group>
+      <Group title="Stat typography & styling">
+        <StyleEditor title="Number" value={c.styles?.value} onChange={(value) => set({ styles: { ...c.styles, value } })} />
+        <StyleEditor title="Suffix" value={c.styles?.suffix} onChange={(suffix) => set({ styles: { ...c.styles, suffix } })} />
+        <StyleEditor title="Label" value={c.styles?.label} onChange={(label) => set({ styles: { ...c.styles, label } })} />
+      </Group>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. power_lanes                                                      */
 /* ------------------------------------------------------------------ */
 
 function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesContent>) {
@@ -2056,6 +2149,7 @@ export default createSectionFamilyEditor<PowerSectionType>({
   withDefaults: withPowerDefaults,
   editors: {
     power_hero: PowerHeroEditor,
+    power_stats: PowerStatsEditor,
     power_lanes: PowerLanesEditor,
     power_e2e: PowerE2eEditor,
     power_guide: PowerGuideEditor,
