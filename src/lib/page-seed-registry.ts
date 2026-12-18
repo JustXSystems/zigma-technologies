@@ -34,6 +34,7 @@ import {
   BESS_SEED_SECTIONS,
   BESS_SLUG,
 } from '@/lib/bess-sections';
+import { EV_PAGE_META, EV_SEED_SECTIONS, EV_SLUG } from '@/lib/ev-sections';
 import {
   MAINTAIN_PAGE_META,
   MAINTAIN_SEED_SECTIONS,
@@ -203,6 +204,18 @@ const CORE_AND_COMPANY: PageSeedDef[] = [
       meta_description: BESS_PAGE_META.meta_description,
     },
     sections: () => BESS_SEED_SECTIONS,
+  },
+  {
+    slug: EV_SLUG,
+    label: 'EV Charging',
+    group: 'Company',
+    path: `/${EV_SLUG}`,
+    page: {
+      title: EV_PAGE_META.title,
+      meta_title: EV_PAGE_META.meta_title,
+      meta_description: EV_PAGE_META.meta_description,
+    },
+    sections: () => EV_SEED_SECTIONS,
   },
   {
     slug: MAINTAIN_SLUG,

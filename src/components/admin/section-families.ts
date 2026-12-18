@@ -17,6 +17,7 @@ import QualitySafetySectionEditor from '@/components/admin/qualitysafety/Quality
 import SolarSectionEditor from '@/components/admin/solar/SolarSectionEditor';
 import PowerSectionEditor from '@/components/admin/power/PowerSectionEditor';
 import BessSectionEditor from '@/components/admin/bess/BessSectionEditor';
+import EvSectionEditor from '@/components/admin/ev/EvSectionEditor';
 import MaintainSectionEditor from '@/components/admin/maintain/MaintainSectionEditor';
 import EngineeringSectionEditor from '@/components/admin/engineering/EngineeringSectionEditor';
 import ExpertiseSectionEditor from '@/components/admin/expertise/ExpertiseSectionEditor';
@@ -38,6 +39,7 @@ import { isQsSectionType, withQsDefaults } from '@/lib/qualitysafety-sections';
 import { isSolarSectionType, withSolarDefaults } from '@/lib/solar-sections';
 import { isPowerSectionType, withPowerDefaults } from '@/lib/power-sections';
 import { isBessSectionType, withBessDefaults } from '@/lib/bess-sections';
+import { isEvSectionType, withEvDefaults } from '@/lib/ev-sections';
 import { isMaintainSectionType, withMaintainDefaults } from '@/lib/maintain-sections';
 import { isEngineeringSectionType, withEngineeringDefaults } from '@/lib/engineering-sections';
 import { isExpertiseSectionType, withExpertiseDefaults } from '@/lib/expertise-sections';
@@ -81,6 +83,7 @@ export const SECTION_FAMILIES: readonly SectionFamily[] = [
   family(isSolarSectionType, withSolarDefaults, SolarSectionEditor),
   family(isPowerSectionType, withPowerDefaults, PowerSectionEditor),
   family(isBessSectionType, withBessDefaults, BessSectionEditor),
+  family(isEvSectionType, withEvDefaults, EvSectionEditor),
   family(isMaintainSectionType, withMaintainDefaults, MaintainSectionEditor),
   family(isEngineeringSectionType, withEngineeringDefaults, EngineeringSectionEditor),
   family(isExpertiseSectionType, withExpertiseDefaults, ExpertiseSectionEditor),

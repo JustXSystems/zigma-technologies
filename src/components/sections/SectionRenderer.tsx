@@ -22,6 +22,7 @@ import { renderQualitySafetySection } from '@/components/sections/QualitySafetyS
 import { renderSolarSection } from '@/components/sections/SolarSections';
 import { renderPowerSection } from '@/components/sections/PowerSections';
 import { renderBessSection } from '@/components/sections/BessSections';
+import { renderEvSection } from '@/components/sections/EvSections';
 import { renderMaintainSection } from '@/components/sections/MaintainSections';
 import { renderEngineeringSection } from '@/components/sections/EngineeringSections';
 import { renderExpertiseSection } from '@/components/sections/ExpertiseSections';
@@ -2357,6 +2358,18 @@ export function renderCmsSection(section: CmsSection) {
     case 'bess_faq':
     case 'bess_cta':
       return wrap(renderBessSection(section.type, { key, content, sectionKey: section.section_key }));
+    case 'ev_hero':
+    case 'ev_stats':
+    case 'ev_vehicles':
+    case 'ev_types':
+    case 'ev_station':
+    case 'ev_planner':
+    case 'ev_energy':
+    case 'ev_where':
+    case 'ev_amc':
+    case 'ev_process':
+    case 'ev_cta':
+      return wrap(renderEvSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'maintain_hero':
     case 'maintain_stats':
     case 'maintain_services':

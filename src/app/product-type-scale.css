@@ -1,6 +1,6 @@
 /*
  * Shared typography for CMS product pages (power / solar / bess / maintain /
- * engineering / expertise). Aligns fonts/sizes with home + About / Quality & Safety.
+ * engineering / expertise / ev). Aligns fonts/sizes with home + About / Quality & Safety.
  *
  * Layout (grids, max-widths, slide stacking, gaps) stays in each page CSS —
  * this file only sets type tokens and accent highlight style.
@@ -17,7 +17,8 @@
 .bess-page,
 .mnt-page,
 .eg-page,
-.exp-page {
+.exp-page,
+.ev-page {
   font-family: var(--font-body);
   font-size: var(--text-base, 1.075rem);
   line-height: 1.65;
@@ -28,7 +29,8 @@
 .bess-page :is(h1, h2, h3, h4),
 .mnt-page :is(h1, h2, h3, h4),
 .eg-page :is(h1, h2, h3, h4),
-.exp-page :is(h1, h2, h3, h4) {
+.exp-page :is(h1, h2, h3, h4),
+.ev-page :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.12;
@@ -45,7 +47,9 @@
 .eg-page .qs-hero h1,
 .eg-page .eg-hero h1,
 .exp-page .hero h1,
-.exp-page .hero .st {
+.exp-page .hero .st,
+.ev-page .hero h1,
+.ev-page .hero .st {
   font-size: var(--text-page-hero);
   font-weight: 700;
   line-height: 1.12;
@@ -65,7 +69,9 @@
 .bess-page .cta h2,
 .mnt-page .cta h2,
 .eg-page .cta-band h2,
-.exp-page .cta h2 {
+.exp-page .cta h2,
+.ev-page .head :is(h1, h2, h3),
+.ev-page .cta h2 {
   font-size: var(--text-section);
   letter-spacing: -0.025em;
 }
@@ -76,7 +82,8 @@
 .mnt-page .head p,
 .eg-page .section-head p,
 .exp-page .head p,
-.exp-page .zp-inner > p:first-of-type {
+.exp-page .zp-inner > p:first-of-type,
+.ev-page .head p {
   font-family: var(--font-body);
   font-size: var(--text-lead);
   font-weight: 400;
@@ -92,7 +99,8 @@
 .mnt-page .hero .sub,
 .eg-page .qs-hero .lead,
 .exp-page .hero .lead,
-.exp-page .hero p.sub {
+.exp-page .hero p.sub,
+.ev-page .hero .lead {
   font-family: var(--font-body);
   font-size: var(--text-lead);
   font-weight: 400;
@@ -122,7 +130,13 @@
 .exp-page .hero h2 em,
 .exp-page .head h2 em,
 .exp-page .cta h2 em,
-.exp-page .dark h2 em {
+.exp-page .dark h2 em,
+.ev-page .hero .st em,
+.ev-page .hero h1 em,
+.ev-page .hero h2 em,
+.ev-page .head h2 em,
+.ev-page .cta h2 em,
+.ev-page .dark h2 em {
   font-style: normal;
   background: var(--product-hl-gradient);
   background-size: 300% 100%;
@@ -145,7 +159,13 @@
   .eg-page .qs-hero h1 em,
   .exp-page .hero .st em,
   .exp-page .hero h1 em,
-  .exp-page .hero h2 em {
+  .exp-page .hero h2 em,
+  .ev-page .hero .st em,
+  .ev-page .hero h1 em,
+  .ev-page .hero h2 em,
+  .ev-page .head h2 em,
+  .ev-page .cta h2 em,
+  .ev-page .dark h2 em {
     animation: none;
     background-position: 0 0;
   }
@@ -160,7 +180,8 @@
 .mnt-page .kicker,
 .eg-page .eyebrow,
 .exp-page .tag,
-.exp-page .kicker {
+.exp-page .kicker,
+.ev-page .eyebrow {
   font-family: var(--font-mono);
   font-size: var(--text-eyebrow-lg);
   letter-spacing: 0.12em;
@@ -173,6 +194,7 @@
 .pwr-page .qs-chips span,
 .eg-page .qs-chips span,
 .exp-page .chiplist li,
+.ev-page .chips span,
 .sol-page .part-chips span,
 .sol-page .tech-strip span {
   font-family: var(--font-mono);
@@ -190,7 +212,8 @@
 .eg-page .btn,
 .eg-sticky .btn,
 .exp-page .btn,
-.exp-sticky .btn {
+.exp-sticky .btn,
+.ev-page .btn {
   font-weight: 600;
   font-size: 1rem;
   border-radius: 2px;
@@ -204,7 +227,8 @@
 .mnt-sticky .btn-primary,
 .eg-page .btn-primary,
 .eg-sticky .btn-primary,
-.exp-page .btn-primary {
+.exp-page .btn-primary,
+.ev-page .btn-primary {
   background: var(--orange);
   color: var(--white);
   box-shadow: none;
@@ -215,6 +239,7 @@
 .bess-page .btn-primary:hover,
 .mnt-page .btn-primary:hover,
 .eg-page .btn-primary:hover,
-.exp-page .btn-primary:hover {
+.exp-page .btn-primary:hover,
+.ev-page .btn-primary:hover {
   background: var(--orange-dim, #c9540f);
 }

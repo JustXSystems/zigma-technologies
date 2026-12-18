@@ -15,6 +15,7 @@ import { QS_SEED_SECTIONS, QS_SLUG } from '@/lib/qualitysafety-sections';
 import { SOLAR_SEED_SECTIONS, SOLAR_SLUG, SOLAR_SOLUTION_SEED_SECTIONS, SOLAR_SOLUTION_SLUG } from '@/lib/solar-sections';
 import { POWER_SOLUTION_SEED_SECTIONS, POWER_SOLUTION_SLUG } from '@/lib/power-sections';
 import { BESS_SEED_SECTIONS, BESS_SLUG } from '@/lib/bess-sections';
+import { EV_PAGE_META, EV_SEED_SECTIONS, EV_SLUG } from '@/lib/ev-sections';
 import { MAINTAIN_SEED_SECTIONS, MAINTAIN_SLUG } from '@/lib/maintain-sections';
 import { ENGINEERING_SEED_SECTIONS, ENGINEERING_SLUG } from '@/lib/engineering-sections';
 import { EXPERTISE_PAGE_META, EXPERTISE_SEED_SECTIONS, EXPERTISE_SLUG } from '@/lib/expertise-sections';
@@ -36,6 +37,7 @@ function seedForSlug(slug: string) {
   if (slug === SOLAR_SOLUTION_SLUG) return SOLAR_SOLUTION_SEED_SECTIONS;
   if (slug === POWER_SOLUTION_SLUG) return POWER_SOLUTION_SEED_SECTIONS;
   if (slug === BESS_SLUG) return BESS_SEED_SECTIONS;
+  if (slug === EV_SLUG) return EV_SEED_SECTIONS;
   if (slug === MAINTAIN_SLUG) return MAINTAIN_SEED_SECTIONS;
   if (slug === ENGINEERING_SLUG) return ENGINEERING_SEED_SECTIONS;
   if (slug === EXPERTISE_SLUG) return EXPERTISE_SEED_SECTIONS;
@@ -52,6 +54,7 @@ function seedPage(slug: string, sections: ReturnType<typeof seedForSlug>): CmsPa
     [SOLAR_SOLUTION_SLUG]: 'Solar Solution',
     [POWER_SOLUTION_SLUG]: 'Power Continuity Solutions',
     [BESS_SLUG]: 'Battery Energy Storage Systems',
+    [EV_SLUG]: EV_PAGE_META.title,
     [MAINTAIN_SLUG]: 'O&M, AMC and Service',
     [ENGINEERING_SLUG]: 'Engineering Design & Technical Services',
     [EXPERTISE_SLUG]: EXPERTISE_PAGE_META.title,

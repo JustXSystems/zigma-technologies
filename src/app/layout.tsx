@@ -21,6 +21,7 @@ import "./bess-sections.css";
 import "./maintain-sections.css";
 import "./engineering-sections.css";
 import "./expertise-sections.css";
+import "./ev-sections.css";
 import "./product-type-scale.css";
 import "./blog-sections.css";
 import "./blog-article.css";
