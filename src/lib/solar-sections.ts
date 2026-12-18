@@ -495,14 +495,7 @@ export type SolarInvertersContent = {
   ctas: CtaButton[];
 };
 
-export type SolarIndustryPill = {
-  hidden?: boolean;
-  label: string;
-  /** Residential accent (green leading mark). */
-  residential?: boolean;
-  /** Leading status mark; default on. Set false for plain labels (e.g. BOTH). */
-  showDot?: boolean;
-};
+export type SolarIndustryPill = { hidden?: boolean; label: string; /** Residential accent */ residential?: boolean };
 
 export type SolarIndustriesContent = {
   section: SolarBox;
