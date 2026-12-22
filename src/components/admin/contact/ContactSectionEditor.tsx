@@ -11,6 +11,8 @@ import {
   CtaListEditor,
   Field,
   Group,
+  HeroChromeFields,
+  HeroChromeGroup,
   HighlightEditor,
   IconEditor,
   ImageEditor,
@@ -31,10 +33,6 @@ import {
 } from '@/components/admin/section-kit';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import { normalizeLinkItems } from '@/lib/about-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
-import HeroMotionFields from '@/components/admin/HeroMotionFields';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
 import {
   CONTACT_ALL_ICON_PRESETS,
@@ -137,11 +135,20 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
         title="Background images / videos (slideshow)"
         withIndicators
       />
-      <Group title="Layout, height & motion">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor value={c.placement} onChange={(placement) => set({ placement })} />
+      <HeroChromeGroup
+        entrance={c.entrance !== false}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={c.scrollBar}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+      >
+        <HeroChromeFields
+          height={c.heroHeight}
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+        >
           <AlignButtons
             label="Content align"
             value={c.align}
@@ -155,14 +162,8 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
             onChange={(v) => set({ vAlign: v || undefined })}
           />
           <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="900px" />
-        </div>
-        <HeroMotionFields
-          entrance={c.entrance !== false}
-          onEntrance={(entrance) => set({ entrance })}
-          scrollBar={c.scrollBar}
-          onScrollBar={(scrollBar) => set({ scrollBar })}
-        />
-      </Group>
+        </HeroChromeFields>
+      </HeroChromeGroup>
       <Group title="Breadcrumb">
         <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
         <LinkListEditor

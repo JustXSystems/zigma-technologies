@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -12,7 +11,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   TextArea,
@@ -28,9 +26,12 @@ import {
   ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  ProductCtaGroup,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   BESS_ARCH_KEYS,
   BESS_ICON_PRESETS,
@@ -55,14 +56,12 @@ import {
   type BessChemColumn,
   type BessChemistry,
   type BessChemRow,
-  type BessCta,
   type BessCtaContent,
   type BessCtaStyleKey,
   type BessDemoConfig,
   type BessDemoKpi,
   type BessDemoLegendItem,
   type BessEyebrow,
-  type BessEyebrowTone,
   type BessFaqContent,
   type BessFaqItem,
   type BessFaqStyleKey,
@@ -170,79 +169,7 @@ function useRawText(nums: number[], parse: (raw: string) => number[]): [string, 
 }
 
 function BoxGroup({ value, onChange }: { value?: BessBox; onChange: (v: BessBox) => void }) {
-  const b: BessBox = value || {};
-  const set = (p: Partial<BessBox>) => onChange({ ...b, ...p });
-  return (
-    <>
-      <SectionBoxGroup
-        value={b as SectionBox}
-        onChange={(next) =>
-          onChange({
-            ...b,
-            ...next,
-          })
-        }
-      />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent (--orange)"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent (--green)"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent (--cyan)"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
-  );
+  return <ProductBoxGroup value={value} onChange={onChange} />;
 }
 
 function EyebrowFields({
@@ -252,102 +179,15 @@ function EyebrowFields({
   value?: BessEyebrow;
   onChange: (v: BessEyebrow) => void;
 }) {
-  const e: BessEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label="Eyebrow color tone"
-        value={e.tone || 'green'}
-        onChange={(tone) => onChange({ ...e, tone: tone as BessEyebrowTone })}
-        options={[
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'blue', label: 'Blue' },
-          { value: 'cyan', label: 'Cyan' },
-        ]}
-      />
-      <TextElementEditor
-        label="Eyebrow"
-        value={e}
-        onChange={(next) => onChange({ ...e, ...(next as TextEl) })}
-      />
-    </>
-  );
+  return <ProductEyebrowFields preset="bess" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({ value, onChange }: { value?: BessHead; onChange: (v: BessHead) => void }) {
-  const h = value || {};
-  const set = (p: Partial<BessHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'center'}
-        onChange={(align) => set({ align: align === 'left' ? 'left' : 'center' })}
-        options={[
-          { value: 'center', label: 'Centered' },
-          { value: 'left', label: 'Left aligned' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading (wrap accent words in <em>…</em>)"
-        multiline
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      <TextElementEditor
-        label="Strapline (bold sub-heading)"
-        multiline
-        value={h.strap}
-        onChange={(strap) => set({ strap: strap as TextEl })}
-      />
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaFields({ value, onChange }: { value?: BessCta; onChange: (v: BessCta) => void }) {
-  return <ProductCtaFields value={value} onChange={onChange} />;
-}
-
-function CtaGroup({
-  title = 'Bottom CTA button',
-  value,
-  onChange,
-}: {
-  title?: string;
-  value?: BessCta;
-  onChange: (v: BessCta) => void;
-}) {
-  return (
-    <Group title={title}>
-      <CtaFields value={value} onChange={onChange} />
-    </Group>
-  );
+  return <ProductHeadGroup preset="bess" value={value} onChange={onChange} />;
 }
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */
 
-
-function IconStyleFields({
-  iconBg,
-  iconColor,
-  iconRadius,
-  onChange,
-}: {
-  iconBg?: string;
-  iconColor?: string;
-  iconRadius?: string;
-  onChange: (p: { iconBg?: string; iconColor?: string; iconRadius?: string }) => void;
-}) {
-  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} iconRadius={iconRadius} onChange={onChange} />;
-}
 
 /* ------------------------------------------------------------------ */
 /* 1. bess_hero                                                        */
@@ -663,10 +503,10 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
 
       <Group title="Hero buttons" open>
         <Group title="Primary button" open>
-          <CtaFields value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
+          <ProductCtaFields value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
         </Group>
         <Group title="Secondary button" open>
-          <CtaFields value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
+          <ProductCtaFields value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
         </Group>
       </Group>
 
@@ -1015,7 +855,7 @@ function BessSolutionsEditor({ content: c, onChange }: EditorProps<BessSolutions
             onGap={(gap) => set({ gap })}
             columnsPlaceholder="4"
           />
-          <IconStyleFields
+          <ProductIconStyleFields
             iconBg={c.iconBg}
             iconColor={c.iconColor}
             iconRadius={c.iconRadius}
@@ -1034,7 +874,7 @@ function BessSolutionsEditor({ content: c, onChange }: EditorProps<BessSolutions
         onChange={(styles) => set({ styles })}
         keys={SOLUTIONS_STYLE_KEYS}
       />
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1055,7 +895,7 @@ function BessApplicationsEditor({ content: c, onChange }: EditorProps<BessApplic
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
-      <CtaGroup title="Heading CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Heading CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
       <Group title="Side image / video">
         <ShowToggle
           hidden={c.sideImageHidden}
@@ -1116,7 +956,7 @@ function BessApplicationsEditor({ content: c, onChange }: EditorProps<BessApplic
       </Group>
       <Group title="Icon styling">
         <div className="admin-form-grid">
-          <IconStyleFields
+          <ProductIconStyleFields
             iconBg={c.iconBg}
             iconColor={c.iconColor}
             iconRadius={c.iconRadius}
@@ -1523,7 +1363,7 @@ function BessSizingEditor({ content: c, onChange }: EditorProps<BessSizingConten
         />
       </Group>
 
-      <CtaGroup title="“Ask for exact sizing” button" value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="“Ask for exact sizing” button" value={c.cta} onChange={(cta) => set({ cta })} />
       <SurfaceGroup
         title="Estimator panel surface"
         value={c.panelStyle}

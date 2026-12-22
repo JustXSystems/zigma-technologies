@@ -2,7 +2,6 @@
 
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -11,7 +10,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   TextArea,
@@ -24,12 +22,15 @@ import {
   VideoField,
   StylesGroup,
   GridFields,
-  ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  ProductCtaGroup,
+  ProductCtaListGroup,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   MAINTAIN_ICON_PRESETS,
   defaultMaintainAssetItem,
@@ -47,10 +48,8 @@ import {
   type MaintainAssetItem,
   type MaintainAssetsContent,
   type MaintainBox,
-  type MaintainCta,
   type MaintainCtaContent,
   type MaintainEyebrow,
-  type MaintainEyebrowTone,
   type MaintainFaqContent,
   type MaintainFaqItem,
   type MaintainFaultConfig,
@@ -105,79 +104,7 @@ function SvgIconField({
 }
 
 function BoxGroup({ value, onChange }: { value?: MaintainBox; onChange: (v: MaintainBox) => void }) {
-  const b: MaintainBox = value || {};
-  const set = (p: Partial<MaintainBox>) => onChange({ ...b, ...p });
-  return (
-    <>
-      <SectionBoxGroup
-        value={b as SectionBox}
-        onChange={(next) =>
-          onChange({
-            ...b,
-            ...next,
-          })
-        }
-      />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
-  );
+  return <ProductBoxGroup value={value} onChange={onChange} />;
 }
 
 function EyebrowFields({
@@ -187,23 +114,7 @@ function EyebrowFields({
   value?: MaintainEyebrow;
   onChange: (v: MaintainEyebrow) => void;
 }) {
-  const e: MaintainEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label="Eyebrow color tone"
-        value={e.tone || 'orange'}
-        onChange={(tone) => onChange({ ...e, tone: tone as MaintainEyebrowTone })}
-        options={[
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'blue', label: 'Blue' },
-          { value: 'cyan', label: 'Cyan' },
-        ]}
-      />
-      <TextElementEditor label="Eyebrow" value={e} onChange={(next) => onChange({ ...e, ...(next as TextEl) })} />
-    </>
-  );
+  return <ProductEyebrowFields preset="maintain" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({
@@ -215,104 +126,7 @@ function HeadGroup({
   onChange: (v: MaintainHead) => void;
   includeStrap?: boolean;
 }) {
-  const h = value || {};
-  const set = (p: Partial<MaintainHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'center'}
-        onChange={(align) => set({ align: align === 'left' ? 'left' : 'center' })}
-        options={[
-          { value: 'center', label: 'Centered' },
-          { value: 'left', label: 'Left aligned' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading (wrap accent words in <em>…</em>)"
-        multiline
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      {includeStrap ? (
-        <TextElementEditor
-          label="Strapline (bold sub-heading)"
-          multiline
-          value={h.strap}
-          onChange={(strap) => set({ strap: strap as TextEl })}
-        />
-      ) : null}
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaGroup({
-  title = 'Button',
-  value,
-  onChange,
-}: {
-  title?: string;
-  value?: MaintainCta;
-  onChange: (v: MaintainCta) => void;
-}) {
-  const c = value || {};
-  const set = (p: Partial<MaintainCta>) => onChange({ ...c, ...p });
-  return (
-    <Group title={title}>
-      <ShowToggle hidden={c.hidden} onChange={(hidden) => set({ hidden })} label="Show this button" />
-      <CtaFields value={c} onChange={onChange} />
-    </Group>
-  );
-}
-
-function CtaFields({ value, onChange }: { value: MaintainCta; onChange: (v: MaintainCta) => void }) {
-  return <ProductCtaFields value={value} onChange={onChange} />;
-}
-
-function CtaButtonsGroup({
-  title = 'Action buttons',
-  value,
-  onChange,
-}: {
-  title?: string;
-  value?: MaintainCta[];
-  onChange: (v: MaintainCta[]) => void;
-}) {
-  return (
-    <Group title={title} open>
-      <ListEditor<MaintainCta>
-        label=""
-        items={value || []}
-        onChange={onChange}
-        addLabel="+ Add button"
-        create={() => ({ label: 'New button', href: '/contact', variant: 'primary' })}
-        itemTitle={(b, i) => `${i + 1}. ${b.label || 'Button'}`}
-        renderItem={(b, patch) => <CtaFields value={b} onChange={patch} />}
-      />
-    </Group>
-  );
-}
-
-
-function IconStyleFields({
-  iconBg,
-  iconColor,
-  iconRadius,
-  onChange,
-}: {
-  iconBg?: string;
-  iconColor?: string;
-  iconRadius?: string;
-  onChange: (p: { iconBg?: string; iconColor?: string; iconRadius?: string }) => void;
-}) {
-  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} iconRadius={iconRadius} onChange={onChange} />;
+  return <ProductHeadGroup preset="maintain" value={value} onChange={onChange} includeStrap={includeStrap} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -487,8 +301,8 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
         onChange={(pillarStyle) => set({ pillarStyle })}
       />
 
-      <CtaGroup title="Primary button" value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
-      <CtaGroup title="Secondary button" value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
+      <ProductCtaGroup title="Primary button" value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
+      <ProductCtaGroup title="Secondary button" value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
 
       <Group title="Phone note (below buttons)">
         <ShowToggle hidden={note.hidden} onChange={(hidden) => setNote({ hidden })} label="Show phone note" />
@@ -774,7 +588,7 @@ function MaintainServicesEditor({ content: c, onChange }: EditorProps<MaintainSe
             onChange={(imageHeight) => set({ imageHeight })}
             placeholder="e.g. 220px"
           />
-          <IconStyleFields
+          <ProductIconStyleFields
             iconBg={c.iconBg}
             iconColor={c.iconColor}
             iconRadius={c.iconRadius}
@@ -783,7 +597,7 @@ function MaintainServicesEditor({ content: c, onChange }: EditorProps<MaintainSe
         </div>
       </Group>
       <SurfaceGroup title="Service card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <CtaButtonsGroup title="Bottom buttons" value={c.buttons} onChange={(buttons) => set({ buttons })} />
+      <ProductCtaListGroup title="Bottom buttons" value={c.buttons} onChange={(buttons) => set({ buttons })} />
       <StylesGroup keys={SERVICES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
     </>
   );
@@ -857,7 +671,7 @@ function MaintainAssetsEditor({ content: c, onChange }: EditorProps<MaintainAsse
             value={c.itemDividerColor || ''}
             onChange={(itemDividerColor) => set({ itemDividerColor })}
           />
-          <IconStyleFields
+          <ProductIconStyleFields
             iconBg={c.iconBg}
             iconColor={c.iconColor}
             iconRadius={c.iconRadius}

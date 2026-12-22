@@ -11,6 +11,7 @@ import {
   CtaListEditor,
   Field,
   Group,
+  HeroChromeFields,
   HighlightEditor,
   IconEditor,
   IconStyleFields,
@@ -32,9 +33,6 @@ import {
   type EditorProps,
 } from '@/components/admin/section-kit';
 import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
 import {
   QS_ALL_ICON_PRESETS,
@@ -101,10 +99,15 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
       <Group title="Layout, height & motion">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="auto" onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor value={c.placement} onChange={(placement) => set({ placement })} />
+        <HeroChromeFields
+          height={c.heroHeight}
+          heightFallback="auto"
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+        >
           <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as QsHeroContent['layout']['hAlign'] })} />
           <SelectInput
             label="Vertical position (full / custom height)"
@@ -123,7 +126,7 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
             onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
             placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
           />
-        </div>
+        </HeroChromeFields>
         <p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 11rem / 5rem, phones 8rem / 4rem).</p>
       </Group>
       <Group title="Breadcrumb">

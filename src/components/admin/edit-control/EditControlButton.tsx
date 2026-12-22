@@ -95,11 +95,12 @@ export default function EditControlButton<T extends object>({
 
   return (
     <div className="es-trigger">
+      <span className="es-trigger-mark es-trigger-mark-control" aria-hidden="true" />
       <div className="es-trigger-copy">
         <strong>{title}</strong>
         <span>{summarizeControl(current, spec)}</span>
       </div>
-      <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setOpen(true)}>
+      <button type="button" className="admin-btn admin-btn-secondary es-trigger-btn" onClick={() => setOpen(true)}>
         {actionLabel}
       </button>
       {open ? (

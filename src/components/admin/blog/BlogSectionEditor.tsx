@@ -12,6 +12,7 @@ import {
   CtaListEditor,
   Field,
   Group,
+  HeroChromeFields,
   HighlightEditor,
   LinkListEditor,
   NapHint,
@@ -26,9 +27,6 @@ import {
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
 import { normalizeLinkItems } from '@/lib/about-sections';
 import { BLOG_HUB_TEMPLATES, type BlogHubVariant } from '@/lib/blog-design';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
@@ -108,10 +106,15 @@ function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) 
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
       <Group title="Layout, height & motion">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="auto" onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor value={c.placement} onChange={(placement) => set({ placement })} />
+        <HeroChromeFields
+          height={c.heroHeight}
+          heightFallback="auto"
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+        >
           <AlignButtons label="Text align" value={c.align} options={['left', 'center']} onChange={(v) => set({ align: (v || undefined) as BlogHeroContent['align'] })} />
           <SelectInput label="Vertical position (full / custom height)" value={c.vAlign || ''} options={HERO_VALIGN_CHOICES} onChange={(v) => set({ vAlign: v || undefined })} />
           <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="760px" />
@@ -125,7 +128,7 @@ function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) 
             onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
             placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
           />
-        </div>
+        </HeroChromeFields>
       </Group>
       <Group title="Breadcrumb">
         <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />

@@ -32,7 +32,10 @@ export type EditControlProfileId =
   | 'link'
   | 'mediaItem'
   | 'action'
-  | 'orb';
+  | 'orb'
+  | 'solarOrb'
+  | 'theme'
+  | 'accentBar';
 
 export type EditControlFieldKind = 'text' | 'textarea' | 'color' | 'select' | 'toggle' | 'align' | 'media' | 'number';
 
@@ -275,6 +278,47 @@ const ORB_FIELDS: EditControlField[] = [
   { key: 'left', label: 'Left', tab: 'layout', page: 'spacing', kind: 'text' },
 ];
 
+const SOLAR_ORB_FIELDS: EditControlField[] = [
+  { key: 'hidden', label: 'Hide this orb', tab: 'content', page: 'visibility', kind: 'toggle' },
+  {
+    key: 'tone',
+    label: 'Color tone',
+    tab: 'look',
+    page: 'fill',
+    kind: 'select',
+    options: [
+      { value: 'orange', label: 'Orange' },
+      { value: 'green', label: 'Green' },
+      { value: 'cyan', label: 'Cyan' },
+      { value: 'purple', label: 'Purple' },
+    ],
+  },
+  { key: 'opacity', label: 'Opacity', tab: 'look', page: 'fill', kind: 'text', placeholder: '0.28' },
+  { key: 'size', label: 'Size', tab: 'layout', page: 'size', kind: 'text', placeholder: '420px' },
+  { key: 'top', label: 'Top', tab: 'layout', page: 'spacing', kind: 'text', placeholder: '-180px' },
+  { key: 'right', label: 'Right', tab: 'layout', page: 'spacing', kind: 'text' },
+  { key: 'bottom', label: 'Bottom', tab: 'layout', page: 'spacing', kind: 'text' },
+  { key: 'left', label: 'Left', tab: 'layout', page: 'spacing', kind: 'text' },
+];
+
+const THEME_FIELDS: EditControlField[] = [
+  { key: 'accentPrimary', label: 'Primary accent', tab: 'look', page: 'fill', kind: 'color', hint: 'Overrides --orange for this section' },
+  { key: 'accentSecondary', label: 'Secondary accent', tab: 'look', page: 'fill', kind: 'color', hint: 'Overrides --green for this section' },
+  { key: 'accentHighlight', label: 'Highlight accent', tab: 'look', page: 'fill', kind: 'color', hint: 'Overrides --cyan for this section' },
+  { key: 'fontDisplay', label: 'Display font family', tab: 'look', page: 'text', kind: 'text', placeholder: "e.g. 'Space Grotesk', sans-serif" },
+  { key: 'fontBody', label: 'Body font family', tab: 'look', page: 'text', kind: 'text', placeholder: "e.g. 'Inter', sans-serif" },
+  { key: 'fontMono', label: 'Mono font family', tab: 'look', page: 'text', kind: 'text', placeholder: "e.g. 'IBM Plex Mono', monospace" },
+  { key: 'glassBlur', label: 'Glass backdrop blur', tab: 'effects', page: 'overlay', kind: 'text', placeholder: 'e.g. 14px' },
+  { key: 'bg', label: 'Background shorthand', tab: 'look', page: 'fill', kind: 'text', placeholder: 'Optional raw CSS background', hint: 'Legacy override' },
+];
+
+const ACCENT_BAR_FIELDS: EditControlField[] = [
+  { key: 'hidden', label: 'Hide the accent bar', tab: 'content', page: 'visibility', kind: 'toggle' },
+  { key: 'color', label: 'Bar color / gradient', tab: 'look', page: 'fill', kind: 'color' },
+  { key: 'width', label: 'Width', tab: 'layout', page: 'size', kind: 'text', placeholder: '56px' },
+  { key: 'height', label: 'Height', tab: 'layout', page: 'size', kind: 'text', placeholder: '4px' },
+];
+
 const ICON_STYLE_FIELDS: EditControlField[] = [
   { key: 'hidden', label: 'Hide icons', tab: 'content', page: 'visibility', kind: 'toggle' },
   { key: 'color', label: 'Icon color', tab: 'look', page: 'fill', kind: 'color' },
@@ -495,6 +539,43 @@ export const EDIT_CONTROL_PROFILES: Record<EditControlProfileId, EditControlProf
     fields: ORB_FIELDS,
     keys: keysOf(ORB_FIELDS),
     summaryKeys: ['color', 'size'],
+  },
+  solarOrb: {
+    id: 'solarOrb',
+    title: 'Glow orb',
+    pages: [
+      { id: 'visibility', tab: 'content', label: 'Visibility' },
+      { id: 'fill', tab: 'look', label: 'Fill' },
+      { id: 'size', tab: 'layout', label: 'Size' },
+      { id: 'spacing', tab: 'layout', label: 'Position' },
+    ],
+    fields: SOLAR_ORB_FIELDS,
+    keys: keysOf(SOLAR_ORB_FIELDS),
+    summaryKeys: ['tone', 'size'],
+  },
+  theme: {
+    id: 'theme',
+    title: 'Section theme',
+    pages: [
+      { id: 'fill', tab: 'look', label: 'Accents' },
+      { id: 'text', tab: 'look', label: 'Fonts' },
+      { id: 'overlay', tab: 'effects', label: 'Glass' },
+    ],
+    fields: THEME_FIELDS,
+    keys: keysOf(THEME_FIELDS),
+    summaryKeys: ['accentPrimary', 'fontDisplay', 'glassBlur'],
+  },
+  accentBar: {
+    id: 'accentBar',
+    title: 'Accent bar',
+    pages: [
+      { id: 'visibility', tab: 'content', label: 'Visibility' },
+      { id: 'fill', tab: 'look', label: 'Fill' },
+      { id: 'size', tab: 'layout', label: 'Size' },
+    ],
+    fields: ACCENT_BAR_FIELDS,
+    keys: keysOf(ACCENT_BAR_FIELDS),
+    summaryKeys: ['color', 'width'],
   },
   link: {
     id: 'link',

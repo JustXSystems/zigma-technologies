@@ -34,6 +34,7 @@ import {
   titleFromPath,
   Toggle,
   type EditorProps,
+  HomeMarqueeFields,
 } from '@/components/admin/section-kit';
 import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
 import { visibleMedia } from '@/lib/life-sections';
@@ -203,31 +204,13 @@ function MarqueeFields({
   speedPlaceholder: string;
   directionDefault: 'left' | 'right';
 }) {
-  const m = value || {};
-  const set = (patch: Partial<HomeMarquee>) => onChange({ ...m, ...patch });
   return (
-    <div className="admin-form-grid">
-      <NumberInput
-        label="Seconds per loop"
-        value={m.speedSeconds}
-        min={4}
-        step={1}
-        placeholder={speedPlaceholder}
-        hint="Lower = faster."
-        onChange={(speedSeconds) => set({ speedSeconds })}
-      />
-      <AlignButtons
-        label="Scroll direction"
-        value={m.direction}
-        options={['left', 'right']}
-        onChange={(direction) => set({ direction: (direction || undefined) as HomeMarquee['direction'] })}
-      />
-      <TextInput label="Gap between items" value={m.gap} onChange={(gap) => set({ gap })} placeholder="Design default" />
-      <Field label="Behaviour" hint={`Empty direction = ${directionDefault}.`}>
-        <Toggle label="Pause on hover" checked={m.pauseOnHover !== false} onChange={(pauseOnHover) => set({ pauseOnHover })} />
-        <Toggle label="Fade the edges" checked={m.fadeEdges !== false} onChange={(fadeEdges) => set({ fadeEdges })} />
-      </Field>
-    </div>
+    <HomeMarqueeFields
+      value={value}
+      onChange={onChange}
+      speedPlaceholder={speedPlaceholder}
+      directionDefault={directionDefault}
+    />
   );
 }
 

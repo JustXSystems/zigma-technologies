@@ -9,6 +9,8 @@ import {
   createSectionFamilyEditor,
   CtaListEditor,
   Group,
+  HeroChromeFields,
+  HeroChromeGroup,
   HighlightEditor,
   IconEditor,
   ImageEditor,
@@ -50,10 +52,6 @@ import {
   type ServicesMarqueeContent,
   type StoryContent,
 } from '@/lib/about-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
-import HeroMotionFields from '@/components/admin/HeroMotionFields';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 
 /* ------------------------------------------------------------------ */
 
@@ -71,27 +69,27 @@ function AboutHeroEditor({ content: c, onChange }: EditorProps<AboutHeroContent>
         title="Background slideshow (images / videos)"
         withIndicators
       />
-      <Group title="Layout, height & motion" description="Hero height, container position, image side, columns, entrance and scroll bar">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} onChange={(v) => set('heroHeight', v)} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(v) => set('scrimStrength', v)} />
-          <HeroPlacementEditor
-            value={c.placement}
-            onChange={(v) => set('placement', v)}
-            slots={[
-              { name: 'text', label: 'Text block' },
-              { name: 'media', label: 'Image / video' },
-            ]}
-          />
-        </div>
-        <SplitLayoutEditor value={c.layout} onChange={(v) => set('layout', v)} columnsPlaceholder="1.15fr 0.98fr" />
-        <HeroMotionFields
-          entrance={Boolean(c.entrance)}
-          onEntrance={(v) => set('entrance', v)}
-          scrollBar={c.scrollBar}
-          onScrollBar={(v) => set('scrollBar', v)}
+      <HeroChromeGroup
+        description="Hero height, container position, image side, columns, entrance and scroll bar"
+        entrance={Boolean(c.entrance)}
+        onEntrance={(v) => set('entrance', v)}
+        scrollBar={c.scrollBar}
+        onScrollBar={(v) => set('scrollBar', v)}
+        after={<SplitLayoutEditor value={c.layout} onChange={(v) => set('layout', v)} columnsPlaceholder="1.15fr 0.98fr" />}
+      >
+        <HeroChromeFields
+          height={c.heroHeight}
+          onHeight={(v) => set('heroHeight', v)}
+          scrim={c.scrimStrength}
+          onScrim={(v) => set('scrimStrength', v)}
+          placement={c.placement}
+          onPlacement={(v) => set('placement', v)}
+          placementSlots={[
+            { name: 'text', label: 'Text block' },
+            { name: 'media', label: 'Image / video' },
+          ]}
         />
-      </Group>
+      </HeroChromeGroup>
       <Group title="Breadcrumb">
         <div style={{ marginBottom: '0.6rem' }}>
           <Toggle label="Show breadcrumb" checked={!c.breadcrumb.hidden} onChange={(v) => set('breadcrumb', { ...c.breadcrumb, hidden: !v })} />

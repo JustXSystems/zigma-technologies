@@ -1,10 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -13,7 +11,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   StyleEditor,
@@ -26,9 +23,14 @@ import {
   ImageField,
   VideoField,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  SolarOrbFields,
+  ProductButtonsGroup,
+  ReverseMarqueeFields,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   SOLAR_ALL_ICON_PRESETS,
   defaultSolarBannerContent,
@@ -53,7 +55,6 @@ import {
   type SolarExpertiseCard,
   type SolarExpertiseContent,
   type SolarEyebrow,
-  type SolarEyebrowTone,
   type SolarHead,
   type SolarHeroContent,
   type SolarHeroNode,
@@ -102,155 +103,24 @@ function SvgIconField({
   return <KitSvgIconField label={label} value={value} onChange={onChange} presets={SOLAR_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
 }
 
-const EYEBROW_TONES = [
-  { value: 'orange', label: 'Orange' },
-  { value: 'green', label: 'Green' },
-  { value: 'cyan', label: 'Cyan' },
-  { value: 'none', label: 'Plain (inherit color)' },
-] as const;
-
 function EyebrowField({ label = 'Eyebrow', value, onChange }: { label?: string; value?: SolarEyebrow; onChange: (next: SolarEyebrow) => void }) {
-  const v: SolarEyebrow = value || { text: '' };
-  return (
-    <>
-      <TextElementEditor label={label} value={v} onChange={(next) => onChange({ ...v, ...next })} hint="Empty = hidden" />
-      <div className="admin-form-grid">
-        <SelectInput
-          label="Eyebrow color"
-          value={v.tone || 'orange'}
-          options={EYEBROW_TONES}
-          onChange={(tone) => onChange({ ...v, tone: tone as SolarEyebrowTone })}
-        />
-      </div>
-    </>
-  );
+  return <ProductEyebrowFields preset="solar" label={label} value={value} onChange={onChange} />;
 }
 
 function HeadFields({ value, onChange }: { value: SolarHead; onChange: (next: SolarHead) => void }) {
-  const set = (patch: Partial<SolarHead>) => onChange({ ...value, ...patch });
-  return (
-    <>
-      <div className="admin-form-grid">
-        <Field label="Visibility">
-          <Toggle label="Show the heading block" checked={!value.hidden} onChange={(v) => set({ hidden: !v })} />
-        </Field>
-        <SelectInput
-          label="Alignment"
-          value={value.align || 'center'}
-          options={[
-            { value: 'center', label: 'Centered' },
-            { value: 'left', label: 'Left' },
-          ]}
-          onChange={(align) => set({ align: align as SolarHead['align'] })}
-        />
-      </div>
-      <EyebrowField value={value.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={value.title} onChange={(title) => set({ title: title as TextEl })} />
-      <TextElementEditor label="Subtitle" multiline value={value.subtitle} onChange={(subtitle) => set({ subtitle: subtitle as TextEl })} />
-    </>
-  );
+  return <ProductHeadGroup preset="solar" value={value} onChange={onChange} bare />;
 }
 
 function BoxGroup({ value, onChange }: { value: SolarBox; onChange: (next: SolarBox) => void }) {
-  const box: SolarBox = value || {};
-  const set = (patch: Partial<SolarBox>) => onChange({ ...box, ...patch });
-  return (
-    <>
-      <SectionBoxGroup
-        value={box as SectionBox}
-        onChange={(next) => onChange({ ...box, ...next })}
-      />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(box.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent (--orange)"
-            value={box.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent (--green)"
-            value={box.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent (--cyan)"
-            value={box.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={box.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={box.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={box.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={box.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-        </div>
-      </Group>
-    </>
-  );
+  return <ProductBoxGroup value={value} onChange={onChange} />;
 }
 
 function OrbFields({ value, onChange }: { value: SolarOrb; onChange: (next: SolarOrb) => void }) {
-  const orb = value || { tone: 'orange' as const };
-  const set = (patch: Partial<SolarOrb>) => onChange({ ...orb, ...patch });
-  return (
-    <div className="admin-form-grid">
-      <Field label="Visibility">
-        <Toggle label="Show glow orb" checked={!orb.hidden} onChange={(v) => set({ hidden: !v })} />
-      </Field>
-      <SelectInput
-        label="Color"
-        value={orb.tone || 'orange'}
-        options={[
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'cyan', label: 'Cyan' },
-          { value: 'purple', label: 'Purple' },
-        ]}
-        onChange={(tone) => set({ tone: tone as SolarOrb['tone'] })}
-      />
-      <TextInput label="Size" value={orb.size} onChange={(size) => set({ size })} placeholder="420px" />
-      <TextInput label="Opacity" value={orb.opacity} onChange={(opacity) => set({ opacity })} placeholder="0.28" />
-      <TextInput label="Top" value={orb.top} onChange={(top) => set({ top })} placeholder="-180px" />
-      <TextInput label="Right" value={orb.right} onChange={(right) => set({ right })} />
-      <TextInput label="Bottom" value={orb.bottom} onChange={(bottom) => set({ bottom })} />
-      <TextInput label="Left" value={orb.left} onChange={(left) => set({ left })} />
-    </div>
-  );
+  return <SolarOrbFields value={value} onChange={onChange} />;
 }
 
 function ButtonsGroup({ title = 'Buttons', ctas, onChange }: { title?: string; ctas: CtaButton[]; onChange: (next: CtaButton[]) => void }) {
-  return (
-    <Group title={title} description="Optional call-to-action buttons">
-      <CtaListEditor value={ctas || []} onChange={onChange} />
-    </Group>
-  );
+  return <ProductButtonsGroup title={title} ctas={ctas} onChange={onChange} />;
 }
 
 const COLOR_HINT = 'e.g. var(--orange), #12B76A';
@@ -1206,6 +1076,7 @@ function MarqueeFields({
   maskFade,
   gap,
   durationPlaceholder,
+  reverseDefault = false,
   onChange,
 }: {
   duration?: number;
@@ -1214,18 +1085,20 @@ function MarqueeFields({
   maskFade?: boolean;
   gap?: string;
   durationPlaceholder: string;
+  reverseDefault?: boolean;
   onChange: (patch: { durationSeconds?: number; reverse?: boolean; pauseOnHover?: boolean; maskFade?: boolean; gap?: string }) => void;
-}): ReactNode {
+}) {
   return (
-    <div className="admin-form-grid">
-      <NumberInput label="Seconds per loop (higher = slower)" value={duration} min={10} step={5} placeholder={durationPlaceholder} onChange={(durationSeconds) => onChange({ durationSeconds })} />
-      <TextInput label="Gap between items" value={gap || ''} onChange={(g) => onChange({ gap: g })} placeholder="e.g. 0.9rem" />
-      <Field label="Behaviour">
-        <Toggle label="Scroll left-to-right (reverse)" checked={Boolean(reverse)} onChange={(r) => onChange({ reverse: r })} />
-        <Toggle label="Pause on hover" checked={pauseOnHover !== false} onChange={(p) => onChange({ pauseOnHover: p })} />
-        <Toggle label="Edge fade mask" checked={maskFade !== false} onChange={(m) => onChange({ maskFade: m })} />
-      </Field>
-    </div>
+    <ReverseMarqueeFields
+      duration={duration}
+      reverse={reverse}
+      pauseOnHover={pauseOnHover}
+      maskFade={maskFade}
+      gap={gap}
+      durationPlaceholder={durationPlaceholder}
+      reverseDefault={reverseDefault}
+      onChange={onChange}
+    />
   );
 }
 
@@ -1292,7 +1165,8 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
       <Group title="Project cards" open description="Scrolling marquee of recent projects">
         <MarqueeFields
           duration={c.durationSeconds}
-          reverse={c.reverse !== false}
+          reverse={c.reverse}
+          reverseDefault
           pauseOnHover={c.pauseOnHover}
           maskFade={c.maskFade}
           gap={c.gap}

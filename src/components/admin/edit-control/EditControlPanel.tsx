@@ -349,13 +349,46 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
       </span>
     );
   }
-  if (profile.id === 'orb') {
+  if (profile.id === 'orb' || profile.id === 'solarOrb') {
+    const tone = str(draft.tone);
+    const toneColor =
+      tone === 'green' ? '#12B76A' : tone === 'cyan' ? '#00D4FF' : tone === 'purple' ? '#7C5CFF' : '#FF6B1A';
     return (
       <span
         className="ec-preview-orb"
         style={{
-          background: str(draft.color) || '#FF6B1A',
+          background: str(draft.color) || toneColor,
           opacity: typeof draft.opacity === 'number' ? draft.opacity : Number(str(draft.opacity) || 0.45),
+        }}
+      />
+    );
+  }
+  if (profile.id === 'theme') {
+    return (
+      <span
+        className="ec-preview-card"
+        style={{
+          background: '#0F1F3D',
+          color: '#fff',
+          padding: '0.7rem 0.9rem',
+          borderBottom: `3px solid ${str(draft.accentPrimary) || '#FF6B1A'}`,
+          fontFamily: str(draft.fontDisplay) || undefined,
+        }}
+      >
+        {str(draft.fontDisplay) || title}
+      </span>
+    );
+  }
+  if (profile.id === 'accentBar') {
+    return (
+      <span
+        className="ec-preview-bar"
+        style={{
+          display: draft.hidden ? 'none' : 'block',
+          width: str(draft.width) || '56px',
+          height: str(draft.height) || '4px',
+          background: str(draft.color) || '#FF6B1A',
+          borderRadius: 999,
         }}
       />
     );

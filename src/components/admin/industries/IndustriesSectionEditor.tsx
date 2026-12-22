@@ -7,6 +7,7 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
+  AccentBarFields,
   Field,
   Group,
   IconEditor,
@@ -183,7 +184,6 @@ function IndustriesHubEditor({ content: c, onChange }: EditorProps<IndustriesHub
 function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<IndustriesCategoryContent>) {
   const set = (patch: Partial<IndustriesCategoryContent>) => onChange({ ...c, ...patch });
   const bar = c.accentBar || {};
-  const setBar = (patch: Partial<IndustriesCategoryContent['accentBar']>) => set({ accentBar: { ...bar, ...patch } });
   const cs = c.card || {};
   const setCs = (patch: Partial<IndustriesCategoryContent['card']>) => set({ card: { ...cs, ...patch } });
   const is = c.iconStyle || {};
@@ -210,12 +210,7 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
               ))}
             </div>
           </Field>
-          <Field label="Accent bar">
-            <Toggle label="Show bar above the heading" checked={!bar.hidden} onChange={(on) => setBar({ hidden: !on })} />
-          </Field>
-          <TextInput label="Bar width" value={bar.width} onChange={(width) => setBar({ width })} placeholder="56px" />
-          <TextInput label="Bar height" value={bar.height} onChange={(height) => setBar({ height })} placeholder="4px" />
-          <ColorInput label="Bar color" value={bar.color} onChange={(color) => setBar({ color })} fallback={c.accent || '#00D4FF'} />
+          <AccentBarFields value={bar} onChange={(accentBar) => set({ accentBar })} />
         </div>
       </Group>
       <Group title="Section heading" description="Eyebrow, heading (H2 by default) and intro">

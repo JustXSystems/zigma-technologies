@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AccentBarFields,
   AlignButtons,
   BgMediaGroup,
   CardStyleFields,
@@ -10,6 +11,8 @@ import {
   CtaListEditor,
   Field,
   Group,
+  HeroChromeFields,
+  HeroChromeGroup,
   HighlightEditor,
   IconEditor,
   IconStyleFields,
@@ -30,10 +33,6 @@ import {
   type EditorProps,
 } from '@/components/admin/section-kit';
 import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
-import HeroMotionFields from '@/components/admin/HeroMotionFields';
 import {
   IND101_ALL_ICON_PRESETS,
   defaultInd101Card,
@@ -138,23 +137,26 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
         </div>
         <p className="az-admin-hint">Turn the dots on / off and set the active dot color in the slideshow group above.</p>
       </Group>
-      <Group title="Layout, height & motion">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor value={c.placement} onChange={(placement) => set({ placement })} />
+      <HeroChromeGroup
+        entrance={c.entrance !== false}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={c.scrollBar}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+        after={<p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 9rem / 7.4rem, phones 7rem / 4.75rem).</p>}
+      >
+        <HeroChromeFields
+          height={c.heroHeight}
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+        >
           <SelectInput label="Vertical position (full height)" value={layout.vAlign || 'bottom'} options={HERO_VALIGN_OPTIONS} onChange={(vAlign) => setLayout({ vAlign })} />
           <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as Ind101HeroContent['layout']['hAlign'] })} />
           <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="760px" />
-        </div>
-        <HeroMotionFields
-          entrance={c.entrance !== false}
-          onEntrance={(entrance) => set({ entrance })}
-          scrollBar={c.scrollBar}
-          onScrollBar={(scrollBar) => set({ scrollBar })}
-        />
-        <p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 9rem / 7.4rem, phones 7rem / 4.75rem).</p>
-      </Group>
+        </HeroChromeFields>
+      </HeroChromeGroup>
       <Group title="Breadcrumb">
         <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
         <LinkListEditor
@@ -391,7 +393,6 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
   const layout = c.layout || { mediaSide: 'right' };
   const setLayout = (patch: Partial<Ind101CategoryContent['layout']>) => set({ layout: { ...layout, ...patch } });
   const bar = c.accentBar || {};
-  const setBar = (patch: Partial<Ind101CategoryContent['accentBar']>) => set({ accentBar: { ...bar, ...patch } });
   const m = c.media;
   const setMedia = (patch: Partial<Ind101CategoryContent['media']>) => set({ media: { ...m, ...patch } });
   const cs = c.cardStyle || {};
@@ -436,14 +437,7 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
         <TextElementEditor label="Intro" multiline value={c.subtitle} onChange={(subtitle) => set({ subtitle })} />
       </Group>
       <Group title="Accent bar & count badge">
-        <div className="admin-form-grid">
-          <Field label="Accent bar">
-            <Toggle label="Show the bar above the heading" checked={!bar.hidden} onChange={(v) => setBar({ hidden: !v })} />
-          </Field>
-          <ColorInput label="Bar color / gradient" value={bar.color} onChange={(color) => setBar({ color })} fallback="" hint="Empty = category accent color" />
-          <TextInput label="Bar width" value={bar.width} onChange={(width) => setBar({ width })} placeholder="56px" />
-          <TextInput label="Bar height" value={bar.height} onChange={(height) => setBar({ height })} placeholder="4px" />
-        </div>
+        <AccentBarFields value={bar} onChange={(accentBar) => set({ accentBar })} />
         <TextElementEditor label="Count badge" value={c.count} onChange={(count) => set({ count })} hint='e.g. "9 SECTORS". Empty = hidden. Style sets color, border, size…' />
       </Group>
       <Group title="Buttons" description="Optional buttons under the intro text">

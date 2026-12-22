@@ -2,7 +2,6 @@
 
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -11,7 +10,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   StyleEditor,
@@ -28,9 +26,11 @@ import {
   ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   EV_ICON_PRESETS,
   defaultEvAmcFeature,
@@ -48,7 +48,6 @@ import {
   type EvAmcFeature,
   type EvAmcStyleKey,
   type EvBox,
-  type EvCta,
   type EvCtaContent,
   type EvCtaStyleKey,
   type EvDeliverable,
@@ -58,7 +57,6 @@ import {
   type EvEnergySim,
   type EvEnergyStyleKey,
   type EvEyebrow,
-  type EvEyebrowTone,
   type EvHead,
   type EvHeroContent,
   type EvHeroSlide,
@@ -123,157 +121,40 @@ function SvgIconField({
 
 function BoxGroup({ value, onChange }: { value?: EvBox; onChange: (v: EvBox) => void }) {
   const b: EvBox = value || {};
-  const set = (p: Partial<EvBox>) => onChange({ ...b, ...p });
   return (
-    <>
-      <Group title="Section background preset" description="White, ice-blue or dark navy band (matches the design)">
-        <SelectInput
-          label="Background preset"
-          value={b.variant || ''}
-          onChange={(variant) => set({ variant: (variant || undefined) as EvSectionVariant | undefined })}
-          options={[
-            { value: '', label: 'Design default' },
-            { value: 'white', label: 'White' },
-            { value: 'ice', label: 'Ice blue' },
-            { value: 'dark', label: 'Dark navy' },
-          ]}
-        />
-      </Group>
-      <SectionBoxGroup value={b as SectionBox} onChange={(next) => onChange({ ...b, ...next })} />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent (--orange)"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
+    <ProductBoxGroup
+      value={b}
+      onChange={onChange}
+      glassPlaceholder="e.g. 12px"
+      variant={
+        <Group title="Section background preset" description="White, ice-blue or dark navy band (matches the design)">
+          <SelectInput
+            label="Background preset"
+            value={b.variant || ''}
+            onChange={(variant) => onChange({ ...b, variant: (variant || undefined) as EvSectionVariant | undefined })}
+            options={[
+              { value: '', label: 'Design default' },
+              { value: 'white', label: 'White' },
+              { value: 'ice', label: 'Ice blue' },
+              { value: 'dark', label: 'Dark navy' },
+            ]}
           />
-          <ColorInput
-            label="Secondary accent (--green)"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent (--cyan)"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 12px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="Defaults to the site display font"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="Defaults to the site body font"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="Defaults to the site mono font"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
+        </Group>
+      }
+    />
   );
 }
 
 function EyebrowFields({ value, onChange }: { value?: EvEyebrow; onChange: (v: EvEyebrow) => void }) {
-  const e: EvEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label="Eyebrow color tone"
-        value={e.tone || ''}
-        onChange={(tone) => onChange({ ...e, tone: (tone || undefined) as EvEyebrowTone | undefined })}
-        options={[
-          { value: '', label: 'Design default' },
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'blue', label: 'Blue' },
-          { value: 'cyan', label: 'Cyan' },
-        ]}
-      />
-      <TextElementEditor label="Eyebrow" value={e} onChange={(next) => onChange({ ...e, ...(next as TextEl) })} />
-    </>
-  );
+  return <ProductEyebrowFields preset="ev" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({ value, onChange }: { value?: EvHead; onChange: (v: EvHead) => void }) {
-  const h = value || {};
-  const set = (p: Partial<EvHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'left'}
-        onChange={(align) => set({ align: align === 'center' ? 'center' : 'left' })}
-        options={[
-          { value: 'left', label: 'Left aligned' },
-          { value: 'center', label: 'Centered' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading (wrap accent words in <em>…</em>)"
-        multiline
-        headingTag
-        siteRole="section"
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaFields({ value, onChange }: { value?: EvCta; onChange: (v: EvCta) => void }) {
-  return <ProductCtaFields value={value} onChange={onChange} />;
+  return <ProductHeadGroup preset="ev" value={value} onChange={onChange} />;
 }
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */
 
-
-function IconStyleFields({
-  iconBg,
-  iconColor,
-  onChange,
-}: {
-  iconBg?: string;
-  iconColor?: string;
-  onChange: (p: { iconBg?: string; iconColor?: string }) => void;
-}) {
-  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} onChange={onChange} />;
-}
 
 /** Title + body rows (scope boxes, deliverables, energy pillars). */
 function TitleBodyList<T extends { title?: string; body?: string; hidden?: boolean }>({
@@ -481,7 +362,7 @@ function EvHeroEditor({ content: c, onChange }: EditorProps<EvHeroContent>) {
               />
               <StringListEditor label="Chips" items={s.chips || []} onChange={(chips) => patch({ ...s, chips })} />
               <Group title="Slide button">
-                <CtaFields value={s.cta} onChange={(cta) => patch({ ...s, cta })} />
+                <ProductCtaFields value={s.cta} onChange={(cta) => patch({ ...s, cta })} />
               </Group>
               <ImageField label="Background photo" value={s.image} onChange={(image) => patch({ ...s, image })} />
               <VideoField
@@ -1264,7 +1145,7 @@ function EvWhereEditor({ content: c, onChange }: EditorProps<EvWhereContent>) {
             <Toggle label="Pause on hover / focus" checked={c.pauseOnHover !== false} onChange={(pauseOnHover) => set({ pauseOnHover })} />
           </Field>
           <TextInput label="Marquee aria-label" value={c.ariaLabel || ''} onChange={(ariaLabel) => set({ ariaLabel })} />
-          <IconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} onChange={(p) => set(p)} />
+          <ProductIconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} onChange={(p) => set(p)} />
         </div>
       </Group>
       <Group title="Site types" open>
@@ -1356,12 +1237,12 @@ function EvAmcEditor({ content: c, onChange }: EditorProps<EvAmcContent>) {
           )}
         />
         <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-          <IconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} onChange={(p) => set(p)} />
+          <ProductIconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} onChange={(p) => set(p)} />
         </div>
       </Group>
       <SurfaceGroup title="Feature row surface" value={c.featureStyle} onChange={(featureStyle) => set({ featureStyle })} />
       <Group title="Button under the features">
-        <CtaFields value={c.cta} onChange={(cta) => set({ cta })} />
+        <ProductCtaFields value={c.cta} onChange={(cta) => set({ cta })} />
       </Group>
       <StylesGroup title="AMC typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={AMC_STYLE_KEYS} />
     </>

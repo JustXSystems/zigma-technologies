@@ -17,6 +17,13 @@ import {
   type EditStyleValue,
 } from './schema';
 
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function snapshot(value: EditStyleValue, profile: EditStyleProfile) {
+  return JSON.stringify(compactStyleValue(value, profile));
+}
+
 export type EditStylePanelProps = {
   title: string;
   profile: EditStyleProfile;
@@ -137,22 +144,51 @@ export default function EditStylePanel({
 }: EditStylePanelProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const okRef = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<EditStyleValue>(() => ({ ...value }));
+  const [baseline, setBaseline] = useState(() => snapshot(value, profile));
   const tabs = useMemo(() => tabsForProfile(profile, allowHide), [profile, allowHide]);
   const [tab, setTab] = useState<EditStyleTabId>(tabs[0]?.id || 'style');
   const pages = pagesForTab(profile, tab, allowHide);
   const [page, setPage] = useState<EditStylePageId>(pages[0]?.id || 'font');
   const activePage = pages.some((item) => item.id === page) ? page : pages[0]?.id || 'font';
+  const pageMeta = pages.find((item) => item.id === activePage);
+  const dirty = snapshot(draft, profile) !== baseline;
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.focus({ preventScroll: true });
+    const first = panelRef.current?.querySelector<HTMLElement>('.es-main input, .es-main textarea, .es-main select, .es-main button');
+    (first || okRef.current || panelRef.current)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.mp-backdrop')) return;
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
         onClose();
+        return;
+      }
+      if (e.key === 'Enter') {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (tag === 'TEXTAREA' || tag === 'BUTTON' || target?.isContentEditable) return;
+        e.preventDefault();
+        onApply(compactStyleValue(draft, profile));
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const nodes = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((node) => node.offsetParent !== null || node === panelRef.current);
+      if (!nodes.length) return;
+      const firstNode = nodes[0];
+      const lastNode = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === firstNode) {
+        e.preventDefault();
+        lastNode.focus();
+      } else if (!e.shiftKey && document.activeElement === lastNode) {
+        e.preventDefault();
+        firstNode.focus();
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -161,13 +197,18 @@ export default function EditStylePanel({
       document.body.style.overflow = overflow;
       previous?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [draft, onApply, onClose, profile]);
 
   const setField = (key: string, next: string | boolean) => {
     setDraft((prev) => ({ ...prev, [key]: next === '' ? undefined : next }));
   };
 
-  const apply = () => onApply(compactStyleValue(draft, profile));
+  const apply = () => {
+    const next = compactStyleValue(draft, profile);
+    onApply(next);
+    setBaseline(snapshot(next, profile));
+    setDraft({ ...next });
+  };
 
   const previewStyle = {
     color: typeof draft.color === 'string' ? draft.color : typeof draft.textColor === 'string' ? draft.textColor : undefined,
@@ -195,11 +236,21 @@ export default function EditStylePanel({
   const dialog = (
     <div className="admin-modal-backdrop es-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <ThemeColorDatalist />
-      <div ref={panelRef} className="admin-modal admin-modal--wide es-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
-        <div className="admin-modal-header">
+      <div
+        ref={panelRef}
+        className="admin-modal admin-modal--wide es-dialog ec-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <div className="admin-modal-header ec-titlebar">
           <div className="admin-modal-header-text">
-            <h2 id={titleId}>Edit Style — {title}</h2>
-            <p>Empty fields keep the design default. OK writes this element only.</p>
+            <h2 id={titleId}>
+              <span className="ec-appicon" aria-hidden="true" />
+              Style Properties
+            </h2>
+            <p>{title}. Empty fields keep the design default. OK writes this element only.</p>
           </div>
           <button type="button" className="admin-modal-close" aria-label="Close" onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -235,6 +286,7 @@ export default function EditStylePanel({
             ))}
           </nav>
           <div className="es-main">
+            <div className="ec-page-caption">{pageMeta?.label}</div>
             {showFont ? (
               <FontStylePicker
                 keys={profile.fontKeys!}
@@ -256,30 +308,28 @@ export default function EditStylePanel({
           </div>
         </div>
 
-        <div className="es-preview" style={previewStyle}>
-          {previewText}
-        </div>
+        <fieldset className="ec-preview-wrap">
+          <legend>Preview</legend>
+          <div className="es-preview ec-preview" style={previewStyle}>
+            {previewText}
+          </div>
+        </fieldset>
 
         <div className="admin-modal-footer es-footer">
           <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setDraft({})}>
-            Reset
+            Restore Defaults
           </button>
           <span className="es-footer-spacer" />
           <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            onClick={() => {
-              apply();
-            }}
-          >
+          <button type="button" className="admin-btn admin-btn-secondary" disabled={!dirty} onClick={apply}>
             Apply
           </button>
           <button
+            ref={okRef}
             type="button"
-            className="admin-btn"
+            className="admin-btn es-ok"
             onClick={() => {
               apply();
               onClose();

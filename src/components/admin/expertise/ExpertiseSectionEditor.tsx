@@ -2,7 +2,6 @@
 
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -10,7 +9,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   TextArea,
   TextElementEditor,
@@ -22,12 +20,14 @@ import {
   VideoField,
   StylesGroup,
   GridFields,
-  ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  ProductCtaListEditor,
 } from '@/components/admin/section-kit';
-import { type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type TextEl } from '@/lib/about-sections';
 import {
   EXPERTISE_ICON_PRESETS,
   defaultExpertiseCapabilityCard,
@@ -49,11 +49,9 @@ import {
   type ExpertiseConsultationContent,
   type ExpertiseConsultationStyleKey,
   type ExpertiseConsultStep,
-  type ExpertiseCta,
   type ExpertiseCtaContent,
   type ExpertiseCtaStyleKey,
   type ExpertiseEyebrow,
-  type ExpertiseEyebrowTone,
   type ExpertiseFoundationContent,
   type ExpertiseFoundationStyleKey,
   type ExpertiseHead,
@@ -107,79 +105,17 @@ function SvgIconField({
 }
 
 function BoxGroup({ value, onChange }: { value?: ExpertiseBox; onChange: (v: ExpertiseBox) => void }) {
-  const b: ExpertiseBox = value || {};
-  const set = (p: Partial<ExpertiseBox>) => onChange({ ...b, ...p });
   return (
-    <>
-      <SectionBoxGroup value={b as SectionBox} onChange={(next) => onChange({ ...b, ...next })} />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent (--orange)"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent (--accent cyan-blue)"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent (--cyan, ghost buttons)"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
+    <ProductBoxGroup
+      value={value}
+      onChange={onChange}
+      accentLabels={{
+        secondary: 'Secondary accent (--accent cyan-blue)',
+        highlight: 'Highlight accent (--cyan, ghost buttons)',
+      }}
+    />
   );
 }
-
-const TONE_OPTIONS: Array<{ value: ExpertiseEyebrowTone; label: string }> = [
-  { value: 'cyan', label: 'Cyan (design default)' },
-  { value: 'orange', label: 'Orange' },
-  { value: 'blue', label: 'Blue' },
-  { value: 'navy', label: 'Navy / light on dark' },
-];
 
 function EyebrowFields({
   value,
@@ -190,77 +126,11 @@ function EyebrowFields({
   onChange: (v: ExpertiseEyebrow) => void;
   label?: string;
 }) {
-  const e: ExpertiseEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label={`${label} color tone`}
-        value={e.tone || 'cyan'}
-        onChange={(tone) => onChange({ ...e, tone: tone as ExpertiseEyebrowTone })}
-        options={TONE_OPTIONS}
-      />
-      <TextElementEditor label={label} value={e} onChange={(next) => onChange({ ...e, ...(next as TextEl) })} />
-    </>
-  );
+  return <ProductEyebrowFields preset="expertise" label={label} value={value} onChange={onChange} />;
 }
 
 function HeadGroup({ value, onChange }: { value?: ExpertiseHead; onChange: (v: ExpertiseHead) => void }) {
-  const h = value || {};
-  const set = (p: Partial<ExpertiseHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'left'}
-        onChange={(align) => set({ align: align === 'center' ? 'center' : 'left' })}
-        options={[
-          { value: 'left', label: 'Left aligned' },
-          { value: 'center', label: 'Centered' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading (wrap accent words in <em>…</em>)"
-        multiline
-        headingTag
-        siteRole="section"
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaFields({ value, onChange }: { value?: ExpertiseCta; onChange: (v: ExpertiseCta) => void }) {
-  return <ProductCtaFields value={value} onChange={onChange} />;
-}
-
-function CtaListEditor({
-  label = '',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: ExpertiseCta[];
-  onChange: (v: ExpertiseCta[]) => void;
-}) {
-  return (
-    <ListEditor<ExpertiseCta>
-      label={label}
-      items={value || []}
-      onChange={onChange}
-      addLabel="Add button"
-      create={() => ({ label: 'New button', href: '#contact', variant: 'ghost' })}
-      itemTitle={(b) => `${b.label || 'Button'}${b.hidden ? ' (hidden)' : ''}`}
-      renderItem={(b, patch) => <CtaFields value={b} onChange={patch} />}
-    />
-  );
+  return <ProductHeadGroup preset="expertise" value={value} onChange={onChange} />;
 }
 
 function LabelListEditor({
@@ -296,20 +166,6 @@ function LabelListEditor({
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */
 
-
-function IconStyleFields({
-  iconBg,
-  iconColor,
-  iconRadius,
-  onChange,
-}: {
-  iconBg?: string;
-  iconColor?: string;
-  iconRadius?: string;
-  onChange: (p: { iconBg?: string; iconColor?: string; iconRadius?: string }) => void;
-}) {
-  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} iconRadius={iconRadius} onChange={onChange} />;
-}
 
 /* ------------------------------------------------------------------ */
 /* 1. expertise_hero                                                   */
@@ -477,7 +333,7 @@ function SlideEditor({ slide: s, patch }: { slide: ExpertiseHeroSlide; patch: (n
         onChange={(sub) => set({ sub: sub as TextEl })}
       />
       <Group title="Slide buttons">
-        <CtaListEditor value={s.buttons} onChange={(buttons) => set({ buttons })} />
+        <ProductCtaListEditor href="#contact" variant="ghost" value={s.buttons} onChange={(buttons) => set({ buttons })} />
       </Group>
       <Group title="Slide chips">
         <LabelListEditor label="" value={s.chips} onChange={(chips) => set({ chips })} addLabel="Add chip" />
@@ -972,12 +828,12 @@ function ExpertiseCapabilitiesEditor({ content: c, onChange }: EditorProps<Exper
             value={c.scopeMarkerColor || ''}
             onChange={(scopeMarkerColor) => set({ scopeMarkerColor })}
           />
-          <IconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} iconRadius={c.iconRadius} onChange={(p) => set(p)} />
+          <ProductIconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} iconRadius={c.iconRadius} onChange={(p) => set(p)} />
         </div>
       </Group>
       <SurfaceGroup title="Capability card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Buttons under the cards">
-        <CtaListEditor value={c.buttons} onChange={(buttons) => set({ buttons })} />
+        <ProductCtaListEditor href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
       </Group>
       <StylesGroup
         title="Capability typography & styling"
@@ -1259,7 +1115,7 @@ function BandGroup({ value, onChange }: { value?: ExpertiseConsultBand; onChange
         )}
       />
       <Group title="Band buttons">
-        <CtaListEditor value={b.buttons} onChange={(buttons) => set({ buttons })} />
+        <ProductCtaListEditor href="#contact" variant="ghost" value={b.buttons} onChange={(buttons) => set({ buttons })} />
       </Group>
       <TextInput label="Hours note" value={b.note || ''} onChange={(note) => set({ note })} full />
       <SurfaceGroup title="Band surface" value={b.surface} onChange={(surface) => set({ surface })} />
@@ -1323,7 +1179,7 @@ function ExpertiseConsultationEditor({ content: c, onChange }: EditorProps<Exper
           <Field label="Corner numbers">
             <Toggle label="Show 01, 02… on cards" checked={c.showNumbers !== false} onChange={(showNumbers) => set({ showNumbers })} />
           </Field>
-          <IconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} iconRadius={c.iconRadius} onChange={(p) => set(p)} />
+          <ProductIconStyleFields iconBg={c.iconBg} iconColor={c.iconColor} iconRadius={c.iconRadius} onChange={(p) => set(p)} />
         </div>
       </Group>
       <SurfaceGroup title="Expertise card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
@@ -1379,7 +1235,7 @@ function ExpertiseCtaEditor({ content: c, onChange }: EditorProps<ExpertiseCtaCo
       </Group>
 
       <Group title="Action buttons" open>
-        <CtaListEditor value={c.buttons} onChange={(buttons) => set({ buttons })} />
+        <ProductCtaListEditor href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
       </Group>
 
       <Group title="Mobile sticky call / quote bar" description="Fixed bar on phones; empty links fall back to the CTA buttons">

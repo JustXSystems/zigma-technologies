@@ -8,3 +8,4 @@ export * from './media';
 export * from './blocks';
 export * from './frame';
 export * from './fields';
+export * from './templates';

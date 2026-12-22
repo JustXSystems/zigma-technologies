@@ -1,7 +1,10 @@
 'use client';
 
 import {
+  AccentBarFields,
   AlignButtons,
+  HeroChromeFields,
+  HeroChromeGroup,
   BgMediaGroup,
   CardStyleFields,
   ColorInput,
@@ -52,10 +55,6 @@ import {
   type LifeStatItem,
   type LifeStatsContent,
 } from '@/lib/life-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
-import HeroMotionFields from '@/components/admin/HeroMotionFields';
 
 const ICON_PREVIEW = 'lz-icon-preview lz-icons-anim';
 
@@ -80,27 +79,29 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
         title="Background slideshow (images / videos)"
         withIndicators
       />
-      <Group title="Layout, height & motion" description="Hero height, container position, media side, columns, entrance and scroll bar">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor
-            value={c.placement}
-            onChange={(placement) => set({ placement })}
-            slots={[
-              { name: 'text', label: 'Text block' },
-              { name: 'media', label: 'Image / video' },
-            ]}
-          />
-        </div>
-        <SplitLayoutEditor value={c.layout} onChange={(layout) => set({ layout })} sideLabel="Media position" media="media" columnsPlaceholder="1.15fr 0.98fr" />
-        <HeroMotionFields
-          entrance={Boolean(c.entrance)}
-          onEntrance={(entrance) => set({ entrance })}
-          scrollBar={scroll}
-          onScrollBar={(scrollBar) => set({ scrollBar })}
+      <HeroChromeGroup
+        description="Hero height, container position, media side, columns, entrance and scroll bar"
+        entrance={Boolean(c.entrance)}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={scroll}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+        after={
+          <SplitLayoutEditor value={c.layout} onChange={(layout) => set({ layout })} sideLabel="Media position" media="media" columnsPlaceholder="1.15fr 0.98fr" />
+        }
+      >
+        <HeroChromeFields
+          height={c.heroHeight}
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+          placementSlots={[
+            { name: 'text', label: 'Text block' },
+            { name: 'media', label: 'Image / video' },
+          ]}
         />
-      </Group>
+      </HeroChromeGroup>
       <Group title="Breadcrumb">
         <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => set({ breadcrumb: { ...bc, hidden: !v } })} />
         <LinkListEditor
@@ -355,11 +356,7 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
             <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
             <Toggle label="Accent border on hover" checked={cs.hoverBorder !== false} onChange={(hoverBorder) => setCard({ hoverBorder })} />
           </Field>
-          <Field label="Accent bar">
-            <Toggle label="Show accent bar" checked={!bar.hidden} onChange={(v) => setCard({ accentBar: { ...bar, hidden: !v } })} />
-          </Field>
-          <TextInput label="Accent bar width" value={bar.width} onChange={(width) => setCard({ accentBar: { ...bar, width } })} placeholder="2.4rem" />
-          <TextInput label="Accent bar height" value={bar.height} onChange={(height) => setCard({ accentBar: { ...bar, height } })} placeholder="3px" />
+          <AccentBarFields value={bar} onChange={(accentBar) => setCard({ accentBar })} title="Card accent bar" />
         </CardStyleFields>
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / body styles override these">

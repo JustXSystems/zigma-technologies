@@ -3,7 +3,6 @@
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -12,7 +11,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   TextArea,
@@ -25,12 +23,14 @@ import {
   VideoField,
   StylesGroup,
   GridFields,
-  ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  ProductCtaGroup,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   ENGINEERING_ICON_PRESETS,
   defaultEngineeringApproachStep,
@@ -62,13 +62,11 @@ import {
   type EngineeringCommitmentContent,
   type EngineeringCommitmentItem,
   type EngineeringCompareContent,
-  type EngineeringCta,
   type EngineeringCtaContent,
   type EngineeringCtaOrb,
   type EngineeringDeliverableItem,
   type EngineeringDeliverablesContent,
   type EngineeringEyebrow,
-  type EngineeringEyebrowTone,
   type EngineeringGalleryItem,
   type EngineeringHead,
   type EngineeringHeroBoard,
@@ -140,79 +138,7 @@ function SvgIconField({
 }
 
 function BoxGroup({ value, onChange }: { value?: EngineeringBox; onChange: (v: EngineeringBox) => void }) {
-  const b: EngineeringBox = value || {};
-  const set = (p: Partial<EngineeringBox>) => onChange({ ...b, ...p });
-  return (
-    <>
-      <SectionBoxGroup
-        value={b as SectionBox}
-        onChange={(next) =>
-          onChange({
-            ...b,
-            ...next,
-          })
-        }
-      />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
-  );
+  return <ProductBoxGroup value={value} onChange={onChange} />;
 }
 
 function EyebrowFields({
@@ -222,23 +148,7 @@ function EyebrowFields({
   value?: EngineeringEyebrow;
   onChange: (v: EngineeringEyebrow) => void;
 }) {
-  const e: EngineeringEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label="Eyebrow color tone"
-        value={e.tone || 'orange'}
-        onChange={(tone) => onChange({ ...e, tone: tone as EngineeringEyebrowTone })}
-        options={[
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'blue', label: 'Blue' },
-          { value: 'cyan', label: 'Cyan' },
-        ]}
-      />
-      <TextElementEditor label="Eyebrow" value={e} onChange={(next) => onChange({ ...e, ...(next as TextEl) })} />
-    </>
-  );
+  return <ProductEyebrowFields preset="engineering" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({
@@ -250,80 +160,7 @@ function HeadGroup({
   onChange: (v: EngineeringHead) => void;
   includeStrap?: boolean;
 }) {
-  const h = value || {};
-  const set = (p: Partial<EngineeringHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'center'}
-        onChange={(align) => set({ align: align === 'left' ? 'left' : 'center' })}
-        options={[
-          { value: 'center', label: 'Centered' },
-          { value: 'left', label: 'Left aligned' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading (wrap accent words in <em>…</em>)"
-        multiline
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      {includeStrap ? (
-        <TextElementEditor
-          label="Strapline (bold sub-heading)"
-          multiline
-          value={h.strap}
-          onChange={(strap) => set({ strap: strap as TextEl })}
-        />
-      ) : null}
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaFields({ value, onChange }: { value: EngineeringCta; onChange: (v: EngineeringCta) => void }) {
-  return <ProductCtaFields value={value} onChange={onChange} />;
-}
-
-function CtaGroup({
-  title = 'Button',
-  value,
-  onChange,
-}: {
-  title?: string;
-  value?: EngineeringCta;
-  onChange: (v: EngineeringCta) => void;
-}) {
-  const c = value || {};
-  const set = (p: Partial<EngineeringCta>) => onChange({ ...c, ...p });
-  return (
-    <Group title={title}>
-      <ShowToggle hidden={c.hidden} onChange={(hidden) => set({ hidden })} label="Show this button" />
-      <CtaFields value={c} onChange={onChange} />
-    </Group>
-  );
-}
-
-
-function IconStyleFields({
-  iconBg,
-  iconColor,
-  iconRadius,
-  onChange,
-}: {
-  iconBg?: string;
-  iconColor?: string;
-  iconRadius?: string;
-  onChange: (p: { iconBg?: string; iconColor?: string; iconRadius?: string }) => void;
-}) {
-  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} iconRadius={iconRadius} onChange={onChange} />;
+  return <ProductHeadGroup preset="engineering" value={value} onChange={onChange} includeStrap={includeStrap} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -424,8 +261,8 @@ function EngineeringHeroEditor({ content: c, onChange }: EditorProps<Engineering
       </Group>
       <SurfaceGroup title="Chip surface" value={c.chipStyle} onChange={(chipStyle) => set({ chipStyle })} />
 
-      <CtaGroup title="Primary button" value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
-      <CtaGroup title="Secondary button" value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
+      <ProductCtaGroup title="Primary button" value={c.primaryCta} onChange={(primaryCta) => set({ primaryCta })} />
+      <ProductCtaGroup title="Secondary button" value={c.secondaryCta} onChange={(secondaryCta) => set({ secondaryCta })} />
 
       <Group title="Background slides" open>
         <ListEditor<EngineeringHeroSlide>
@@ -1222,7 +1059,7 @@ function EngineeringServicesEditor({ content: c, onChange }: EditorProps<Enginee
             onColumns={(columns) => set({ columns })}
             onGap={(gap) => set({ gap })}
           />
-          <IconStyleFields
+          <ProductIconStyleFields
             iconBg={c.iconBg}
             iconColor={c.iconColor}
             iconRadius={c.iconRadius}

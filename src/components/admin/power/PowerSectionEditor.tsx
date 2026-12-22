@@ -3,7 +3,6 @@
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import {
-  BgMediaGroup,
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
@@ -12,7 +11,6 @@ import {
   Group,
   ListEditor,
   NumberInput,
-  SectionBoxGroup,
   SelectInput,
   StringListEditor,
   StyleEditor,
@@ -24,12 +22,14 @@ import {
   ShowToggle,
   ImageField,
   VideoField,
-  ProductCtaFields,
   ProductIconStyleFields,
   SvgIconField as KitSvgIconField,
+  ProductBoxGroup,
+  ProductEyebrowFields,
+  ProductHeadGroup,
+  ProductCtaGroup,
 } from '@/components/admin/section-kit';
-import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
+import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
   POWER_GUIDE_ART_KEYS,
   POWER_GUIDE_ART_LABELS,
@@ -53,7 +53,6 @@ import {
   type PowerAmcRow,
   type PowerAmcTableContent,
   type PowerBox,
-  type PowerCta,
   type PowerCtaContent,
   type PowerE2eContent,
   type PowerE2eStatPill,
@@ -62,7 +61,6 @@ import {
   type PowerExpertiseCard,
   type PowerExpertiseContent,
   type PowerEyebrow,
-  type PowerEyebrowTone,
   type PowerGuideContent,
   type PowerGuideItem,
   type PowerGuideSpec,
@@ -107,79 +105,7 @@ function SvgIconField({
 }
 
 function BoxGroup({ value, onChange }: { value?: PowerBox; onChange: (v: PowerBox) => void }) {
-  const b: PowerBox = value || {};
-  const set = (p: Partial<PowerBox>) => onChange({ ...b, ...p });
-  return (
-    <>
-      <SectionBoxGroup
-        value={b as SectionBox}
-        onChange={(next) =>
-          onChange({
-            ...b,
-            ...next,
-          })
-        }
-      />
-      <BgMediaGroup
-        title="Background image / video slideshow"
-        value={(b.bgMedia || { items: [] }) as LegacyBgMedia}
-        onChange={(bgMedia) => set({ bgMedia })}
-        withIndicators
-      />
-      <Group
-        title="Section theme tokens, fonts & glassmorphism"
-        description="Override accent colors, display/body/mono fonts, or glass blur for this section"
-      >
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Primary accent (--orange)"
-            value={b.accentPrimary || ''}
-            onChange={(accentPrimary) => set({ accentPrimary })}
-          />
-          <ColorInput
-            label="Secondary accent (--green)"
-            value={b.accentSecondary || ''}
-            onChange={(accentSecondary) => set({ accentSecondary })}
-          />
-          <ColorInput
-            label="Highlight accent (--cyan)"
-            value={b.accentHighlight || ''}
-            onChange={(accentHighlight) => set({ accentHighlight })}
-          />
-          <TextInput
-            label="Glass backdrop blur"
-            value={b.glassBlur || ''}
-            onChange={(glassBlur) => set({ glassBlur })}
-            placeholder="e.g. 14px"
-          />
-          <TextInput
-            label="Display font family"
-            value={b.fontDisplay || ''}
-            onChange={(fontDisplay) => set({ fontDisplay })}
-            placeholder="e.g. 'Space Grotesk', sans-serif"
-          />
-          <TextInput
-            label="Body font family"
-            value={b.fontBody || ''}
-            onChange={(fontBody) => set({ fontBody })}
-            placeholder="e.g. 'Inter', sans-serif"
-          />
-          <TextInput
-            label="Mono font family"
-            value={b.fontMono || ''}
-            onChange={(fontMono) => set({ fontMono })}
-            placeholder="e.g. 'IBM Plex Mono', monospace"
-          />
-          <TextInput
-            label="Background shorthand (legacy override)"
-            value={b.bg || ''}
-            onChange={(bg) => set({ bg })}
-            placeholder="Optional raw CSS background"
-          />
-        </div>
-      </Group>
-    </>
-  );
+  return <ProductBoxGroup value={value} onChange={onChange} />;
 }
 
 function EyebrowFields({
@@ -189,27 +115,7 @@ function EyebrowFields({
   value?: PowerEyebrow;
   onChange: (v: PowerEyebrow) => void;
 }) {
-  const e: PowerEyebrow = value || { text: '' };
-  return (
-    <>
-      <SelectInput
-        label="Eyebrow color tone"
-        value={e.tone || 'orange'}
-        onChange={(tone) => onChange({ ...e, tone: tone as PowerEyebrowTone })}
-        options={[
-          { value: 'orange', label: 'Orange' },
-          { value: 'green', label: 'Green' },
-          { value: 'blue', label: 'Blue' },
-          { value: 'cyan', label: 'Cyan' },
-        ]}
-      />
-      <TextElementEditor
-        label="Eyebrow"
-        value={e}
-        onChange={(next) => onChange({ ...e, ...(next as TextEl) })}
-      />
-    </>
-  );
+  return <ProductEyebrowFields preset="power" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({
@@ -221,50 +127,7 @@ function HeadGroup({
   onChange: (v: PowerHead) => void;
   includeStrap?: boolean;
 }) {
-  const h = value || {};
-  const set = (p: Partial<PowerHead>) => onChange({ ...h, ...p });
-  return (
-    <Group title="Section heading" open>
-      <SelectInput
-        label="Alignment"
-        value={h.align || 'center'}
-        onChange={(align) => set({ align: align === 'left' ? 'left' : 'center' })}
-        options={[
-          { value: 'center', label: 'Centered' },
-          { value: 'left', label: 'Left aligned' },
-        ]}
-      />
-      <EyebrowFields value={h.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextElementEditor
-        label="Heading"
-        multiline
-        value={h.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      {includeStrap ? (
-        <TextElementEditor
-          label="Strapline (bold sub-heading)"
-          multiline
-          value={h.strap}
-          onChange={(strap) => set({ strap: strap as TextEl })}
-        />
-      ) : null}
-      <TextElementEditor
-        label="Lead description"
-        multiline
-        value={h.body}
-        onChange={(body) => set({ body: body as TextEl })}
-      />
-    </Group>
-  );
-}
-
-function CtaGroup({ value, onChange }: { value?: PowerCta; onChange: (v: PowerCta) => void }) {
-  return (
-    <Group title="Bottom CTA button">
-      <ProductCtaFields value={value} onChange={onChange} />
-    </Group>
-  );
+  return <ProductHeadGroup preset="power" value={value} onChange={onChange} includeStrap={includeStrap} />;
 }
 
 function OrbFields({ value, onChange }: { value?: PowerOrb; onChange: (v: PowerOrb) => void }) {
@@ -883,7 +746,7 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
         value={c.noteStyle}
         onChange={(noteStyle) => set({ noteStyle })}
       />
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1426,7 +1289,7 @@ function PowerGuideEditor({ content: c, onChange }: EditorProps<PowerGuideConten
         />
       </Group>
 
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1537,7 +1400,7 @@ function PowerAmcTableEditor({ content: c, onChange }: EditorProps<PowerAmcTable
           onChange={(cellText) => set({ styles: { ...c.styles, cellText } })}
         />
       </Group>
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1638,7 +1501,7 @@ function PowerSolutionsEditor({ content: c, onChange }: EditorProps<PowerSolutio
           onChange={(bullet) => set({ styles: { ...c.styles, bullet } })}
         />
       </Group>
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1813,7 +1676,7 @@ function PowerExpertiseEditor({ content: c, onChange }: EditorProps<PowerExperti
           onChange={(chip) => set({ styles: { ...c.styles, chip } })}
         />
       </Group>
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
@@ -1879,7 +1742,7 @@ function PowerIndustriesEditor({ content: c, onChange }: EditorProps<PowerIndust
           onChange={(pill) => set({ styles: { ...c.styles, pill } })}
         />
       </Group>
-      <CtaGroup value={c.cta} onChange={(cta) => set({ cta })} />
+      <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
 }
