@@ -7212,6 +7212,31 @@
   color: var(--admin-accent);
   font-weight: 600;
 }
+.es-nav button.has-value::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 0.4rem;
+  border-radius: 50%;
+  background: var(--admin-accent);
+  vertical-align: middle;
+}
+.ec-loaded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  padding: 0.45rem 1.15rem 0.55rem;
+  border-bottom: 1px solid var(--admin-border);
+  background: #f8fafc;
+  font-size: 0.75rem;
+  color: var(--admin-text-secondary);
+}
+.ec-loaded strong {
+  color: var(--admin-muted);
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
 .es-main { padding: 0.9rem 1.1rem 1rem; overflow: auto; }
 .es-font-cols {
   display: grid;

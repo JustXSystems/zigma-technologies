@@ -8,7 +8,10 @@ import { resolveLogoFontCss } from '@/lib/logo-fonts';
 import FontStylePicker from './FontStylePicker';
 import {
   compactStyleValue,
+  initialStyleLocation,
+  loadedStyleEntries,
   pagesForTab,
+  stylePageHasValue,
   tabsForProfile,
   type EditStyleField,
   type EditStylePageId,
@@ -148,12 +151,14 @@ export default function EditStylePanel({
   const [draft, setDraft] = useState<EditStyleValue>(() => ({ ...value }));
   const [baseline, setBaseline] = useState(() => snapshot(value, profile));
   const tabs = useMemo(() => tabsForProfile(profile, allowHide), [profile, allowHide]);
-  const [tab, setTab] = useState<EditStyleTabId>(tabs[0]?.id || 'style');
+  const start = useMemo(() => initialStyleLocation(profile, value, allowHide), [profile, value, allowHide]);
+  const [tab, setTab] = useState<EditStyleTabId>(start.tab);
   const pages = pagesForTab(profile, tab, allowHide);
-  const [page, setPage] = useState<EditStylePageId>(pages[0]?.id || 'font');
+  const [page, setPage] = useState<EditStylePageId>(start.page);
   const activePage = pages.some((item) => item.id === page) ? page : pages[0]?.id || 'font';
   const pageMeta = pages.find((item) => item.id === activePage);
   const dirty = snapshot(draft, profile) !== baseline;
+  const loaded = loadedStyleEntries(profile, draft);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -250,7 +255,7 @@ export default function EditStylePanel({
               <span className="ec-appicon" aria-hidden="true" />
               Style Properties
             </h2>
-            <p>{title}. Empty fields keep the design default. OK writes this element only.</p>
+            <p>{title}. Saved values are filled in. Empty fields keep the design default. OK writes this element only.</p>
           </div>
           <button type="button" className="admin-modal-close" aria-label="Close" onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -258,6 +263,16 @@ export default function EditStylePanel({
             </svg>
           </button>
         </div>
+
+        {loaded.length ? (
+          <div className="ec-loaded" aria-label="Saved values">
+            {loaded.slice(0, 8).map((item) => (
+              <span key={item.label}>
+                <strong>{item.label}</strong> {item.value}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         <div className="es-tabs" role="tablist" aria-label="Style groups">
           {tabs.map((item) => (
@@ -280,7 +295,12 @@ export default function EditStylePanel({
         <div className="admin-modal-body es-body">
           <nav className="es-nav" aria-label="Style pages">
             {pages.map((item) => (
-              <button key={item.id} type="button" className={activePage === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
+              <button
+                key={item.id}
+                type="button"
+                className={`${activePage === item.id ? 'is-on' : ''}${stylePageHasValue(profile, item.id, draft) ? ' has-value' : ''}`}
+                onClick={() => setPage(item.id)}
+              >
                 {item.label}
               </button>
             ))}

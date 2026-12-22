@@ -7,6 +7,9 @@ import { ColorInput, Field, SelectInput, TextArea, TextInput, ThemeColorDatalist
 import { ABOUT_ICON_PRESETS, svgMarkup, type Orb } from '@/lib/about-sections';
 import {
   compactControlValue,
+  controlPageHasValue,
+  initialControlLocation,
+  loadedControlEntries,
   pagesForTab,
   tabsForProfile,
   type EditControlField,
@@ -130,6 +133,12 @@ function FieldControl({
     );
   }
   if (field.kind === 'number') {
+    const numeric =
+      typeof current === 'number' && Number.isFinite(current)
+        ? current
+        : typeof current === 'string' && current.trim() !== '' && Number.isFinite(Number(current))
+          ? Number(current)
+          : '';
     return (
       <Field label={field.label} hint={field.hint}>
         <input
@@ -137,7 +146,7 @@ function FieldControl({
           type="number"
           min={field.min}
           max={field.max}
-          value={typeof current === 'number' ? current : ''}
+          value={numeric}
           placeholder={placeholder || field.placeholder}
           onChange={(e) => {
             const raw = e.target.value;
@@ -419,12 +428,14 @@ export default function EditControlPanel({
   const [draft, setDraft] = useState<EditControlValue>(() => ({ ...value }));
   const [baseline, setBaseline] = useState(() => snapshot(value, profile));
   const tabs = useMemo(() => tabsForProfile(profile), [profile]);
-  const [tab, setTab] = useState<EditControlTabId>(tabs[0]?.id || 'content');
+  const start = useMemo(() => initialControlLocation(profile, value), [profile, value]);
+  const [tab, setTab] = useState<EditControlTabId>(start.tab);
   const pages = pagesForTab(profile, tab);
-  const [page, setPage] = useState<EditControlPageId>(pages[0]?.id || 'main');
+  const [page, setPage] = useState<EditControlPageId>(start.page);
   const activePage = pages.some((item) => item.id === page) ? page : pages[0]?.id || 'main';
   const pageMeta = pages.find((item) => item.id === activePage);
   const dirty = snapshot(draft, profile) !== baseline;
+  const loaded = loadedControlEntries(profile, draft);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -502,7 +513,7 @@ export default function EditControlPanel({
               {profile.title} Properties
             </h2>
             <p>
-              {title}. Empty fields keep the design default. OK writes this component only.
+              {title}. Saved values are filled in. Empty fields keep the design default. OK writes this component only.
             </p>
           </div>
           <button type="button" className="admin-modal-close" aria-label="Close" onClick={onClose}>
@@ -511,6 +522,16 @@ export default function EditControlPanel({
             </svg>
           </button>
         </div>
+
+        {loaded.length ? (
+          <div className="ec-loaded" aria-label="Saved values">
+            {loaded.slice(0, 8).map((item) => (
+              <span key={item.label}>
+                <strong>{item.label}</strong> {item.value}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
         <div className="es-tabs" role="tablist" aria-label="Property groups">
           {tabs.map((item) => (
@@ -533,7 +554,12 @@ export default function EditControlPanel({
         <div className="admin-modal-body es-body">
           <nav className="es-nav" aria-label="Property pages">
             {pages.map((item) => (
-              <button key={item.id} type="button" className={activePage === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
+              <button
+                key={item.id}
+                type="button"
+                className={`${activePage === item.id ? 'is-on' : ''}${controlPageHasValue(profile, item, draft) ? ' has-value' : ''}`}
+                onClick={() => setPage(item.id)}
+              >
                 {item.label}
               </button>
             ))}

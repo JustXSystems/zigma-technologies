@@ -319,6 +319,7 @@ export function asStyleValue(input?: object | null): EditStyleValue {
   if (!input) return out;
   for (const [key, value] of Object.entries(input)) {
     if (typeof value === 'string' || typeof value === 'boolean') out[key] = value;
+    else if (typeof value === 'number' && Number.isFinite(value)) out[key] = String(value);
   }
   return out;
 }
@@ -405,4 +406,56 @@ export function pagesForTab(profile: EditStyleProfile, tab: EditStyleTabId, allo
 
 export function tabsForProfile(profile: EditStyleProfile, allowHide: boolean) {
   return EDIT_STYLE_TABS.filter((tab) => pagesForTab(profile, tab.id, allowHide).length > 0);
+}
+
+function isStyleFilled(key: string, value: EditStylePrimitive): boolean {
+  if (value === undefined || value === '') return false;
+  if (value === false) return key === 'hidden' || key === 'hoverLift';
+  return true;
+}
+
+export function stylePageHasValue(profile: EditStyleProfile, pageId: EditStylePageId, value: EditStyleValue): boolean {
+  if (pageId === 'font' && profile.fontKeys) {
+    const keys = profile.fontKeys;
+    return [keys.family, keys.size, keys.sizeMobile, keys.weight, keys.style]
+      .filter((key): key is string => Boolean(key))
+      .some((key) => isStyleFilled(key, value[key]));
+  }
+  return profile.fields.some((field) => field.page === pageId && isStyleFilled(field.key, value[field.key]));
+}
+
+/** Open Style Properties on the first page that already holds saved overrides. */
+export function initialStyleLocation(
+  profile: EditStyleProfile,
+  value: EditStyleValue,
+  allowHide: boolean
+): { tab: EditStyleTabId; page: EditStylePageId } {
+  for (const tab of tabsForProfile(profile, allowHide)) {
+    for (const page of pagesForTab(profile, tab.id, allowHide)) {
+      if (stylePageHasValue(profile, page.id, value)) return { tab: tab.id, page: page.id };
+    }
+  }
+  const tab = tabsForProfile(profile, allowHide)[0]?.id || 'style';
+  return { tab, page: pagesForTab(profile, tab, allowHide)[0]?.id || 'font' };
+}
+
+export function loadedStyleEntries(profile: EditStyleProfile, value: EditStyleValue): Array<{ label: string; value: string }> {
+  const labels = new Map(profile.fields.map((field) => [field.key, field.label]));
+  if (profile.fontKeys) {
+    labels.set(profile.fontKeys.family, 'Font');
+    labels.set(profile.fontKeys.size, 'Font size');
+    if (profile.fontKeys.sizeMobile) labels.set(profile.fontKeys.sizeMobile, 'Font size (phone)');
+    labels.set(profile.fontKeys.weight, 'Font weight');
+    labels.set(profile.fontKeys.style, 'Font style');
+  }
+  const out: Array<{ label: string; value: string }> = [];
+  for (const key of profile.keys) {
+    const raw = value[key];
+    if (!isStyleFilled(key, raw)) continue;
+    out.push({
+      label: labels.get(key) || key,
+      value: typeof raw === 'boolean' ? (raw ? 'On' : 'Off') : String(raw),
+    });
+  }
+  return out;
 }

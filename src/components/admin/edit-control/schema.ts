@@ -649,10 +649,57 @@ export function asControlValue(input?: object | null): EditControlValue {
   return input ? { ...(input as EditControlValue) } : {};
 }
 
+/** Saved override worth showing: empty / default-off values do not count. */
+export function isControlFilled(key: string, value: unknown): boolean {
+  if (value === undefined || value === null || value === '') return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'boolean') {
+    if (key === 'hidden') return value;
+    if (key === 'glow' || key === 'animate') return value === false;
+    return value;
+  }
+  return true;
+}
+
+export function controlPageHasValue(profile: EditControlProfile, page: EditControlPage, value: EditControlValue): boolean {
+  if (page.custom === 'orbs') return Array.isArray(value.orbs) && value.orbs.length > 0;
+  if (page.custom === 'iconSource') return isControlFilled('svg', value.svg) || isControlFilled('src', value.src);
+  return profile.fields.some((field) => field.tab === page.tab && field.page === page.id && isControlFilled(field.key, value[field.key]));
+}
+
+/** Open the Properties dialog on the first page that already holds saved values. */
+export function initialControlLocation(
+  profile: EditControlProfile,
+  value: EditControlValue
+): { tab: EditControlTabId; page: EditControlPageId } {
+  for (const tab of tabsForProfile(profile)) {
+    for (const page of pagesForTab(profile, tab.id)) {
+      if (controlPageHasValue(profile, page, value)) return { tab: tab.id, page: page.id };
+    }
+  }
+  const tab = tabsForProfile(profile)[0]?.id || 'content';
+  return { tab, page: pagesForTab(profile, tab)[0]?.id || 'main' };
+}
+
+export function loadedControlEntries(profile: EditControlProfile, value: EditControlValue): Array<{ label: string; value: string }> {
+  const labels = new Map(profile.fields.map((field) => [field.key, field.label]));
+  const out: Array<{ label: string; value: string }> = [];
+  for (const key of profile.keys) {
+    const raw = value[key];
+    if (!isControlFilled(key, raw)) continue;
+    const label = labels.get(key) || (key === 'orbs' ? 'Glow orbs' : key === 'svg' ? 'SVG' : key === 'src' ? 'Image' : key);
+    if (Array.isArray(raw)) out.push({ label, value: `${raw.length} item${raw.length === 1 ? '' : 's'}` });
+    else if (typeof raw === 'boolean') out.push({ label, value: raw ? 'On' : 'Off' });
+    else out.push({ label, value: String(raw) });
+  }
+  return out;
+}
+
 export function summarizeControl(value: EditControlValue | undefined, profile: EditControlProfile): string {
   if (!value) return 'Design default';
   for (const key of profile.summaryKeys) {
     const raw = value[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
     if (typeof raw === 'string' && raw.trim()) {
       const text = raw.replace(/<[^>]+>/g, '').trim();
       return text.length > 48 ? `${text.slice(0, 48)}…` : text;
