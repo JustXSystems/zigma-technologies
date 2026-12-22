@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import MediaPicker from '@/components/admin/MediaPicker';
+import EditStyleButton from '@/components/admin/edit-style/EditStyleButton';
 import {
   ColorInput,
   Field,
@@ -14,7 +15,6 @@ import {
 import { DEFAULT_SITE_SETTINGS, headingTagForRole, type SiteSettings } from '@/lib/site-settings';
 import {
   ABOUT_ICON_PRESETS,
-  FONT_FAMILY_OPTIONS,
   svgMarkup,
   type AboutHeadingRole,
   type CtaButton,
@@ -103,25 +103,7 @@ export function Panel({
   );
 }
 
-const WEIGHTS = [
-  { value: '', label: 'Default' },
-  { value: '300', label: '300 Light' },
-  { value: '400', label: '400 Regular' },
-  { value: '500', label: '500 Medium' },
-  { value: '600', label: '600 Semi-bold' },
-  { value: '700', label: '700 Bold' },
-  { value: '800', label: '800 Extra-bold' },
-] as const;
-
-const TRANSFORMS = [
-  { value: '', label: 'Default' },
-  { value: 'none', label: 'None' },
-  { value: 'uppercase', label: 'UPPERCASE' },
-  { value: 'lowercase', label: 'lowercase' },
-  { value: 'capitalize', label: 'Capitalize' },
-] as const;
-
-/** Every typography / box property for one element. Empty = design default. */
+/** Every typography / box property for one element. Empty = design default. Opens the master Edit Style panel. */
 export function StyleEditor({
   value,
   onChange,
@@ -135,78 +117,15 @@ export function StyleEditor({
   allowHide?: boolean;
   fontSizePlaceholder?: string;
 }) {
-  const s = value || {};
-  const set = (k: keyof ElementStyle, v: string | boolean) => onChange({ ...s, [k]: v === '' ? undefined : v });
-  const count = Object.values(s).filter((v) => v !== undefined && v !== '' && v !== false).length;
   return (
-    <Panel title={`${title}${count ? ` · ${count} override${count > 1 ? 's' : ''}` : ''}`}>
-      <div className="admin-form-grid">
-        {allowHide ? (
-          <div className="full">
-            <Toggle label="Hide this element" checked={Boolean(s.hidden)} onChange={(v) => set('hidden', v)} />
-          </div>
-        ) : null}
-        <ColorInput label="Text color" value={s.color} onChange={(v) => set('color', v)} />
-        <ColorInput
-          label="Background"
-          value={s.background}
-          onChange={(v) => set('background', v)}
-          fallback=""
-          hint="Color, rgba() or gradient"
-        />
-        <SelectInput
-          label="Font family"
-          value={s.fontFamily || ''}
-          options={FONT_FAMILY_OPTIONS}
-          onChange={(v) => set('fontFamily', v)}
-        />
-        <TextInput label="Font size" value={s.fontSize} onChange={(v) => set('fontSize', v)} placeholder={fontSizePlaceholder} />
-        <TextInput
-          label="Font size (phone)"
-          value={s.fontSizeMobile}
-          onChange={(v) => set('fontSizeMobile', v)}
-          placeholder="≤760px, e.g. 1.6rem"
-        />
-        <SelectInput label="Font weight" value={s.fontWeight || ''} options={WEIGHTS} onChange={(v) => set('fontWeight', v)} />
-        <SelectInput
-          label="Font style"
-          value={s.fontStyle || ''}
-          options={[
-            { value: '', label: 'Default' },
-            { value: 'normal', label: 'Normal' },
-            { value: 'italic', label: 'Italic' },
-          ]}
-          onChange={(v) => set('fontStyle', v)}
-        />
-        <SelectInput label="Text transform" value={s.textTransform || ''} options={TRANSFORMS} onChange={(v) => set('textTransform', v)} />
-        <TextInput label="Letter spacing" value={s.letterSpacing} onChange={(v) => set('letterSpacing', v)} placeholder="e.g. 0.12em" />
-        <TextInput label="Line height" value={s.lineHeight} onChange={(v) => set('lineHeight', v)} placeholder="e.g. 1.4" />
-        <AlignButtons
-          label="Text align"
-          value={s.textAlign}
-          onChange={(v) => set('textAlign', v)}
-          options={['left', 'center', 'right', 'justify']}
-        />
-        <AlignButtons
-          label="Text align (phone)"
-          value={s.textAlignMobile}
-          onChange={(v) => set('textAlignMobile', v)}
-          options={['left', 'center', 'right']}
-        />
-        <TextInput label="Max width" value={s.maxWidth} onChange={(v) => set('maxWidth', v)} placeholder="e.g. 680px, none" />
-        <TextInput label="Opacity" value={s.opacity} onChange={(v) => set('opacity', v)} placeholder="0 – 1" />
-        <TextInput label="Margin top" value={s.marginTop} onChange={(v) => set('marginTop', v)} placeholder="e.g. 1rem" />
-        <TextInput label="Margin bottom" value={s.marginBottom} onChange={(v) => set('marginBottom', v)} placeholder="e.g. 1rem" />
-        <TextInput label="Padding" value={s.padding} onChange={(v) => set('padding', v)} placeholder="e.g. 0.5rem 1rem" />
-        <TextInput label="Border" value={s.border} onChange={(v) => set('border', v)} placeholder="e.g. 1px solid #FF6B1A" />
-        <TextInput label="Border radius" value={s.borderRadius} onChange={(v) => set('borderRadius', v)} placeholder="e.g. 8px" />
-      </div>
-      {count ? (
-        <button type="button" className="admin-btn admin-btn-secondary az-admin-mini" style={{ marginTop: '0.6rem' }} onClick={() => onChange({})}>
-          Reset style to design default
-        </button>
-      ) : null}
-    </Panel>
+    <EditStyleButton
+      title={title}
+      profile={allowHide ? 'text' : 'button'}
+      value={value}
+      onChange={onChange}
+      allowHide={allowHide}
+      fontSizePlaceholder={fontSizePlaceholder}
+    />
   );
 }
 
@@ -556,8 +475,9 @@ export function PillsEditor({ value, onChange, label = 'Pills' }: { value: Pills
         <ColorInput label="Hover background" value={p.hoverBackground} onChange={(v) => set({ hoverBackground: v })} fallback="" />
         <ColorInput label="Hover border color" value={p.hoverBorderColor} onChange={(v) => set({ hoverBorderColor: v })} fallback="" />
       </div>
-      <StyleEditor
+      <EditStyleButton
         title="Pill style (color, background, border, font, radius…)"
+        profile="pill"
         value={p.style}
         onChange={(style) => set({ style })}
         allowHide={false}
@@ -609,35 +529,8 @@ export function ImageEditor({ value, onChange, label = 'Image' }: { value: Image
       <MediaPicker label={label} value={img.src || ''} onChange={(src) => set({ src })} kinds={['image', 'svg']} allowUpload />
       <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
         <TextInput label="Alt text" value={img.alt} onChange={(alt) => set({ alt })} full />
-        <SelectInput
-          label="Fit"
-          value={img.fit || ''}
-          options={[
-            { value: '', label: 'Default (cover)' },
-            { value: 'cover', label: 'Cover (crop to fill)' },
-            { value: 'contain', label: 'Contain (show whole)' },
-            { value: 'fill', label: 'Stretch' },
-            { value: 'none', label: 'Original size' },
-          ]}
-          onChange={(fit) => set({ fit: (fit || undefined) as ImageEl['fit'] })}
-        />
-        <TextInput label="Focus position" value={img.position} onChange={(position) => set({ position })} placeholder="center, center top, 50% 30%" />
-        <TextInput label="Corner radius" value={img.radius} onChange={(radius) => set({ radius })} placeholder="e.g. 16px" />
-        <TextInput label="Aspect ratio" value={img.aspectRatio} onChange={(aspectRatio) => set({ aspectRatio })} placeholder="e.g. 4/5, 16/9, auto" />
-        <TextInput label="Min height" value={img.minHeight} onChange={(minHeight) => set({ minHeight })} placeholder="e.g. 420px" />
-        <TextInput label="Width" value={img.width} onChange={(width) => set({ width })} placeholder="e.g. 100%, 260px" />
-        <TextInput label="Max width" value={img.maxWidth} onChange={(maxWidth) => set({ maxWidth })} />
-        <TextInput label="Border" value={img.border} onChange={(border) => set({ border })} placeholder="1px solid rgba(255,255,255,0.12)" />
-        <TextInput label="Shadow" value={img.shadow} onChange={(shadow) => set({ shadow })} placeholder="0 30px 60px -25px rgba(0,0,0,0.3)" />
-        <ColorInput label="Frame background" value={img.background} onChange={(background) => set({ background })} fallback="" />
-        <TextInput
-          label="Overlay gradient"
-          value={img.overlay}
-          onChange={(overlay) => set({ overlay })}
-          placeholder="linear-gradient(180deg, transparent 40%, rgba(10,22,40,0.55))"
-          full
-        />
       </div>
+      <EditStyleButton title={`${label} appearance`} profile="image" value={img} onChange={onChange} allowHide={false} />
     </div>
   );
 }
@@ -699,14 +592,8 @@ export function IconEditor({
         <div className="full">
           <MediaPicker label="…or SVG / image file" value={icon.src || ''} onChange={(src) => set({ src })} kinds={['svg', 'image']} allowUpload compact />
         </div>
-        <ColorInput label="Icon color" value={icon.color} onChange={(color) => set({ color })} />
-        <ColorInput label="Icon background" value={icon.background} onChange={(background) => set({ background })} fallback="" />
-        <TextInput label="Icon size" value={icon.size} onChange={(size) => set({ size })} placeholder="e.g. 28px" />
-        <TextInput label="Box size" value={icon.boxSize} onChange={(boxSize) => set({ boxSize })} placeholder="e.g. 58px" />
-        <TextInput label="Box radius" value={icon.radius} onChange={(radius) => set({ radius })} placeholder="e.g. 14px, 50%" />
-        <TextInput label="Stroke width" value={icon.strokeWidth} onChange={(strokeWidth) => set({ strokeWidth })} placeholder="e.g. 1.6" />
-        <TextInput label="Box border" value={icon.border} onChange={(border) => set({ border })} placeholder="1px solid …" full />
       </div>
+      <EditStyleButton title={`${label} appearance`} profile="icon" value={icon} onChange={onChange} allowHide={false} />
     </div>
   );
 }

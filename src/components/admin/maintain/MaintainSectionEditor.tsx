@@ -4,7 +4,7 @@ import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
-  CardStyleFields,
+  SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
   CtaListEditor,
@@ -69,7 +69,6 @@ import {
   type MaintainStatsContent,
   type MaintainStatsStyleKey,
   type MaintainStyles,
-  type MaintainSurfaceStyle,
   type MaintainTestimonialContent,
   type MaintainTicket,
   type MaintainTicketItem,
@@ -256,61 +255,6 @@ function BoxGroup({ value, onChange }: { value?: MaintainBox; onChange: (v: Main
         </div>
       </Group>
     </>
-  );
-}
-
-function SurfaceGroup({
-  title,
-  description = 'Background color, gradient, image/video, border, radius, glass blur & hover',
-  value,
-  onChange,
-}: {
-  title: string;
-  description?: string;
-  value?: MaintainSurfaceStyle;
-  onChange: (v: MaintainSurfaceStyle) => void;
-}) {
-  const s: MaintainSurfaceStyle = value || {};
-  const set = (p: Partial<MaintainSurfaceStyle>) => onChange({ ...s, ...p });
-  return (
-    <Group title={title} description={description}>
-      <CardStyleFields
-        value={s}
-        onChange={(next) => onChange({ ...s, ...next })}
-        placeholders={{
-          background: '#FFFFFF',
-          border: '1px solid rgba(10,22,40,0.12)',
-          radius: '16px',
-          padding: '1.5rem',
-          shadow: '0 20px 50px rgba(0,0,0,0.12)',
-        }}
-      />
-      <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-        <ColorInput label="Text color" value={s.textColor || ''} onChange={(textColor) => set({ textColor })} />
-        <TextInput
-          label="Backdrop blur (glassmorphism)"
-          value={s.backdropBlur || ''}
-          onChange={(backdropBlur) => set({ backdropBlur })}
-          placeholder="e.g. 14px"
-        />
-        <TextArea
-          label="Background gradient"
-          value={s.bgGradient || ''}
-          onChange={(bgGradient) => set({ bgGradient })}
-          rows={2}
-          placeholder="e.g. linear-gradient(135deg, rgba(15,31,61,0.9), rgba(10,22,40,0.7))"
-        />
-        <TextArea
-          label="Overlay gradient (above image/video)"
-          value={s.overlay || ''}
-          onChange={(overlay) => set({ overlay })}
-          rows={2}
-          placeholder="e.g. linear-gradient(180deg, rgba(4,10,20,0.2), rgba(4,10,20,0.75))"
-        />
-      </div>
-      <ImageField label="Surface background image" value={s.bgImage} onChange={(bgImage) => set({ bgImage })} />
-      <VideoField label="Surface background video" value={s.bgVideo} onChange={(bgVideo) => set({ bgVideo })} />
-    </Group>
   );
 }
 

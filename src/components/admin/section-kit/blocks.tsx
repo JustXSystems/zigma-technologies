@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import MediaPicker from '@/components/admin/MediaPicker';
+import EditStyleButton from '@/components/admin/edit-style/EditStyleButton';
 import type { SectionBox, SplitLayout, TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia, LegacyBgMotion, LegacyCardStyle, LegacySectionHeader } from '@/lib/legacy-sections';
 import {
@@ -19,6 +21,15 @@ import {
 } from './controls';
 import { Group } from './groups';
 import { MediaItemsEditor } from './media';
+
+export type SurfaceStyle = LegacyCardStyle & {
+  bgGradient?: string;
+  bgImage?: string;
+  bgVideo?: string;
+  overlay?: string;
+  textColor?: string;
+  backdropBlur?: string;
+};
 
 /** Props of one section type's editor: its full content object and a setter. */
 export type EditorProps<T> = { content: T; onChange: (next: T) => void };
@@ -166,24 +177,75 @@ export function CardStyleFields<T extends LegacyCardStyle>({
 }) {
   const cs = value || ({} as T);
   return (
-    <div className="admin-form-grid">
-      <TextInput
-        label="Background"
-        value={cs.background}
-        onChange={(background) => onChange({ background } as Partial<T>)}
-        placeholder={placeholders.background}
+    <div>
+      <EditStyleButton
+        title="Card style"
+        profile="card"
+        value={cs}
+        allowHide={false}
+        placeholders={placeholders}
+        onChange={(next) =>
+          onChange({
+            background: next.background,
+            hoverBackground: next.hoverBackground,
+            border: next.border,
+            radius: next.radius,
+            padding: next.padding,
+            shadow: next.shadow,
+            hoverLift: next.hoverLift,
+          } as Partial<T>)
+        }
       />
-      <TextInput
-        label="Hover background"
-        value={cs.hoverBackground}
-        onChange={(hoverBackground) => onChange({ hoverBackground } as Partial<T>)}
-      />
-      <TextInput label="Border" value={cs.border} onChange={(border) => onChange({ border } as Partial<T>)} placeholder={placeholders.border} />
-      <TextInput label="Radius" value={cs.radius} onChange={(radius) => onChange({ radius } as Partial<T>)} placeholder={placeholders.radius} />
-      <TextInput label="Padding" value={cs.padding} onChange={(padding) => onChange({ padding } as Partial<T>)} placeholder={placeholders.padding} />
-      <TextInput label="Shadow" value={cs.shadow} onChange={(shadow) => onChange({ shadow } as Partial<T>)} placeholder={placeholders.shadow || 'none'} />
-      {children}
+      {children ? <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>{children}</div> : null}
     </div>
+  );
+}
+
+/** Glass / gradient card surface used by product-line section editors. Media stays inline; look opens Edit Style. */
+export function SurfaceGroup<T extends SurfaceStyle>({
+  title,
+  description = 'Background color, gradient, image/video, border, radius, glass blur & hover',
+  value,
+  onChange,
+  placeholders,
+}: {
+  title: string;
+  description?: string;
+  value?: T;
+  onChange: (v: T) => void;
+  placeholders?: { background: string; border: string; radius: string; padding: string; shadow?: string };
+}) {
+  const s = (value || {}) as T;
+  const hints = placeholders || {
+    background: '#ffffff',
+    border: '1px solid #DCE4EF',
+    radius: '16px',
+    padding: '1.5rem',
+    shadow: '0 18px 50px rgba(10,22,40,0.07)',
+  };
+  const set = (p: Partial<T>) => onChange({ ...s, ...p });
+  return (
+    <Group title={title} description={description}>
+      <EditStyleButton
+        title={`${title} look`}
+        profile="surface"
+        value={s}
+        allowHide={false}
+        placeholders={hints}
+        onChange={(next) => onChange(next)}
+      />
+      <div style={{ marginTop: '0.6rem' }}>
+        <MediaPicker label="Surface background image" value={s.bgImage || ''} onChange={(bgImage) => set({ bgImage } as Partial<T>)} kinds={['image']} allowUpload />
+      </div>
+      <MediaPicker
+        label="Surface background video"
+        value={s.bgVideo || ''}
+        onChange={(bgVideo) => set({ bgVideo } as Partial<T>)}
+        kinds={['video']}
+        allowUpload
+        hint="MP4 / WebM video — plays muted & looped automatically"
+      />
+    </Group>
   );
 }
 
