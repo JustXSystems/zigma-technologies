@@ -13,6 +13,7 @@ import {
   Group,
   HighlightEditor,
   IconEditor,
+  IconStyleFields,
   ImageEditor,
   LinkListEditor,
   ListEditor,
@@ -288,7 +289,6 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
 export function LegacyStatsEditor({ content: c, onChange }: EditorProps<LegacyStatsContent>) {
   const set = (patch: Partial<LegacyStatsContent>) => onChange({ ...c, ...patch });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<LegacyStatsContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -346,10 +346,12 @@ export function LegacyStatsEditor({ content: c, onChange }: EditorProps<LegacySt
         <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" />
         <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.82rem" />
-        <div className="admin-form-grid">
-          <TextInput label="Icon size (all stats)" value={is.size} onChange={(size) => setIcon({ size })} placeholder="30px" />
-          <ColorInput label="Icon color (all stats)" value={is.color} onChange={(color) => setIcon({ color })} fallback="var(--cyan)" />
-        </div>
+        <IconStyleFields
+          title="Stat icon style"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '30px', color: 'var(--cyan)' }}
+        />
       </Group>
     </>
   );
@@ -799,7 +801,6 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
   const cs = c.cardStyle || {};
   const setCard = (patch: Partial<LegacyValuesContent['cardStyle']>) => set({ cardStyle: { ...cs, ...patch } });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<LegacyValuesContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -866,13 +867,11 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
         </CardStyleFields>
       </Group>
       <Group title="Icon box style (all cards)" description="Per-card icon settings override these">
-        <div className="admin-form-grid">
-          <TextInput label="Box size" value={is.boxSize} onChange={(boxSize) => setIcon({ boxSize })} placeholder="52px" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIcon({ size })} placeholder="26px" />
-          <TextInput label="Box radius" value={is.radius} onChange={(radius) => setIcon({ radius })} placeholder="14px" />
-          <ColorInput label="Box background" value={is.background} onChange={(background) => setIcon({ background })} fallback="" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="1.8" />
-        </div>
+        <IconStyleFields
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ box: '52px', size: '26px', radius: '14px', strokeWidth: '1.8' }}
+        />
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / text styles override these">
         <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.12rem" />

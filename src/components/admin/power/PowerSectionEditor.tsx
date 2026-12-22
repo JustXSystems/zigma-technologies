@@ -1,7 +1,7 @@
 'use client';
 
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import MediaPicker from '@/components/admin/MediaPicker';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import {
   BgMediaGroup,
   SurfaceGroup,
@@ -21,8 +21,14 @@ import {
   TextInput,
   Toggle,
   type EditorProps,
+  ShowToggle,
+  ImageField,
+  VideoField,
+  ProductCtaFields,
+  ProductIconStyleFields,
+  SvgIconField as KitSvgIconField,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type ElementStyle, type SectionBox, type TextEl } from '@/lib/about-sections';
+import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   POWER_GUIDE_ART_KEYS,
@@ -85,58 +91,8 @@ const ICON_PREVIEW = 'lz-icon-preview';
 /* Shared controls                                                     */
 /* ------------------------------------------------------------------ */
 
-function ShowToggle({
-  hidden,
-  onChange,
-  label = 'Show this item',
-}: {
-  hidden?: boolean;
-  onChange: (hidden: boolean) => void;
-  label?: string;
-}) {
-  return (
-    <Field label="Visibility">
-      <Toggle label={label} checked={!hidden} onChange={(v) => onChange(!v)} />
-    </Field>
-  );
-}
 
-function ImageField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
-}
 
-function VideoField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return (
-    <MediaPicker
-      label={label}
-      value={value || ''}
-      onChange={onChange}
-      kinds={['video']}
-      allowUpload
-      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
-    />
-  );
-}
 
 function SvgIconField({
   label = 'Icon',
@@ -147,40 +103,7 @@ function SvgIconField({
   value?: string;
   onChange: (v: string) => void;
 }) {
-  const html = svgMarkup(value || '');
-  return (
-    <Field label={label}>
-      <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', marginBottom: '0.45rem' }}>
-        {html ? (
-          <span
-            className={ICON_PREVIEW}
-            style={{ width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ) : null}
-        <select
-          className="admin-input"
-          value=""
-          onChange={(e) => {
-            if (e.target.value) onChange(e.target.value);
-          }}
-        >
-          <option value="">Choose an icon preset…</option>
-          {POWER_ALL_ICON_PRESETS.map((p) => (
-            <option key={p.label} value={p.svg}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <TextArea
-        label="SVG markup (24×24 inner shapes or full <svg>)"
-        value={value || ''}
-        onChange={onChange}
-        rows={2}
-      />
-    </Field>
-  );
+  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={POWER_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
 }
 
 function BoxGroup({ value, onChange }: { value?: PowerBox; onChange: (v: PowerBox) => void }) {
@@ -337,58 +260,15 @@ function HeadGroup({
 }
 
 function CtaGroup({ value, onChange }: { value?: PowerCta; onChange: (v: PowerCta) => void }) {
-  const c = value || {};
-  const set = (p: Partial<PowerCta>) => onChange({ ...c, ...p });
   return (
     <Group title="Bottom CTA button">
-      <ShowToggle hidden={c.hidden} onChange={(hidden) => set({ hidden })} label="Show bottom CTA button" />
-      <div className="admin-form-grid">
-        <TextInput label="Button label" value={c.label || ''} onChange={(label) => set({ label })} />
-        <TextInput label="Link (href)" value={c.href || ''} onChange={(href) => set({ href })} placeholder="#contact" />
-        <SelectInput
-          label="Button variant"
-          value={c.variant || 'primary'}
-          onChange={(variant) => set({ variant: variant === 'ghost' ? 'ghost' : 'primary' })}
-          options={[
-            { value: 'primary', label: 'Primary (filled)' },
-            { value: 'ghost', label: 'Ghost (outline)' },
-          ]}
-        />
-      </div>
-      <StyleEditor
-        title="Button typography & style"
-        value={c.style}
-        onChange={(style: ElementStyle) => set({ style })}
-        allowHide={false}
-      />
+      <ProductCtaFields value={value} onChange={onChange} />
     </Group>
   );
 }
 
 function OrbFields({ value, onChange }: { value?: PowerOrb; onChange: (v: PowerOrb) => void }) {
-  const o = value || {};
-  const set = (p: Partial<PowerOrb>) => onChange({ ...o, ...p });
-  return (
-    <>
-      <ShowToggle hidden={o.hidden} onChange={(hidden) => set({ hidden })} label="Show glow orb" />
-      <div className="admin-form-grid">
-        <ColorInput label="Color" value={o.color || ''} onChange={(color) => set({ color })} />
-        <TextInput label="Size" value={o.size || ''} onChange={(size) => set({ size })} placeholder="300px" />
-        <NumberInput
-          label="Opacity (0–1)"
-          value={o.opacity ?? 0.25}
-          onChange={(opacity) => set({ opacity: opacity ?? 0.25 })}
-          step={0.05}
-          min={0}
-          max={1}
-        />
-        <TextInput label="Top" value={o.top || ''} onChange={(top) => set({ top })} />
-        <TextInput label="Right" value={o.right || ''} onChange={(right) => set({ right })} />
-        <TextInput label="Bottom" value={o.bottom || ''} onChange={(bottom) => set({ bottom })} />
-        <TextInput label="Left" value={o.left || ''} onChange={(left) => set({ left })} />
-      </div>
-    </>
-  );
+  return <EditControlButton title="Glow orb" profile="orb" value={value || {}} onChange={onChange} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -935,21 +815,11 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
             placeholder="3"
           />
           <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.6rem" />
-          <ColorInput
-            label="Icon box background"
-            value={c.styles?.iconBg || ''}
-            onChange={(iconBg) => set({ styles: { ...c.styles, iconBg } })}
-          />
-          <ColorInput
-            label="Icon color"
-            value={c.styles?.iconColor || ''}
-            onChange={(iconColor) => set({ styles: { ...c.styles, iconColor } })}
-          />
-          <TextInput
-            label="Icon box radius"
-            value={c.styles?.iconRadius || ''}
-            onChange={(iconRadius) => set({ styles: { ...c.styles, iconRadius } })}
-            placeholder="e.g. 14px"
+          <ProductIconStyleFields
+            iconBg={c.styles?.iconBg}
+            iconColor={c.styles?.iconColor}
+            iconRadius={c.styles?.iconRadius}
+            onChange={(p) => set({ styles: { ...c.styles, ...p } })}
           />
         </div>
       </Group>
@@ -1738,21 +1608,11 @@ function PowerSolutionsEditor({ content: c, onChange }: EditorProps<PowerSolutio
             placeholder="3"
           />
           <TextInput label="Grid gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.6rem" />
-          <ColorInput
-            label="Icon background"
-            value={c.styles?.iconBg || ''}
-            onChange={(iconBg) => set({ styles: { ...c.styles, iconBg } })}
-          />
-          <ColorInput
-            label="Icon color"
-            value={c.styles?.iconColor || ''}
-            onChange={(iconColor) => set({ styles: { ...c.styles, iconColor } })}
-          />
-          <TextInput
-            label="Icon radius"
-            value={c.styles?.iconRadius || ''}
-            onChange={(iconRadius) => set({ styles: { ...c.styles, iconRadius } })}
-            placeholder="e.g. 14px"
+          <ProductIconStyleFields
+            iconBg={c.styles?.iconBg}
+            iconColor={c.styles?.iconColor}
+            iconRadius={c.styles?.iconRadius}
+            onChange={(p) => set({ styles: { ...c.styles, ...p } })}
           />
         </div>
       </Group>

@@ -1,8 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import MediaPicker from '@/components/admin/MediaPicker';
-import EditStyleButton from '@/components/admin/edit-style/EditStyleButton';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import type { SectionBox, SplitLayout, TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia, LegacyBgMotion, LegacyCardStyle, LegacySectionHeader } from '@/lib/legacy-sections';
 import {
@@ -178,11 +177,10 @@ export function CardStyleFields<T extends LegacyCardStyle>({
   const cs = value || ({} as T);
   return (
     <div>
-      <EditStyleButton
-        title="Card style"
+      <EditControlButton
+        title="Card"
         profile="card"
         value={cs}
-        allowHide={false}
         placeholders={placeholders}
         onChange={(next) =>
           onChange({
@@ -201,7 +199,7 @@ export function CardStyleFields<T extends LegacyCardStyle>({
   );
 }
 
-/** Glass / gradient card surface used by product-line section editors. Media stays inline; look opens Edit Style. */
+/** Glass / gradient card surface used by product-line section editors. The master Edit Control template writes the whole surface. */
 export function SurfaceGroup<T extends SurfaceStyle>({
   title,
   description = 'Background color, gradient, image/video, border, radius, glass blur & hover',
@@ -223,28 +221,9 @@ export function SurfaceGroup<T extends SurfaceStyle>({
     padding: '1.5rem',
     shadow: '0 18px 50px rgba(10,22,40,0.07)',
   };
-  const set = (p: Partial<T>) => onChange({ ...s, ...p });
   return (
     <Group title={title} description={description}>
-      <EditStyleButton
-        title={`${title} look`}
-        profile="surface"
-        value={s}
-        allowHide={false}
-        placeholders={hints}
-        onChange={(next) => onChange(next)}
-      />
-      <div style={{ marginTop: '0.6rem' }}>
-        <MediaPicker label="Surface background image" value={s.bgImage || ''} onChange={(bgImage) => set({ bgImage } as Partial<T>)} kinds={['image']} allowUpload />
-      </div>
-      <MediaPicker
-        label="Surface background video"
-        value={s.bgVideo || ''}
-        onChange={(bgVideo) => set({ bgVideo } as Partial<T>)}
-        kinds={['video']}
-        allowUpload
-        hint="MP4 / WebM video — plays muted & looped automatically"
-      />
+      <EditControlButton title={title} profile="surface" value={s} placeholders={hints} onChange={onChange} />
     </Group>
   );
 }

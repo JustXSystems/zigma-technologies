@@ -3,6 +3,7 @@
 import {
   AlignButtons,
   BgMediaGroup,
+  CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -26,6 +27,7 @@ import {
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import {
   ABOUT_ICON_PRESETS,
   defaultCoFounderLeader,
@@ -306,23 +308,22 @@ function PurposeEditor({ content: c, onChange }: EditorProps<PurposeContent>) {
         />
       </Group>
       <Group title="Card style (all cards)">
-        <div className="admin-form-grid">
-          <ColorInput label="Background" value={cs.background} onChange={(background) => set('cardStyle', { ...cs, background })} fallback="" />
-          <TextInput label="Border" value={cs.border} onChange={(border) => set('cardStyle', { ...cs, border })} placeholder="1px solid rgba(255,255,255,0.1)" />
-          <TextInput label="Radius" value={cs.radius} onChange={(radius) => set('cardStyle', { ...cs, radius })} placeholder="18px" />
-          <TextInput label="Padding" value={cs.padding} onChange={(padding) => set('cardStyle', { ...cs, padding })} placeholder="3rem 2.6rem" />
+        <CardStyleFields
+          value={cs}
+          onChange={(patch) => set('cardStyle', { ...cs, ...patch })}
+          placeholders={{ background: 'Design default', border: '1px solid rgba(255,255,255,0.1)', radius: '18px', padding: '3rem 2.6rem' }}
+        >
           <TextInput
             label="Padding (phone)"
             value={cs.paddingMobile}
             onChange={(paddingMobile) => set('cardStyle', { ...cs, paddingMobile })}
             placeholder="2.2rem 1.5rem"
           />
-          <ColorInput label="Hover background" value={cs.hoverBackground} onChange={(hoverBackground) => set('cardStyle', { ...cs, hoverBackground })} fallback="" />
           <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => set('cardStyle', { ...cs, hoverBorderColor })} fallback="" />
           <div className="full">
             <Toggle label="Lift card on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => set('cardStyle', { ...cs, hoverLift })} />
           </div>
-        </div>
+        </CardStyleFields>
       </Group>
       <Group title="Divider between cards">
         <div style={{ marginBottom: '0.6rem' }}>
@@ -450,12 +451,11 @@ function FounderTeamEditor({ value: t, onChange }: { value: FounderTeam; onChang
       <p className="az-admin-hint" style={{ marginTop: '0.8rem' }}>
         Card style (all people):
       </p>
-      <div className="admin-form-grid">
-        <ColorInput label="Card background" value={cs.background} onChange={(background) => set('cardStyle', { ...cs, background })} fallback="#FFFFFF" />
-        <TextInput label="Card border" value={cs.border} onChange={(border) => set('cardStyle', { ...cs, border })} placeholder="1px solid rgba(10,22,40,0.06)" />
-        <TextInput label="Card radius" value={cs.radius} onChange={(radius) => set('cardStyle', { ...cs, radius })} placeholder="16px" />
-        <TextInput label="Card padding" value={cs.padding} onChange={(padding) => set('cardStyle', { ...cs, padding })} placeholder="1rem 1rem 1.3rem" />
-        <TextInput label="Card shadow" value={cs.shadow} onChange={(shadow) => set('cardStyle', { ...cs, shadow })} placeholder="0 18px 40px -28px rgba(10,22,40,0.28)" />
+      <CardStyleFields
+        value={cs}
+        onChange={(patch) => set('cardStyle', { ...cs, ...patch })}
+        placeholders={{ background: '#FFFFFF', border: '1px solid rgba(10,22,40,0.06)', radius: '16px', padding: '1rem 1rem 1.3rem', shadow: '0 18px 40px -28px rgba(10,22,40,0.28)' }}
+      >
         <AlignButtons
           label="Text align"
           value={cs.textAlign}
@@ -464,7 +464,7 @@ function FounderTeamEditor({ value: t, onChange }: { value: FounderTeam; onChang
         <div className="full">
           <Toggle label="Lift card on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => set('cardStyle', { ...cs, hoverLift })} />
         </div>
-      </div>
+      </CardStyleFields>
       <StyleEditor title="Name style" value={t.nameStyle} onChange={(nameStyle) => set('nameStyle', nameStyle)} allowHide={false} />
       <StyleEditor title="Designation style" value={t.roleStyle} onChange={(roleStyle) => set('roleStyle', roleStyle)} allowHide={false} />
     </>
@@ -666,25 +666,32 @@ function FacilitiesEditor({ content: c, onChange }: EditorProps<FacilitiesConten
         </div>
       </Group>
       <Group title="Card style (all steps)">
-        <div className="admin-form-grid">
-          <ColorInput label="Background" value={cs.background} onChange={(background) => set('cardStyle', { ...cs, background })} fallback="#FFFFFF" />
-          <TextInput label="Border" value={cs.border} onChange={(border) => set('cardStyle', { ...cs, border })} placeholder="1px solid rgba(10,22,40,0.05)" />
-          <TextInput label="Radius" value={cs.radius} onChange={(radius) => set('cardStyle', { ...cs, radius })} placeholder="14px" />
-          <TextInput label="Padding" value={cs.padding} onChange={(padding) => set('cardStyle', { ...cs, padding })} placeholder="1rem 1.6rem" />
-          <TextInput label="Shadow" value={cs.shadow} onChange={(shadow) => set('cardStyle', { ...cs, shadow })} placeholder="0 14px 30px -16px rgba(10,22,40,0.22)" />
+        <CardStyleFields
+          value={cs}
+          onChange={(patch) => set('cardStyle', { ...cs, ...patch })}
+          placeholders={{ background: '#FFFFFF', border: '1px solid rgba(10,22,40,0.05)', radius: '14px', padding: '1rem 1.6rem', shadow: '0 14px 30px -16px rgba(10,22,40,0.22)' }}
+        >
           <TextInput label="Max width" value={cs.maxWidth} onChange={(maxWidth) => set('cardStyle', { ...cs, maxWidth })} placeholder="520px" />
-        </div>
+        </CardStyleFields>
         <StyleEditor title="Step tag style" value={c.tagStyle} onChange={(v) => set('tagStyle', v)} allowHide={false} />
         <StyleEditor title="Step title style" value={c.titleStyle} onChange={(v) => set('titleStyle', v)} allowHide={false} />
         <StyleEditor title="Step body style" value={c.bodyStyle} onChange={(v) => set('bodyStyle', v)} allowHide={false} />
       </Group>
       <Group title="Icon box style (all steps)">
-        <div className="admin-form-grid">
-          <ColorInput label="Background" value={is.background} onChange={(background) => set('iconStyle', { ...is, background })} fallback="#FFFFFF" />
-          <TextInput label="Border" value={is.border} onChange={(border) => set('iconStyle', { ...is, border })} placeholder="1.5px solid rgba(10,22,40,0.1)" />
-          <TextInput label="Radius" value={is.radius} onChange={(radius) => set('iconStyle', { ...is, radius })} placeholder="18px" />
-          <TextInput label="Box size" value={is.size} onChange={(size) => set('iconStyle', { ...is, size })} placeholder="64px" />
-        </div>
+        <EditControlButton
+          title="Step icon box"
+          profile="iconStyle"
+          value={{ background: is.background, border: is.border, radius: is.radius, boxSize: is.size }}
+          placeholders={{ boxSize: '64px', radius: '18px', background: '#FFFFFF', border: '1.5px solid rgba(10,22,40,0.1)' }}
+          onChange={(next) =>
+            set('iconStyle', {
+              background: next.background,
+              border: next.border,
+              radius: next.radius,
+              size: next.boxSize,
+            })
+          }
+        />
       </Group>
       <Group title="Background & spacing">
         <SectionBoxEditor value={c.section} onChange={(v) => set('section', v)} />

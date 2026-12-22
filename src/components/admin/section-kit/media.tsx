@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import MediaPicker from '@/components/admin/MediaPicker';
-import { ColorInput, Field, ListEditor, SelectInput, TextInput, Toggle } from './controls';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
+import { ListEditor } from './controls';
 import { isImageMediaPath, isVideoMediaPath, publicMediaUrl, toStorageMediaPath } from '@/lib/media-url';
 import { MEDIA_UPLOAD_ACCEPT, validateMediaUploadFile } from '@/lib/media-upload-rules';
 import { lifeMediaKind, type LifeMediaItem } from '@/lib/life-sections';
@@ -62,7 +62,7 @@ function LibraryModal({
   const toggle = (p: string) => setPicked((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
 
   return (
-    <div className="admin-modal-backdrop" onClick={onClose}>
+    <div className="admin-modal-backdrop mp-backdrop" onClick={onClose}>
       <div className="admin-modal" style={{ width: 'min(920px, 100%)' }} onClick={(e) => e.stopPropagation()}>
         <div className="admin-toolbar" style={{ marginBottom: '0.8rem' }}>
           <h2 style={{ margin: 0 }}>Add from media library</h2>
@@ -252,9 +252,6 @@ export function MediaItemsEditor({
   items,
   onChange,
   allowVideo = true,
-  allowBig,
-  showLabel = true,
-  showColor = true,
   hint,
   defaults,
 }: {
@@ -272,7 +269,6 @@ export function MediaItemsEditor({
   const list = items || [];
   const add = (paths: string[]) =>
     onChange([...list, ...paths.map((src) => ({ ...defaults, src, title: titleFromPath(src) }))]);
-  const kinds = allowVideo ? (['image', 'svg', 'video'] as const) : (['image', 'svg'] as const);
   return (
     <div className="lz-admin-media">
       {hint ? <p className="az-admin-hint" style={{ marginTop: 0 }}>{hint}</p> : null}
@@ -303,62 +299,12 @@ export function MediaItemsEditor({
           }${m.big ? ' · big' : ''}`
         }
         renderItem={(m, patch) => (
-          <div className="admin-form-grid">
-            <div className="full">
-              <Toggle label="Show this item" checked={!m.hidden} onChange={(v) => patch({ ...m, hidden: !v || undefined })} />
-            </div>
-            <div className="full">
-              <MediaPicker
-                label="File (image, SVG or video)"
-                value={m.src || ''}
-                onChange={(src) => patch({ ...m, src })}
-                kinds={[...kinds]}
-                allowUpload
-              />
-            </div>
-            {allowVideo ? (
-              <SelectInput
-                label="Media type"
-                value={m.type || ''}
-                options={[
-                  { value: '', label: 'Auto (from file extension)' },
-                  { value: 'image', label: 'Image / SVG' },
-                  { value: 'video', label: 'Video (muted loop)' },
-                ]}
-                onChange={(type) => patch({ ...m, type: (type || undefined) as LifeMediaItem['type'] })}
-              />
-            ) : null}
-            <TextInput label="Title / caption (also alt text)" value={m.title} onChange={(title) => patch({ ...m, title })} />
-            {showLabel ? (
-              <TextInput label="Small label" value={m.label} onChange={(label) => patch({ ...m, label })} placeholder="e.g. Trainings" />
-            ) : null}
-            {showColor ? (
-              <ColorInput
-                label="Accent / placeholder color"
-                value={m.color}
-                onChange={(color) => patch({ ...m, color })}
-                fallback=""
-                hint="Hover outline and the tint shown while loading."
-              />
-            ) : null}
-            {allowBig ? (
-              <Field label="Mosaic size">
-                <Toggle label="Big tile (2 × 2)" checked={Boolean(m.big)} onChange={(big) => patch({ ...m, big: big || undefined })} />
-              </Field>
-            ) : null}
-            {allowVideo && lifeMediaKind(m) === 'video' ? (
-              <div className="full">
-                <MediaPicker
-                  label="Video poster (optional)"
-                  value={m.poster || ''}
-                  onChange={(poster) => patch({ ...m, poster })}
-                  kinds={['image']}
-                  allowUpload
-                  compact
-                />
-              </div>
-            ) : null}
-          </div>
+          <EditControlButton
+            title={m.title || titleFromPath(m.src || '') || 'Media item'}
+            profile="mediaItem"
+            value={m}
+            onChange={patch}
+          />
         )}
       />
       {list.length > 1 ? (

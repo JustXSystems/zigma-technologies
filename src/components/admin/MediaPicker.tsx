@@ -189,7 +189,7 @@ export default function MediaPicker({
       ) : null}
 
       {open ? (
-        <div className="admin-modal-backdrop" onClick={() => setOpen(false)}>
+        <div className="admin-modal-backdrop mp-backdrop" onClick={() => setOpen(false)}>
           <div className="admin-modal" style={{ width: 'min(860px, 100%)' }} onClick={(e) => e.stopPropagation()}>
             <div className="admin-toolbar" style={{ marginBottom: '0.8rem' }}>
               <h2 style={{ margin: 0 }}>Choose media</h2>

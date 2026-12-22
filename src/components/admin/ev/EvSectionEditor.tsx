@@ -1,7 +1,6 @@
 'use client';
 
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import MediaPicker from '@/components/admin/MediaPicker';
 import {
   BgMediaGroup,
   SurfaceGroup,
@@ -21,8 +20,16 @@ import {
   TextInput,
   Toggle,
   type EditorProps,
+  ShowToggle,
+  ImageField,
+  VideoField,
+  StylesGroup,
+  GridFields,
+  ProductCtaFields,
+  ProductIconStyleFields,
+  SvgIconField as KitSvgIconField,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type ElementStyle, type SectionBox, type TextEl } from '@/lib/about-sections';
+import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   EV_ICON_PRESETS,
@@ -99,58 +106,8 @@ const ICON_PREVIEW = 'lz-icon-preview';
 /* Shared controls                                                     */
 /* ------------------------------------------------------------------ */
 
-function ShowToggle({
-  hidden,
-  onChange,
-  label = 'Show this item',
-}: {
-  hidden?: boolean;
-  onChange: (hidden: boolean) => void;
-  label?: string;
-}) {
-  return (
-    <Field label="Visibility">
-      <Toggle label={label} checked={!hidden} onChange={(v) => onChange(!v)} />
-    </Field>
-  );
-}
 
-function ImageField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
-}
 
-function VideoField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return (
-    <MediaPicker
-      label={label}
-      value={value || ''}
-      onChange={onChange}
-      kinds={['video']}
-      allowUpload
-      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
-    />
-  );
-}
 
 function SvgIconField({
   label = 'Icon',
@@ -161,40 +118,7 @@ function SvgIconField({
   value?: string;
   onChange: (v: string) => void;
 }) {
-  const html = svgMarkup(value || '');
-  return (
-    <Field label={label}>
-      <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', marginBottom: '0.45rem' }}>
-        {html ? (
-          <span
-            className={ICON_PREVIEW}
-            style={{ width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ) : null}
-        <select
-          className="admin-input"
-          value=""
-          onChange={(e) => {
-            if (e.target.value) onChange(e.target.value);
-          }}
-        >
-          <option value="">Choose an icon preset…</option>
-          {EV_ICON_PRESETS.map((p) => (
-            <option key={p.label} value={p.svg}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <TextArea
-        label="SVG markup (24×24 inner shapes or full <svg>)"
-        value={value || ''}
-        onChange={onChange}
-        rows={2}
-      />
-    </Field>
-  );
+  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={EV_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
 }
 
 function BoxGroup({ value, onChange }: { value?: EvBox; onChange: (v: EvBox) => void }) {
@@ -333,99 +257,11 @@ function HeadGroup({ value, onChange }: { value?: EvHead; onChange: (v: EvHead) 
 }
 
 function CtaFields({ value, onChange }: { value?: EvCta; onChange: (v: EvCta) => void }) {
-  const c = value || {};
-  const set = (p: Partial<EvCta>) => onChange({ ...c, ...p });
-  return (
-    <>
-      <ShowToggle hidden={c.hidden} onChange={(hidden) => set({ hidden })} label="Show this button" />
-      <div className="admin-form-grid">
-        <TextInput label="Button label" value={c.label || ''} onChange={(label) => set({ label })} />
-        <TextInput label="Link (href)" value={c.href || ''} onChange={(href) => set({ href })} placeholder="#planner" />
-        <SelectInput
-          label="Button variant"
-          value={c.variant || 'primary'}
-          onChange={(variant) => set({ variant: variant === 'ghost' || variant === 'line' ? variant : 'primary' })}
-          options={[
-            { value: 'primary', label: 'Primary (filled)' },
-            { value: 'ghost', label: 'Ghost (light outline)' },
-            { value: 'line', label: 'Line (outline)' },
-          ]}
-        />
-        <Field label="New tab">
-          <Toggle
-            label="Open in a new tab (auto for http links)"
-            checked={!!c.newTab}
-            onChange={(newTab) => set({ newTab })}
-          />
-        </Field>
-      </div>
-      <StyleEditor
-        title="Button typography & style"
-        value={c.style}
-        onChange={(style: ElementStyle) => set({ style })}
-        allowHide={false}
-      />
-    </>
-  );
+  return <ProductCtaFields value={value} onChange={onChange} />;
 }
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */
-function StylesGroup<K extends string>({
-  title,
-  description = 'Font, desktop/mobile size, weight, color, spacing & box overrides for each element',
-  styles,
-  onChange,
-  keys,
-}: {
-  title: string;
-  description?: string;
-  styles?: Partial<Record<K, ElementStyle>>;
-  onChange: (next: Partial<Record<K, ElementStyle>>) => void;
-  keys: ReadonlyArray<readonly [K, string]>;
-}) {
-  return (
-    <Group title={title} description={description}>
-      {keys.map(([key, label]) => (
-        <StyleEditor
-          key={key}
-          title={label}
-          value={styles?.[key]}
-          onChange={(next) => onChange({ ...(styles || {}), [key]: next } as Partial<Record<K, ElementStyle>>)}
-        />
-      ))}
-    </Group>
-  );
-}
 
-function GridFields({
-  columns,
-  gap,
-  onColumns,
-  onGap,
-  columnsPlaceholder,
-  columnsLabel = 'Desktop columns',
-}: {
-  columns?: number;
-  gap?: string;
-  onColumns: (v: number | undefined) => void;
-  onGap?: (v: string) => void;
-  columnsPlaceholder?: string;
-  columnsLabel?: string;
-}) {
-  return (
-    <>
-      <NumberInput
-        label={columnsLabel}
-        value={columns}
-        onChange={onColumns}
-        min={1}
-        max={6}
-        placeholder={columnsPlaceholder}
-      />
-      {onGap ? <TextInput label="Grid gap" value={gap || ''} onChange={onGap} placeholder="e.g. 1.2rem" /> : null}
-    </>
-  );
-}
 
 function IconStyleFields({
   iconBg,
@@ -436,12 +272,7 @@ function IconStyleFields({
   iconColor?: string;
   onChange: (p: { iconBg?: string; iconColor?: string }) => void;
 }) {
-  return (
-    <>
-      <ColorInput label="Icon box background" value={iconBg || ''} onChange={(v) => onChange({ iconBg: v })} />
-      <ColorInput label="Icon color" value={iconColor || ''} onChange={(v) => onChange({ iconColor: v })} />
-    </>
-  );
+  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} onChange={onChange} />;
 }
 
 /** Title + body rows (scope boxes, deliverables, energy pillars). */

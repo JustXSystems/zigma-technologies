@@ -12,6 +12,7 @@ import {
   Group,
   HighlightEditor,
   IconEditor,
+  IconStyleFields,
   LinkListEditor,
   ListEditor,
   MediaItemsEditor,
@@ -313,7 +314,6 @@ function Ind101SubnavEditor({ content: c, onChange }: EditorProps<Ind101SubnavCo
 function Ind101StatsEditor({ content: c, onChange }: EditorProps<Ind101StatsContent>) {
   const set = (patch: Partial<Ind101StatsContent>) => onChange({ ...c, ...patch });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<Ind101StatsContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -368,10 +368,13 @@ function Ind101StatsEditor({ content: c, onChange }: EditorProps<Ind101StatsCont
         <div className="admin-form-grid">
           <ColorInput label="Default accent color" value={c.defaultColor} onChange={(defaultColor) => set({ defaultColor })} fallback="var(--cyan)" hint="Used by stats without their own color" />
           <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="" hint="Empty = same as the number" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIcon({ size })} placeholder="28px" />
-          <TextInput label="Icon opacity" value={is.opacity} onChange={(opacity) => setIcon({ opacity })} placeholder="0.9" />
-          <TextInput label="Icon stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="1.6" />
         </div>
+        <IconStyleFields
+          title="Stat icon style"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '28px', strokeWidth: '1.6' }}
+        />
         <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" />
       </Group>
@@ -394,7 +397,6 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
   const cs = c.cardStyle || {};
   const setCs = (patch: Partial<Ind101CategoryContent['cardStyle']>) => set({ cardStyle: { ...cs, ...patch } });
   const is = c.iconStyle || {};
-  const setIs = (patch: Partial<Ind101CategoryContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   const mode = m.mode || 'collage';
   return (
     <>
@@ -592,18 +594,11 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
         </CardStyleFields>
       </Group>
       <Group title="Card icon style">
-        <div className="admin-form-grid">
-          <TextInput label="Circle size" value={is.boxSize} onChange={(boxSize) => setIs({ boxSize })} placeholder="48px" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIs({ size })} placeholder="22px" />
-          <TextInput label="Corner radius" value={is.radius} onChange={(radius) => setIs({ radius })} placeholder="50%" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIs({ strokeWidth })} placeholder="1.6" />
-          <ColorInput label="Background" value={is.background} onChange={(background) => setIs({ background })} fallback="#FFFFFF" />
-          <ColorInput label="Hover background" value={is.hoverBackground} onChange={(hoverBackground) => setIs({ hoverBackground })} fallback="" hint="Empty = accent color" />
-          <ColorInput label="Hover icon color" value={is.hoverColor} onChange={(hoverColor) => setIs({ hoverColor })} fallback="#FFFFFF" />
-          <Field label="Hover">
-            <Toggle label="Pop and tilt the icon" checked={is.animate !== false} onChange={(animate) => setIs({ animate })} />
-          </Field>
-        </div>
+        <IconStyleFields
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ box: '48px', size: '22px', radius: '50%', background: '#FFFFFF', strokeWidth: '1.6' }}
+        />
       </Group>
       <Group title="Card text style">
         <div className="admin-form-grid">

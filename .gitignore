@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# local scratch / mock dumps
+/tmp-*/
+/.tmp-*/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

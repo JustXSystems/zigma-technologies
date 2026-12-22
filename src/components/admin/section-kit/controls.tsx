@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import MediaPicker from '@/components/admin/MediaPicker';
 import EditStyleButton from '@/components/admin/edit-style/EditStyleButton';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import {
   ColorInput,
   Field,
@@ -25,7 +25,6 @@ import {
   type IconEl,
   type ImageEl,
   type LinkItem,
-  type Orb,
   type PillsEl,
   type SectionBox,
   type TextEl,
@@ -495,44 +494,14 @@ export function CtaListEditor({ value, onChange }: { value: CtaButton[]; onChang
       addLabel="Button"
       create={() => ({ label: 'Send an Inquiry →', href: '/contact', variant: 'primary' })}
       itemTitle={(b) => b.label}
-      renderItem={(b, patch) => (
-        <>
-          <div className="admin-form-grid">
-            <TextInput label="Label" value={b.label} onChange={(label) => patch({ ...b, label })} />
-            <TextInput label="Link" value={b.href} onChange={(href) => patch({ ...b, href })} placeholder="/contact or tel:+91…" />
-            <SelectInput
-              label="Variant"
-              value={b.variant || 'primary'}
-              options={[
-                { value: 'primary', label: 'Primary (orange)' },
-                { value: 'ghost', label: 'Ghost (light outline)' },
-                { value: 'ghost-dark', label: 'Ghost dark (dark outline)' },
-              ]}
-              onChange={(variant) => patch({ ...b, variant: variant as CtaButton['variant'] })}
-            />
-          </div>
-          <StyleEditor title="Button style" value={b.style} onChange={(style) => patch({ ...b, style })} allowHide={false} />
-        </>
-      )}
+      renderItem={(b, patch) => <EditControlButton title={b.label || 'Button'} profile="button" value={b} onChange={patch} />}
     />
   );
 }
 
 export function ImageEditor({ value, onChange, label = 'Image' }: { value: ImageEl; onChange: (next: ImageEl) => void; label?: string }) {
   const img = value || { src: '' };
-  const set = (patch: Partial<ImageEl>) => onChange({ ...img, ...patch });
-  return (
-    <div>
-      <div style={{ marginBottom: '0.6rem' }}>
-        <Toggle label={`Show ${label.toLowerCase()}`} checked={!img.hidden} onChange={(v) => set({ hidden: !v })} />
-      </div>
-      <MediaPicker label={label} value={img.src || ''} onChange={(src) => set({ src })} kinds={['image', 'svg']} allowUpload />
-      <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-        <TextInput label="Alt text" value={img.alt} onChange={(alt) => set({ alt })} full />
-      </div>
-      <EditStyleButton title={`${label} appearance`} profile="image" value={img} onChange={onChange} allowHide={false} />
-    </div>
-  );
+  return <EditControlButton title={label} profile="image" value={img} onChange={onChange} />;
 }
 
 export function IconEditor({
@@ -549,9 +518,7 @@ export function IconEditor({
   previewClassName?: string;
 }) {
   const icon = value || {};
-  const set = (patch: Partial<IconEl>) => onChange({ ...icon, ...patch });
   const preview = svgMarkup(icon.svg);
-  const presetKey = presets.find((p) => p.svg === (icon.svg || '').trim())?.key || '';
   return (
     <div>
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
@@ -560,174 +527,14 @@ export function IconEditor({
           style={{ color: icon.color || '#FF6B1A', background: icon.background || undefined }}
           dangerouslySetInnerHTML={{ __html: preview }}
         />
-        <Toggle label={`Show ${label.toLowerCase()}`} checked={!icon.hidden} onChange={(v) => set({ hidden: !v })} />
       </div>
-      <div className="admin-form-grid">
-        <SelectInput
-          label="Preset icon"
-          value={presetKey}
-          options={[{ value: '', label: presetKey ? 'Custom' : 'Custom SVG…' }, ...presets.map((p) => ({ value: p.key, label: p.label }))]}
-          onChange={(key) => {
-            const preset = presets.find((p) => p.key === key);
-            if (preset) set({ svg: preset.svg });
-          }}
-        />
-        <SelectInput
-          label="Drawing mode"
-          value={icon.mode || ''}
-          options={[
-            { value: '', label: 'Outline (stroke)' },
-            { value: 'fill', label: 'Solid (fill)' },
-          ]}
-          onChange={(mode) => set({ mode: (mode || undefined) as IconEl['mode'] })}
-        />
-        <TextArea
-          label="SVG markup"
-          rows={3}
-          value={icon.svg}
-          onChange={(svg) => set({ svg })}
-          placeholder='<svg viewBox="0 0 24 24">…</svg> or inner <path d="…"/>'
-          hint="Paste a full <svg> or just shapes for a 24×24 box. Leave empty to use an uploaded file below."
-        />
-        <div className="full">
-          <MediaPicker label="…or SVG / image file" value={icon.src || ''} onChange={(src) => set({ src })} kinds={['svg', 'image']} allowUpload compact />
-        </div>
-      </div>
-      <EditStyleButton title={`${label} appearance`} profile="icon" value={icon} onChange={onChange} allowHide={false} />
+      <EditControlButton title={label} profile="icon" value={icon} onChange={onChange} iconPresets={presets} />
     </div>
   );
 }
 
 export function SectionBoxEditor({ value, onChange }: { value: SectionBox; onChange: (next: SectionBox) => void }) {
-  const b = value || {};
-  const set = (patch: Partial<SectionBox>) => onChange({ ...b, ...patch });
-  return (
-    <div>
-      <div className="admin-form-grid">
-        <SelectInput
-          label="Tone (muted text defaults)"
-          value={b.tone || ''}
-          options={[
-            { value: '', label: 'Default' },
-            { value: 'light', label: 'Light background' },
-            { value: 'dark', label: 'Dark background' },
-          ]}
-          onChange={(tone) => set({ tone: (tone || undefined) as SectionBox['tone'] })}
-        />
-        <ColorInput label="Background color" value={b.bgColor} onChange={(bgColor) => set({ bgColor })} />
-        <ColorInput label="Default text color" value={b.textColor} onChange={(textColor) => set({ textColor })} />
-        <TextInput label="Container max width" value={b.containerMaxWidth} onChange={(containerMaxWidth) => set({ containerMaxWidth })} placeholder="1600px" />
-        <TextArea
-          label="Gradient overlay (above image)"
-          rows={2}
-          value={b.bgGradient}
-          onChange={(bgGradient) => set({ bgGradient })}
-          placeholder="linear-gradient(90deg, rgba(10,22,40,0.94), rgba(10,22,40,0.15))"
-          hint="Comma-separate multiple gradients."
-        />
-        <div className="full">
-          <MediaPicker label="Background image" value={b.bgImage || ''} onChange={(bgImage) => set({ bgImage })} kinds={['image', 'svg']} allowUpload />
-        </div>
-        <div className="full">
-          <MediaPicker
-            label="Background video (optional, muted loop)"
-            value={b.bgVideo || ''}
-            onChange={(bgVideo) => set({ bgVideo })}
-            kinds={['video']}
-            allowUpload
-          />
-          <p className="az-admin-hint">
-            Plays behind the content, covering the section. The background image is used as the poster and the gradient overlay is
-            drawn on top of the video.
-          </p>
-        </div>
-        <TextInput label="Image position" value={b.bgPosition} onChange={(bgPosition) => set({ bgPosition })} placeholder="center 30%" />
-        <SelectInput
-          label="Image size"
-          value={b.bgSize || ''}
-          options={[
-            { value: '', label: 'Default (cover)' },
-            { value: 'cover', label: 'Cover' },
-            { value: 'contain', label: 'Contain' },
-            { value: 'auto', label: 'Original' },
-          ]}
-          onChange={(bgSize) => set({ bgSize })}
-        />
-        <SelectInput
-          label="Image repeat"
-          value={b.bgRepeat || ''}
-          options={[
-            { value: '', label: 'Default (no-repeat)' },
-            { value: 'no-repeat', label: 'No repeat' },
-            { value: 'repeat', label: 'Repeat' },
-            { value: 'repeat-x', label: 'Repeat X' },
-            { value: 'repeat-y', label: 'Repeat Y' },
-          ]}
-          onChange={(bgRepeat) => set({ bgRepeat })}
-        />
-        <TextInput label="Padding top" value={b.paddingTop} onChange={(paddingTop) => set({ paddingTop })} placeholder="design default" />
-        <TextInput label="Padding bottom" value={b.paddingBottom} onChange={(paddingBottom) => set({ paddingBottom })} placeholder="design default" />
-        <TextInput
-          label="Padding top (phone)"
-          value={b.paddingTopMobile}
-          onChange={(paddingTopMobile) => set({ paddingTopMobile })}
-          placeholder="≤760px design default"
-        />
-        <TextInput
-          label="Padding bottom (phone)"
-          value={b.paddingBottomMobile}
-          onChange={(paddingBottomMobile) => set({ paddingBottomMobile })}
-          placeholder="≤760px design default"
-        />
-        <TextInput
-          label="Image position (phone)"
-          value={b.bgPositionMobile}
-          onChange={(bgPositionMobile) => set({ bgPositionMobile })}
-          placeholder="e.g. 70% center"
-        />
-        <TextInput label="Border top" value={b.borderTop} onChange={(borderTop) => set({ borderTop })} placeholder="1px solid rgba(255,255,255,0.06)" />
-        <TextInput label="Border bottom" value={b.borderBottom} onChange={(borderBottom) => set({ borderBottom })} />
-        <SelectInput
-          label="Grid pattern"
-          value={b.pattern || ''}
-          options={[
-            { value: '', label: 'None' },
-            { value: 'grid', label: 'Grid lines' },
-            { value: 'grid-fade', label: 'Grid lines (faded top-left)' },
-            { value: 'grid-fade-top', label: 'Grid lines (faded top-center)' },
-          ]}
-          onChange={(pattern) => set({ pattern: (pattern || undefined) as SectionBox['pattern'] })}
-        />
-        <ColorInput label="Pattern line color" value={b.patternColor} onChange={(patternColor) => set({ patternColor })} fallback="" />
-        <TextInput label="Pattern cell size" value={b.patternSize} onChange={(patternSize) => set({ patternSize })} placeholder="64px" />
-      </div>
-      <div style={{ marginTop: '0.8rem' }}>
-        <ListEditor<Orb>
-          label="Glow orbs"
-          items={b.orbs || []}
-          onChange={(orbs) => set({ orbs })}
-          addLabel="Orb"
-          create={() => ({ color: '#FF6B1A', size: '400px', top: '-160px', right: '-100px', opacity: '0.22' })}
-          itemTitle={(o) => `${o.color} · ${o.size}`}
-          renderItem={(o, patch) => (
-            <div className="admin-form-grid">
-              <ColorInput label="Color" value={o.color} onChange={(color) => patch({ ...o, color })} />
-              <TextInput label="Size" value={o.size} onChange={(size) => patch({ ...o, size })} placeholder="400px" />
-              <TextInput label="Top" value={o.top} onChange={(top) => patch({ ...o, top })} placeholder="-160px" />
-              <TextInput label="Right" value={o.right} onChange={(right) => patch({ ...o, right })} />
-              <TextInput label="Bottom" value={o.bottom} onChange={(bottom) => patch({ ...o, bottom })} />
-              <TextInput label="Left" value={o.left} onChange={(left) => patch({ ...o, left })} placeholder="8%" />
-              <TextInput label="Opacity" value={o.opacity} onChange={(opacity) => patch({ ...o, opacity })} placeholder="0.28" />
-              <TextInput label="Blur" value={o.blur} onChange={(blur) => patch({ ...o, blur })} placeholder="90px" />
-              <Field label="Motion">
-                <Toggle label="Slow drift animation" checked={Boolean(o.drift)} onChange={(drift) => patch({ ...o, drift: drift || undefined })} />
-              </Field>
-            </div>
-          )}
-        />
-      </div>
-    </div>
-  );
+  return <EditControlButton title="Section background & spacing" profile="box" value={value || {}} onChange={onChange} />;
 }
 
 /** Eyebrow + heading + subtitle block shared by every section; `highlight` adds the gradient-word editor. */

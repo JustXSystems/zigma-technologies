@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import MediaPicker from '@/components/admin/MediaPicker';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
   BgMediaGroup,
@@ -23,8 +22,12 @@ import {
   TextInput,
   Toggle,
   type EditorProps,
+  ShowToggle,
+  ImageField,
+  VideoField,
+  SvgIconField as KitSvgIconField,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
+import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   SOLAR_ALL_ICON_PRESETS,
@@ -83,61 +86,20 @@ const ICON_PREVIEW = 'lz-icon-preview';
 /* Shared controls                                                     */
 /* ------------------------------------------------------------------ */
 
-function ShowToggle({ hidden, onChange, label = 'Show this item' }: { hidden?: boolean; onChange: (hidden: boolean) => void; label?: string }) {
-  return (
-    <Field label="Visibility">
-      <Toggle label={label} checked={!hidden} onChange={(v) => onChange(!v)} />
-    </Field>
-  );
-}
 
-function ImageField({ label, value, onChange, hint }: { label: string; value?: string; onChange: (v: string) => void; hint?: string }) {
-  return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
-}
 
-function VideoField({ label, value, onChange, hint }: { label: string; value?: string; onChange: (v: string) => void; hint?: string }) {
-  return (
-    <MediaPicker
-      label={label}
-      value={value || ''}
-      onChange={onChange}
-      kinds={['video']}
-      allowUpload
-      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
-    />
-  );
-}
 
 /** Icon given as inner SVG shapes (24×24) or a full <svg>, with preset picker + live preview. */
-function SvgIconField({ label = 'Icon', value, onChange }: { label?: string; value?: string; onChange: (v: string) => void }) {
-  const preview = svgMarkup(value);
-  const presetKey = SOLAR_ALL_ICON_PRESETS.find((p) => p.svg === (value || '').trim())?.key || '';
-  return (
-    <div>
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '0.6rem' }}>
-        <div className={`az-admin-icon-preview ${ICON_PREVIEW}`} style={{ color: '#FF6B1A' }} dangerouslySetInnerHTML={{ __html: preview }} />
-        <div className="admin-form-grid" style={{ flex: 1 }}>
-          <SelectInput
-            label={`${label} preset`}
-            value={presetKey}
-            options={[{ value: '', label: presetKey ? 'Custom' : 'Custom SVG…' }, ...SOLAR_ALL_ICON_PRESETS.map((p) => ({ value: p.key, label: p.label }))]}
-            onChange={(key) => {
-              const preset = SOLAR_ALL_ICON_PRESETS.find((p) => p.key === key);
-              if (preset) onChange(preset.svg);
-            }}
-          />
-        </div>
-      </div>
-      <TextArea
-        label={`${label} SVG markup`}
-        rows={3}
-        value={value}
-        onChange={onChange}
-        placeholder='<svg viewBox="0 0 24 24">…</svg> or inner <path d="…"/>'
-        hint="Paste a full <svg> or just the shapes for a 24×24 box."
-      />
-    </div>
-  );
+function SvgIconField({
+  label = 'Icon',
+  value,
+  onChange,
+}: {
+  label?: string;
+  value?: string;
+  onChange: (v: string) => void;
+}) {
+  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={SOLAR_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
 }
 
 const EYEBROW_TONES = [

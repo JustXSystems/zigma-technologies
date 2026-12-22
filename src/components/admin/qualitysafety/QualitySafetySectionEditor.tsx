@@ -13,6 +13,7 @@ import {
   Group,
   HighlightEditor,
   IconEditor,
+  IconStyleFields,
   LinkListEditor,
   ListEditor,
   MediaItemsEditor,
@@ -166,7 +167,6 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
 function QsStatsEditor({ content: c, onChange }: EditorProps<QsStatsContent>) {
   const set = (patch: Partial<QsStatsContent>) => onChange({ ...c, ...patch });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<QsStatsContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -212,10 +212,13 @@ function QsStatsEditor({ content: c, onChange }: EditorProps<QsStatsContent>) {
       <Group title="Number, label & icon style">
         <div className="admin-form-grid">
           <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" hint="Empty = same as the number" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIcon({ size })} placeholder="24px" />
-          <ColorInput label="Icon color" value={is.color} onChange={(color) => setIcon({ color })} fallback="var(--orange)" />
-          <TextInput label="Icon stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="1.8" />
         </div>
+        <IconStyleFields
+          title="Stat icon style"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '24px', color: 'var(--orange)', strokeWidth: '1.8' }}
+        />
         <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" />
       </Group>
@@ -238,7 +241,6 @@ function QsQualityEditor({ content: c, onChange }: EditorProps<QsQualityContent>
   const cs = c.cardStyle || {};
   const setCs = (patch: Partial<QsQualityContent['cardStyle']>) => set({ cardStyle: { ...cs, ...patch } });
   const is = c.iconStyle || {};
-  const setIs = (patch: Partial<QsQualityContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -357,13 +359,11 @@ function QsQualityEditor({ content: c, onChange }: EditorProps<QsQualityContent>
         </CardStyleFields>
       </Group>
       <Group title="Step icon style" description="Only used by steps with an icon">
-        <div className="admin-form-grid">
-          <TextInput label="Box size" value={is.boxSize} onChange={(boxSize) => setIs({ boxSize })} placeholder="40px" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIs({ size })} placeholder="20px" />
-          <TextInput label="Corner radius" value={is.radius} onChange={(radius) => setIs({ radius })} placeholder="10px" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIs({ strokeWidth })} placeholder="1.8" />
-          <ColorInput label="Box background" value={is.background} onChange={(background) => setIs({ background })} fallback="" hint="Empty = light tint of the accent" />
-        </div>
+        <IconStyleFields
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ box: '40px', size: '20px', radius: '10px', strokeWidth: '1.8', background: 'Empty = light tint of the accent' }}
+        />
       </Group>
       <Group title="Step text styles">
         <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.85rem (mono)" />
@@ -385,7 +385,6 @@ function QsSafetyEditor({ content: c, onChange }: EditorProps<QsSafetyContent>) 
   const cs = c.cardStyle || {};
   const setCs = (patch: Partial<QsSafetyContent['cardStyle']>) => set({ cardStyle: { ...cs, ...patch } });
   const is = c.iconStyle || {};
-  const setIs = (patch: Partial<QsSafetyContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -473,17 +472,11 @@ function QsSafetyEditor({ content: c, onChange }: EditorProps<QsSafetyContent>) 
         </CardStyleFields>
       </Group>
       <Group title="Card icon style" description="Per-card icon settings override these">
-        <div className="admin-form-grid">
-          <TextInput label="Box size" value={is.boxSize} onChange={(boxSize) => setIs({ boxSize })} placeholder="52px" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIs({ size })} placeholder="26px" />
-          <TextInput label="Corner radius" value={is.radius} onChange={(radius) => setIs({ radius })} placeholder="14px" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIs({ strokeWidth })} placeholder="1.8" />
-          <ColorInput label="Box background" value={is.background} onChange={(background) => setIs({ background })} fallback="#FFFFFF" />
-          <TextInput label="Box border" value={is.border} onChange={(border) => setIs({ border })} placeholder="1px solid rgba(60,110,170,0.18)" />
-          <Field label="Hover">
-            <Toggle label="Fill the box with the accent color" checked={Boolean(is.hoverFill)} onChange={(hoverFill) => setIs({ hoverFill })} />
-          </Field>
-        </div>
+        <IconStyleFields
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ box: '52px', size: '26px', radius: '14px', strokeWidth: '1.8', background: '#FFFFFF' }}
+        />
       </Group>
       <Group title="Card text styles">
         <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" />
@@ -683,7 +676,6 @@ function QsCommitEditor({ content: c, onChange }: EditorProps<QsCommitContent>) 
   const st = c.itemStyle || {};
   const setSt = (patch: Partial<QsCommitContent['itemStyle']>) => set({ itemStyle: { ...st, ...patch } });
   const is = c.iconStyle || {};
-  const setIs = (patch: Partial<QsCommitContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -754,11 +746,12 @@ function QsCommitEditor({ content: c, onChange }: EditorProps<QsCommitContent>) 
         </CardStyleFields>
       </Group>
       <Group title="Item icon & text styles">
-        <div className="admin-form-grid">
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIs({ size })} placeholder="24px" />
-          <ColorInput label="Icon color" value={is.color} onChange={(color) => setIs({ color })} fallback="var(--green)" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIs({ strokeWidth })} placeholder="1.8" />
-        </div>
+        <IconStyleFields
+          title="Item icon style"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '24px', color: 'var(--green)', strokeWidth: '1.8' }}
+        />
         <StyleEditor title="Item title style" value={c.itemTitleStyle} onChange={(itemTitleStyle) => set({ itemTitleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
         <StyleEditor title="Item text style" value={c.itemBodyStyle} onChange={(itemBodyStyle) => set({ itemBodyStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
       </Group>

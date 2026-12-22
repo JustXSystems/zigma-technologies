@@ -2,6 +2,7 @@
 
 import {
   AlignButtons,
+  CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -299,15 +300,15 @@ function Pj101ProjectsEditor({ content: c, onChange }: EditorProps<Pj101Projects
         </div>
       </Group>
       <Group title="Card style">
-        <div className="admin-form-grid">
-          <TextInput label="Background" value={card.background} onChange={(background) => setCard({ background })} placeholder="#FFFFFF" />
-          <TextInput label="Border" value={card.border} onChange={(border) => setCard({ border })} placeholder="1px solid var(--gray-200)" />
-          <TextInput label="Radius" value={card.radius} onChange={(radius) => setCard({ radius })} placeholder="18px" />
+        <CardStyleFields
+          value={card}
+          onChange={setCard}
+          placeholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '18px', padding: 'Design default', shadow: '0 10px 26px -14px rgba(15,31,61,0.25)' }}
+        >
           <TextInput label="Padding top" value={card.paddingTop} onChange={(paddingTop) => setCard({ paddingTop })} placeholder="1.9rem" />
           <TextInput label="Padding left / right" value={card.paddingX} onChange={(paddingX) => setCard({ paddingX })} placeholder="1.8rem" />
           <TextInput label="Padding bottom" value={card.paddingBottom} onChange={(paddingBottom) => setCard({ paddingBottom })} placeholder="1.7rem" />
           <TextInput label="Space between rows" value={card.gap} onChange={(gap) => setCard({ gap })} placeholder="1rem" />
-          <TextInput label="Shadow" value={card.shadow} onChange={(shadow) => setCard({ shadow })} placeholder="0 10px 26px -14px rgba(15,31,61,0.25)" />
           <TextInput label="Hover shadow" value={card.hoverShadow} onChange={(hoverShadow) => setCard({ hoverShadow })} placeholder="0 26px 44px -18px rgba(15,31,61,0.38)" />
           <TextInput label="Top bar height (cards without photo)" value={card.barHeight} onChange={(barHeight) => setCard({ barHeight })} placeholder="5px" />
           <TextInput label="Photo aspect ratio" value={card.mediaAspect} onChange={(mediaAspect) => setCard({ mediaAspect })} placeholder="16/10" />
@@ -316,7 +317,7 @@ function Pj101ProjectsEditor({ content: c, onChange }: EditorProps<Pj101Projects
             <Toggle label="Lift card on hover" checked={card.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
             <Toggle label="Zoom photo on hover" checked={card.mediaZoom !== false} onChange={(mediaZoom) => setCard({ mediaZoom })} />
           </Field>
-        </div>
+        </CardStyleFields>
         <StyleEditor title="Category tag style" value={card.tagStyle} onChange={(tagStyle) => setCard({ tagStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" />
         <StyleEditor title="Capacity style" value={card.capacityStyle} onChange={(capacityStyle) => setCard({ capacityStyle })} allowHide={false} fontSizePlaceholder="2.1rem" />
         <StyleEditor title="Title style" value={card.titleStyle} onChange={(titleStyle) => setCard({ titleStyle })} allowHide={false} fontSizePlaceholder="1.28rem" />
@@ -494,19 +495,24 @@ function Pj101OngoingEditor({ content: c, onChange }: EditorProps<Pj101OngoingCo
         </div>
       </Group>
       <Group title="Card style">
-        <div className="admin-form-grid">
-          <TextInput label="Background" value={card.background} onChange={(background) => setCard({ background })} placeholder="linear-gradient(180deg,#FFFFFF,var(--gray-100))" />
-          <TextInput label="Border" value={card.border} onChange={(border) => setCard({ border })} placeholder="1px solid var(--gray-200)" />
-          <TextInput label="Radius" value={card.radius} onChange={(radius) => setCard({ radius })} placeholder="18px" />
-          <TextInput label="Padding" value={card.padding} onChange={(padding) => setCard({ padding })} placeholder="1.8rem 1.8rem 2rem" />
-          <TextInput label="Shadow" value={card.shadow} onChange={(shadow) => setCard({ shadow })} placeholder="0 14px 30px -16px rgba(10,70,160,0.35)" />
+        <CardStyleFields
+          value={card}
+          onChange={setCard}
+          placeholders={{
+            background: 'linear-gradient(180deg,#FFFFFF,var(--gray-100))',
+            border: '1px solid var(--gray-200)',
+            radius: '18px',
+            padding: '1.8rem 1.8rem 2rem',
+            shadow: '0 14px 30px -16px rgba(10,70,160,0.35)',
+          }}
+        >
           <TextInput label="Hover shadow" value={card.hoverShadow} onChange={(hoverShadow) => setCard({ hoverShadow })} placeholder="0 28px 46px -18px rgba(10,91,184,0.5)" />
           <TextInput label="Thumbnail width" value={card.thumbWidth} onChange={(thumbWidth) => setCard({ thumbWidth })} placeholder="96px" />
           <TextInput label="Thumbnail height" value={card.thumbHeight} onChange={(thumbHeight) => setCard({ thumbHeight })} placeholder="72px" />
           <Field label="Hover">
             <Toggle label="Lift card on hover" checked={card.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
           </Field>
-        </div>
+        </CardStyleFields>
         <StyleEditor title="Status pill style" value={card.statusStyle} onChange={(statusStyle) => setCard({ statusStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" />
         <StyleEditor title="Category pill style" value={card.categoryStyle} onChange={(categoryStyle) => setCard({ categoryStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" />
         <StyleEditor title="Title style" value={card.titleStyle} onChange={(titleStyle) => setCard({ titleStyle })} allowHide={false} fontSizePlaceholder="1.35rem" />

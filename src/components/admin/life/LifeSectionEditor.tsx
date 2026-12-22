@@ -3,6 +3,7 @@
 import {
   AlignButtons,
   BgMediaGroup,
+  CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -11,6 +12,7 @@ import {
   Group,
   HighlightEditor,
   IconEditor,
+  IconStyleFields,
   ImageEditor,
   LinkListEditor,
   ListEditor,
@@ -29,6 +31,7 @@ import {
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
 import {
   LIFE_ALL_ICON_PRESETS,
@@ -196,7 +199,6 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
 function LifeStatsEditor({ content: c, onChange }: EditorProps<LifeStatsContent>) {
   const set = (patch: Partial<LifeStatsContent>) => onChange({ ...c, ...patch });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<LifeStatsContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -248,19 +250,21 @@ function LifeStatsEditor({ content: c, onChange }: EditorProps<LifeStatsContent>
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.6rem" />
       </Group>
       <Group title="Icon style (all stats)" description="Per-stat icon settings override these">
-        <Toggle label="Show icons" checked={!is.hidden} onChange={(v) => setIcon({ hidden: !v })} />
-        <div className="admin-form-grid">
-          <TextInput label="Circle size" value={is.boxSize} onChange={(boxSize) => setIcon({ boxSize })} placeholder="28px" />
-          <TextInput label="Inner padding" value={is.padding} onChange={(padding) => setIcon({ padding })} placeholder="7px" />
-          <ColorInput label="Icon color" value={is.color} onChange={(color) => setIcon({ color })} fallback="var(--cyan)" />
-          <ColorInput label="Background" value={is.background} onChange={(background) => setIcon({ background })} fallback="" />
-          <TextInput label="Border" value={is.border} onChange={(border) => setIcon({ border })} placeholder="1px solid rgba(0,212,255,0.25)" />
-          <TextInput label="Radius" value={is.radius} onChange={(radius) => setIcon({ radius })} placeholder="50%" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="1.4" />
-          <ColorInput label="Hover icon color" value={is.hoverColor} onChange={(hoverColor) => setIcon({ hoverColor })} fallback="var(--orange)" />
-          <ColorInput label="Hover background" value={is.hoverBackground} onChange={(hoverBackground) => setIcon({ hoverBackground })} fallback="" />
-          <ColorInput label="Hover border color" value={is.hoverBorderColor} onChange={(hoverBorderColor) => setIcon({ hoverBorderColor })} fallback="" />
-        </div>
+        <EditControlButton
+          title="Stat icon style"
+          profile="iconStyle"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{
+            boxSize: '28px',
+            padding: '7px',
+            color: 'var(--cyan)',
+            border: '1px solid rgba(0,212,255,0.25)',
+            radius: '50%',
+            strokeWidth: '1.4',
+            hoverColor: 'var(--orange)',
+          }}
+        />
       </Group>
     </>
   );
@@ -331,18 +335,17 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
         </div>
       </Group>
       <Group title="Card style">
-        <div className="admin-form-grid">
-          <TextInput
-            label="Background"
-            value={cs.background}
-            onChange={(background) => setCard({ background })}
-            placeholder="linear-gradient(160deg,#18335F 0%,#0F1F3D 100%)"
-            full
-          />
-          <TextInput label="Border" value={cs.border} onChange={(border) => setCard({ border })} placeholder="1px solid rgba(255,255,255,0.08)" />
-          <TextInput label="Radius" value={cs.radius} onChange={(radius) => setCard({ radius })} placeholder="16px" />
-          <TextInput label="Padding" value={cs.padding} onChange={(padding) => setCard({ padding })} placeholder="1.8rem 1.6rem" />
-          <TextInput label="Shadow" value={cs.shadow} onChange={(shadow) => setCard({ shadow })} placeholder="0 18px 36px -20px rgba(10,22,40,0.55)" />
+        <CardStyleFields
+          value={cs}
+          onChange={setCard}
+          placeholders={{
+            background: 'linear-gradient(160deg,#18335F 0%,#0F1F3D 100%)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            radius: '16px',
+            padding: '1.8rem 1.6rem',
+            shadow: '0 18px 36px -20px rgba(10,22,40,0.55)',
+          }}
+        >
           <AlignButtons
             label="Text align"
             value={cs.textAlign}
@@ -357,7 +360,7 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
           </Field>
           <TextInput label="Accent bar width" value={bar.width} onChange={(width) => setCard({ accentBar: { ...bar, width } })} placeholder="2.4rem" />
           <TextInput label="Accent bar height" value={bar.height} onChange={(height) => setCard({ accentBar: { ...bar, height } })} placeholder="3px" />
-        </div>
+        </CardStyleFields>
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / body styles override these">
         <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.78rem" />
@@ -377,7 +380,6 @@ function LifeRolesEditor({ content: c, onChange }: EditorProps<LifeRolesContent>
   const cs = c.cardStyle || {};
   const setCard = (patch: Partial<LifeRolesContent['cardStyle']>) => set({ cardStyle: { ...cs, ...patch } });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<LifeRolesContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -425,31 +427,29 @@ function LifeRolesEditor({ content: c, onChange }: EditorProps<LifeRolesContent>
         </div>
       </Group>
       <Group title="Card style">
-        <div className="admin-form-grid">
-          <ColorInput label="Background" value={cs.background} onChange={(background) => setCard({ background })} fallback="" hint="Default: frosted white on light, glass on dark" />
-          <ColorInput label="Hover background" value={cs.hoverBackground} onChange={(hoverBackground) => setCard({ hoverBackground })} fallback="#FFFFFF" />
-          <TextInput label="Border" value={cs.border} onChange={(border) => setCard({ border })} placeholder="1px solid rgba(60,110,170,0.18)" />
-          <TextInput label="Radius" value={cs.radius} onChange={(radius) => setCard({ radius })} placeholder="14px" />
-          <TextInput label="Padding" value={cs.padding} onChange={(padding) => setCard({ padding })} placeholder="1.5rem" />
-          <TextInput label="Shadow" value={cs.shadow} onChange={(shadow) => setCard({ shadow })} placeholder="0 14px 30px -22px rgba(30,70,120,0.35)" />
+        <CardStyleFields
+          value={cs}
+          onChange={setCard}
+          placeholders={{
+            background: 'Default: frosted white on light, glass on dark',
+            border: '1px solid rgba(60,110,170,0.18)',
+            radius: '14px',
+            padding: '1.5rem',
+            shadow: '0 14px 30px -22px rgba(30,70,120,0.35)',
+          }}
+        >
           <Field label="Hover">
             <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
             <Toggle label="Accent line on hover" checked={cs.topBar !== false} onChange={(topBar) => setCard({ topBar })} />
           </Field>
-        </div>
+        </CardStyleFields>
       </Group>
       <Group title="Icon box style (all roles)" description="Per-role icon settings override these">
-        <div className="admin-form-grid">
-          <TextInput label="Box size" value={is.boxSize} onChange={(boxSize) => setIcon({ boxSize })} placeholder="64px" />
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIcon({ size })} placeholder="40px" />
-          <TextInput label="Box radius" value={is.radius} onChange={(radius) => setIcon({ radius })} placeholder="16px" />
-          <ColorInput label="Box background" value={is.background} onChange={(background) => setIcon({ background })} fallback="#FFFFFF" />
-          <TextInput label="Box border" value={is.border} onChange={(border) => setIcon({ border })} placeholder="1px solid rgba(60,110,170,0.18)" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="2.2" />
-          <Field label="Glow">
-            <Toggle label="Inner accent glow" checked={is.glow !== false} onChange={(glow) => setIcon({ glow })} />
-          </Field>
-        </div>
+        <IconStyleFields
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ box: '64px', size: '40px', radius: '16px', background: '#FFFFFF', strokeWidth: '2.2' }}
+        />
       </Group>
       <Group title="Text styles (all roles)">
         <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />

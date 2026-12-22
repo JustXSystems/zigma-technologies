@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import MediaPicker from '@/components/admin/MediaPicker';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
   AlignButtons,
@@ -96,14 +97,6 @@ function sharedHeroBgStatus(c: HomeHeroContent): string {
 
 const ICON_PREVIEW = 'lz-icon-preview';
 
-const CTA_VARIANTS: Array<{ value: HomeCtaVariant; label: string }> = [
-  { value: 'primary', label: 'Primary (orange)' },
-  { value: 'ghost', label: 'Ghost (light outline)' },
-  { value: 'ghost-dark', label: 'Ghost dark (dark outline)' },
-  { value: 'accent', label: 'Hero accent (slide accent color)' },
-  { value: 'outline-cyan', label: 'Rounded outline (cyan pill)' },
-];
-
 /* ------------------------------------------------------------------ */
 /* Shared editors                                                      */
 /* ------------------------------------------------------------------ */
@@ -111,7 +104,6 @@ const CTA_VARIANTS: Array<{ value: HomeCtaVariant; label: string }> = [
 function HomeCtaListEditor({
   value,
   onChange,
-  slots,
   defaultVariant = 'primary',
 }: {
   value: HomeCta[];
@@ -131,42 +123,7 @@ function HomeCtaListEditor({
         create={() => ({ label: 'Send an Inquiry →', href: '/contact', variant: defaultVariant })}
         itemTitle={(b) => `${b.hidden ? '[hidden] ' : ''}${b.label || 'Button'}`}
         renderItem={(b, patch) => (
-          <>
-            <div className="admin-form-grid">
-              <div className="full">
-                <Toggle label="Show this button" checked={!b.hidden} onChange={(v) => patch({ ...b, hidden: !v || undefined })} />
-              </div>
-              <TextInput label="Label" value={b.label} onChange={(label) => patch({ ...b, label })} />
-              <TextInput label="Link" value={b.href} onChange={(href) => patch({ ...b, href })} placeholder="/contact, #why or tel:+91…" />
-              <SelectInput
-                label="Variant"
-                value={b.variant || defaultVariant}
-                options={CTA_VARIANTS}
-                onChange={(variant) => patch({ ...b, variant })}
-              />
-              <SelectInput
-                label="Size"
-                value={b.size || ''}
-                options={[
-                  { value: '', label: 'Default' },
-                  { value: 'sm', label: 'Small' },
-                ]}
-                onChange={(size) => patch({ ...b, size: (size || undefined) as HomeCta['size'] })}
-              />
-              {slots ? (
-                <AlignButtons
-                  label="Slot in the row"
-                  value={b.position}
-                  onChange={(position) => patch({ ...b, position: (position || undefined) as HomeCta['position'] })}
-                />
-              ) : null}
-              <Field label="Behaviour">
-                <Toggle label="Lift + glow on hover" checked={Boolean(b.lift)} onChange={(lift) => patch({ ...b, lift: lift || undefined })} />
-                <Toggle label="Open in a new tab" checked={Boolean(b.newTab)} onChange={(newTab) => patch({ ...b, newTab: newTab || undefined })} />
-              </Field>
-            </div>
-            <StyleEditor title="Button style" value={b.style} onChange={(style) => patch({ ...b, style })} allowHide={false} />
-          </>
+          <EditControlButton title={b.label || 'Button'} profile="homeButton" value={b} onChange={patch} />
         )}
       />
     </>
@@ -831,7 +788,6 @@ function HomeEcoEditor({ content: c, onChange }: EditorProps<HomeEcoContent>) {
 function HomeStatsEditor({ content: c, onChange }: EditorProps<HomeStatsContent>) {
   const set = (patch: Partial<HomeStatsContent>) => onChange({ ...c, ...patch });
   const is = c.iconStyle || {};
-  const setIcon = (patch: Partial<HomeStatsContent['iconStyle']>) => set({ iconStyle: { ...is, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -882,16 +838,13 @@ function HomeStatsEditor({ content: c, onChange }: EditorProps<HomeStatsContent>
         <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" />
         <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} />
-        <div className="admin-form-grid">
-          <Field label="Icons">
-            <Toggle label="Show icons" checked={!is.hidden} onChange={(on) => setIcon({ hidden: !on })} />
-          </Field>
-          <TextInput label="Icon size" value={is.size} onChange={(size) => setIcon({ size })} placeholder="26px" />
-          <ColorInput label="Icon color" value={is.color} onChange={(color) => setIcon({ color })} fallback="var(--cyan)" />
-          <ColorInput label="Icon hover color" value={is.hoverColor} onChange={(hoverColor) => setIcon({ hoverColor })} fallback="var(--orange)" />
-          <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => setIcon({ strokeWidth })} placeholder="1.4" />
-          <TextInput label="Opacity" value={is.opacity} onChange={(opacity) => setIcon({ opacity })} placeholder="0.85" />
-        </div>
+        <EditControlButton
+          title="Stat icon style"
+          profile="iconStyle"
+          value={is}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '26px', color: 'var(--cyan)', hoverColor: 'var(--orange)', strokeWidth: '1.4', opacity: '0.85' }}
+        />
       </Group>
     </>
   );
@@ -1075,16 +1028,8 @@ function HomeSplitEditor({ content: c, onChange }: EditorProps<HomeSplitContent>
             <Toggle label="Lift on hover" checked={fc.hoverLift !== false} onChange={(hoverLift) => set({ featCardStyle: { ...fc, hoverLift } })} />
           </Field>
         </CardStyleFields>
-        <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-          <Field label="Icons">
-            <Toggle label="Show icons" checked={!fi.hidden} onChange={(on) => setFi({ hidden: !on })} />
-          </Field>
-          <TextInput label="Icon box size" value={fi.boxSize} onChange={(boxSize) => setFi({ boxSize })} placeholder="Design default" />
-          <TextInput label="Icon size" value={fi.size} onChange={(size) => setFi({ size })} placeholder="Design default" />
-          <ColorInput label="Icon color" value={fi.color} onChange={(color) => setFi({ color })} fallback="" />
-          <ColorInput label="Icon box background" value={fi.background} onChange={(background) => setFi({ background })} fallback="" />
-          <TextInput label="Icon box radius" value={fi.radius} onChange={(radius) => setFi({ radius })} placeholder="Design default" />
-          <TextInput label="Stroke width" value={fi.strokeWidth} onChange={(strokeWidth) => setFi({ strokeWidth })} placeholder="1.6" />
+        <div style={{ marginTop: '0.6rem' }}>
+          <EditControlButton title="Feature icon style" profile="iconStyle" value={fi} onChange={setFi} />
         </div>
         <StyleEditor title="Feature title style" value={c.featTitleStyle} onChange={(featTitleStyle) => set({ featTitleStyle })} allowHide={false} />
         <StyleEditor title="Feature body style" value={c.featBodyStyle} onChange={(featBodyStyle) => set({ featBodyStyle })} allowHide={false} />
@@ -1287,7 +1232,6 @@ function HomeIndustriesEditor({ content: c, onChange }: EditorProps<HomeIndustri
   const it = c.itemStyle || {};
   const setIt = (patch: Partial<HomeIndustriesContent['itemStyle']>) => set({ itemStyle: { ...it, ...patch } });
   const ic = c.iconStyle || {};
-  const setIc = (patch: Partial<HomeIndustriesContent['iconStyle']>) => set({ iconStyle: { ...ic, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -1368,13 +1312,14 @@ function HomeIndustriesEditor({ content: c, onChange }: EditorProps<HomeIndustri
           <TextInput label="Padding" value={it.padding} onChange={(padding) => setIt({ padding })} placeholder="Design default" />
           <TextInput label="Min width (marquee)" value={it.minWidth} onChange={(minWidth) => setIt({ minWidth })} placeholder="11.5rem" />
           <TextInput label="Max width (marquee)" value={it.maxWidth} onChange={(maxWidth) => setIt({ maxWidth })} placeholder="16rem" />
-          <Field label="Icons">
-            <Toggle label="Show icons" checked={!ic.hidden} onChange={(on) => setIc({ hidden: !on })} />
-          </Field>
-          <TextInput label="Icon size" value={ic.size} onChange={(size) => setIc({ size })} placeholder="26px marquee / 32px grid" />
-          <ColorInput label="Icon color" value={ic.color} onChange={(color) => setIc({ color })} fallback="" />
-          <TextInput label="Icon stroke width" value={ic.strokeWidth} onChange={(strokeWidth) => setIc({ strokeWidth })} placeholder="1.6" />
         </div>
+        <EditControlButton
+          title="Industry icon style"
+          profile="iconStyle"
+          value={ic}
+          onChange={(iconStyle) => set({ iconStyle })}
+          placeholders={{ size: '26px marquee / 32px grid', strokeWidth: '1.6' }}
+        />
         <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} />
       </Group>
     </>

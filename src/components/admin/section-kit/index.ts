@@ -7,3 +7,4 @@ export * from './groups';
 export * from './media';
 export * from './blocks';
 export * from './frame';
+export * from './fields';

@@ -300,13 +300,6 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
           onChange={(next) => setIs(next)}
           placeholders={{ box: '48px', size: '22px', radius: '50%', background: '#E0FAFF', color: c.accent || '#00D4FF' }}
         />
-        <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-          <ColorInput label="Hover background" value={is.hoverBackground} onChange={(hoverBackground) => setIs({ hoverBackground })} fallback={c.accent || '#00D4FF'} />
-          <ColorInput label="Hover icon color" value={is.hoverColor} onChange={(hoverColor) => setIs({ hoverColor })} fallback="#FFFFFF" />
-          <Field label="Hover">
-            <Toggle label="Scale and tilt on hover" checked={is.animate !== false} onChange={(animate) => setIs({ animate })} />
-          </Field>
-        </div>
       </Group>
       <Group title="Card text & link">
         <div className="admin-form-grid">

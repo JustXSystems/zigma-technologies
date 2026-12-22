@@ -29,6 +29,7 @@ import {
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
+import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import { normalizeLinkItems } from '@/lib/about-sections';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
@@ -58,7 +59,6 @@ import {
 
 const ICON_PREVIEW = 'lz-icon-preview';
 
-const SUBJECT_HINT = 'Scrolls to the contact form and preselects this subject (must match a Subject option in Admin → Forms → enquiry). Wins over the link.';
 
 /** Accepts a pasted Google Maps <iframe> snippet and keeps only its src URL. */
 function embedSrc(v: string) {
@@ -66,7 +66,6 @@ function embedSrc(v: string) {
   return m ? m[1] : v;
 }
 
-const ROLE_HINT = 'Scrolls to the application form and preselects this role (added to the role list when missing). Wins over the link.';
 
 export function IconStyleFields({
   value,
@@ -77,18 +76,20 @@ export function IconStyleFields({
   onChange: (next: ContactIconStyle) => void;
   placeholders: { box: string; size: string; radius: string; background: string; color: string };
 }) {
-  const is = value || {};
-  const set = (patch: Partial<ContactIconStyle>) => onChange({ ...is, ...patch });
   return (
-    <div className="admin-form-grid">
-      <TextInput label="Icon box size" value={is.boxSize} onChange={(boxSize) => set({ boxSize })} placeholder={placeholders.box} />
-      <TextInput label="Icon size" value={is.size} onChange={(size) => set({ size })} placeholder={placeholders.size} />
-      <TextInput label="Box radius" value={is.radius} onChange={(radius) => set({ radius })} placeholder={placeholders.radius} />
-      <TextInput label="Stroke width" value={is.strokeWidth} onChange={(strokeWidth) => set({ strokeWidth })} placeholder="1.6" />
-      <ColorInput label="Box background" value={is.background} onChange={(background) => set({ background })} fallback={placeholders.background} />
-      <ColorInput label="Icon color" value={is.color} onChange={(color) => set({ color })} fallback={placeholders.color} />
-      <TextInput label="Box border" value={is.border} onChange={(border) => set({ border })} placeholder="none" />
-    </div>
+    <EditControlButton
+      title="Icon style"
+      profile="iconStyle"
+      value={value || {}}
+      onChange={onChange}
+      placeholders={{
+        boxSize: placeholders.box,
+        size: placeholders.size,
+        radius: placeholders.radius,
+        background: placeholders.background,
+        color: placeholders.color,
+      }}
+    />
   );
 }
 
@@ -105,22 +106,17 @@ export function ActionFields<T extends { href?: string; subject?: string; role?:
   mode?: 'subject' | 'role';
 }) {
   return (
-    <>
-      <TextInput
-        label={hrefLabel}
-        value={value.href}
-        onChange={(href) => patch({ ...value, href })}
-        placeholder="tel:{{phone}}, mailto:{{email}}, /page, https://…"
-      />
-      {mode === 'role' ? (
-        <TextInput label="Apply role (optional)" value={value.role} onChange={(role) => patch({ ...value, role })} hint={ROLE_HINT} />
-      ) : (
-        <TextInput label="Form subject (optional)" value={value.subject} onChange={(subject) => patch({ ...value, subject })} hint={SUBJECT_HINT} />
-      )}
-      <Field label="Link behaviour">
-        <Toggle label="Open link in a new tab" checked={Boolean(value.newTab)} onChange={(newTab) => patch({ ...value, newTab })} />
-      </Field>
-    </>
+    <EditControlButton
+      title={hrefLabel}
+      profile="action"
+      value={value}
+      onChange={patch}
+      placeholders={{
+        href: 'tel:{{phone}}, mailto:{{email}}, /page, https://…',
+        subject: mode === 'subject' ? 'Enquiry subject' : '',
+        role: mode === 'role' ? 'Application role' : '',
+      }}
+    />
   );
 }
 

@@ -15,14 +15,21 @@ import {
   SectionBoxGroup,
   SelectInput,
   StringListEditor,
-  StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
   type EditorProps,
+  ShowToggle,
+  ImageField,
+  VideoField,
+  StylesGroup,
+  GridFields,
+  ProductCtaFields,
+  ProductIconStyleFields,
+  SvgIconField as KitSvgIconField,
 } from '@/components/admin/section-kit';
-import { svgMarkup, type CtaButton, type ElementStyle, type SectionBox, type TextEl } from '@/lib/about-sections';
+import { type CtaButton, type SectionBox, type TextEl } from '@/lib/about-sections';
 import type { LegacyBgMedia } from '@/lib/legacy-sections';
 import {
   ENGINEERING_ICON_PRESETS,
@@ -82,7 +89,6 @@ import {
   type EngineeringStudioPart,
   type EngineeringStudioSheet,
   type EngineeringStudioZoom,
-  type EngineeringStyles,
   type EngineeringTimeline,
   type EngineeringTimelineStep,
   type EngineeringVerifyChips,
@@ -95,35 +101,7 @@ const ICON_PREVIEW = 'lz-icon-preview';
 /* Shared controls                                                     */
 /* ------------------------------------------------------------------ */
 
-function ShowToggle({
-  hidden,
-  onChange,
-  label = 'Show this item',
-}: {
-  hidden?: boolean;
-  onChange: (hidden: boolean) => void;
-  label?: string;
-}) {
-  return (
-    <Field label="Visibility">
-      <Toggle label={label} checked={!hidden} onChange={(v) => onChange(!v)} />
-    </Field>
-  );
-}
 
-function ImageField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return <MediaPicker label={label} value={value || ''} onChange={onChange} kinds={['image']} allowUpload hint={hint} />;
-}
 
 function SvgFileField({
   label,
@@ -148,28 +126,6 @@ function SvgFileField({
   );
 }
 
-function VideoField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  return (
-    <MediaPicker
-      label={label}
-      value={value || ''}
-      onChange={onChange}
-      kinds={['video']}
-      allowUpload
-      hint={hint || 'MP4 / WebM video — plays muted & looped automatically'}
-    />
-  );
-}
 
 function SvgIconField({
   label = 'Icon',
@@ -180,40 +136,7 @@ function SvgIconField({
   value?: string;
   onChange: (v: string) => void;
 }) {
-  const html = svgMarkup(value || '');
-  return (
-    <Field label={label}>
-      <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', marginBottom: '0.45rem' }}>
-        {html ? (
-          <span
-            className={ICON_PREVIEW}
-            style={{ width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ) : null}
-        <select
-          className="admin-input"
-          value=""
-          onChange={(e) => {
-            if (e.target.value) onChange(e.target.value);
-          }}
-        >
-          <option value="">Choose an icon preset…</option>
-          {ENGINEERING_ICON_PRESETS.map((p) => (
-            <option key={p.label} value={p.svg}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <TextArea
-        label="SVG markup (24×24 inner shapes or full <svg>)"
-        value={value || ''}
-        onChange={onChange}
-        rows={2}
-      />
-    </Field>
-  );
+  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={ENGINEERING_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
 }
 
 function BoxGroup({ value, onChange }: { value?: EngineeringBox; onChange: (v: EngineeringBox) => void }) {
@@ -366,38 +289,7 @@ function HeadGroup({
 }
 
 function CtaFields({ value, onChange }: { value: EngineeringCta; onChange: (v: EngineeringCta) => void }) {
-  const set = (p: Partial<EngineeringCta>) => onChange({ ...value, ...p });
-  return (
-    <>
-      <div className="admin-form-grid">
-        <TextInput label="Button label" value={value.label || ''} onChange={(label) => set({ label })} />
-        <TextInput
-          label="Link (href)"
-          value={value.href || ''}
-          onChange={(href) => set({ href })}
-          placeholder="#brief, /?consult=1 or tel:+91…"
-        />
-        <SelectInput
-          label="Button variant"
-          value={value.variant || 'primary'}
-          onChange={(variant) =>
-            set({ variant: variant === 'ghost' || variant === 'line' ? variant : 'primary' })
-          }
-          options={[
-            { value: 'primary', label: 'Primary (filled)' },
-            { value: 'ghost', label: 'Ghost (outline)' },
-            { value: 'line', label: 'Line (underlined)' },
-          ]}
-        />
-      </div>
-      <StyleEditor
-        title="Button typography & style"
-        value={value.style}
-        onChange={(style: ElementStyle) => set({ style })}
-        allowHide={false}
-      />
-    </>
-  );
+  return <ProductCtaFields value={value} onChange={onChange} />;
 }
 
 function CtaGroup({
@@ -419,65 +311,6 @@ function CtaGroup({
   );
 }
 
-type StyleKeyDef<K extends string> = { key: K; label: string };
-
-function StylesGroup<K extends string>({
-  title = 'Element typography & styling',
-  description = 'Font, desktop/mobile size, weight, color, spacing & box overrides for each element',
-  keys,
-  value,
-  onChange,
-}: {
-  title?: string;
-  description?: string;
-  keys: ReadonlyArray<StyleKeyDef<K>>;
-  value?: EngineeringStyles<K>;
-  onChange: (v: EngineeringStyles<K>) => void;
-}) {
-  const styles = (value || {}) as EngineeringStyles<K>;
-  return (
-    <Group title={title} description={description}>
-      {keys.map(({ key, label }) => (
-        <StyleEditor
-          key={key}
-          title={label}
-          value={styles[key]}
-          onChange={(next) => onChange({ ...styles, [key]: next } as EngineeringStyles<K>)}
-        />
-      ))}
-    </Group>
-  );
-}
-
-function GridFields({
-  columns,
-  gap,
-  onColumns,
-  onGap,
-  placeholderColumns = '3',
-  placeholderGap = 'e.g. 1.6rem',
-}: {
-  columns?: number;
-  gap?: string;
-  onColumns: (v: number | undefined) => void;
-  onGap: (v: string) => void;
-  placeholderColumns?: string;
-  placeholderGap?: string;
-}) {
-  return (
-    <>
-      <NumberInput
-        label="Desktop columns"
-        value={columns}
-        onChange={onColumns}
-        min={1}
-        max={6}
-        placeholder={placeholderColumns}
-      />
-      <TextInput label="Grid gap" value={gap || ''} onChange={onGap} placeholder={placeholderGap} />
-    </>
-  );
-}
 
 function IconStyleFields({
   iconBg,
@@ -490,18 +323,7 @@ function IconStyleFields({
   iconRadius?: string;
   onChange: (p: { iconBg?: string; iconColor?: string; iconRadius?: string }) => void;
 }) {
-  return (
-    <>
-      <ColorInput label="Icon box background" value={iconBg || ''} onChange={(v) => onChange({ iconBg: v })} />
-      <ColorInput label="Icon color" value={iconColor || ''} onChange={(v) => onChange({ iconColor: v })} />
-      <TextInput
-        label="Icon box radius"
-        value={iconRadius || ''}
-        onChange={(v) => onChange({ iconRadius: v })}
-        placeholder="e.g. 14px"
-      />
-    </>
-  );
+  return <ProductIconStyleFields iconBg={iconBg} iconColor={iconColor} iconRadius={iconRadius} onChange={onChange} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1908,14 +1730,11 @@ function EngineeringCommitmentEditor({ content: c, onChange }: EditorProps<Engin
         />
       </Group>
       <Group title="Icon styling">
-        <div className="admin-form-grid">
-          <ColorInput
-            label="Icon box background"
-            value={c.iconBg || ''}
-            onChange={(iconBg) => set({ iconBg })}
-          />
-          <ColorInput label="Icon color" value={c.iconColor || ''} onChange={(iconColor) => set({ iconColor })} />
-        </div>
+        <ProductIconStyleFields
+          iconBg={c.iconBg}
+          iconColor={c.iconColor}
+          onChange={(p) => set(p)}
+        />
       </Group>
       <SurfaceGroup title="Commitment item surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup keys={COMMITMENT_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />

@@ -7276,3 +7276,114 @@
   }
   .es-font-cols { grid-template-columns: 1fr; }
 }
+
+/* Media library sits above Edit Style / Edit Control dialogs */
+.mp-backdrop { z-index: 160; }
+
+/* Windows Properties sheet for the master Edit Control template */
+.ec-dialog {
+  width: min(920px, 100%);
+  border-radius: 8px;
+  font-family: "Segoe UI", "Segoe UI Variable", var(--admin-font, inherit), sans-serif;
+}
+.ec-titlebar {
+  padding: 0.65rem 0.8rem 0.55rem;
+  background: #fff;
+}
+.ec-titlebar h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ec-appicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #3aa0ff 0%, #0b6bcb 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+}
+.ec-dialog .es-tabs {
+  background: #f3f3f3;
+  padding: 0 0.7rem;
+}
+.ec-dialog .es-tabs button {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+  padding: 0.45rem 0.85rem 0.5rem;
+  font-weight: 500;
+}
+.ec-dialog .es-tabs button.is-on {
+  background: #fff;
+  border-color: var(--admin-border);
+  color: var(--admin-text);
+}
+.ec-dialog .es-nav {
+  background: #f7f7f7;
+}
+.ec-dialog .es-nav button {
+  border-radius: 4px;
+}
+.ec-page-caption {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+.ec-preview-wrap {
+  margin: 0 1rem 0.75rem;
+  padding: 0.35rem 0.7rem 0.7rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  background: #fff;
+}
+.ec-preview-wrap legend {
+  padding: 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--admin-muted);
+}
+.ec-preview {
+  margin: 0;
+  min-height: 3.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: #fafafa;
+}
+.ec-preview-img { max-height: 4.4rem; max-width: 100%; object-fit: contain; border-radius: 4px; }
+.ec-preview-btn,
+.ec-preview-card {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+.ec-preview-iconbox {
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.1rem;
+}
+.ec-preview-orb {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  filter: blur(0.2px);
+  box-shadow: 0 0 24px currentColor;
+}
+.ec-preview-link {
+  display: grid;
+  gap: 0.15rem;
+  color: #0b6bcb;
+  font-weight: 600;
+}
+.ec-preview-link small { color: var(--admin-muted); font-weight: 500; }
+.ec-dialog .es-ok {
+  min-width: 5.4rem;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28);
+}
+.ec-orbs { display: grid; gap: 0.75rem; }
+.ec-orbs-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.ec-orb { padding: 0.75rem; border: 1px solid var(--admin-border); border-radius: 10px; background: #fff; }
