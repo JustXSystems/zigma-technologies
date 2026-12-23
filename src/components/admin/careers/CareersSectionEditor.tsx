@@ -7,7 +7,7 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
   Field,
   Group,
   IconEditor,
@@ -351,9 +351,7 @@ function CareersInternshipEditor({ content: c, onChange }: EditorProps<CareersIn
           <NumberInput label="Seconds per slide" value={c.intervalSeconds} min={1} step={0.5} placeholder="5" onChange={(intervalSeconds) => set({ intervalSeconds })} />
         </div>
       </Group>
-      <Group title="Text column buttons" description="Optional buttons under the text">
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      <ProductButtonsGroup title="Text column buttons" description="Optional buttons under the text" ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
       <Group title="Program card" open>
         <Toggle label="Show program card" checked={!card.hidden} onChange={(on) => setCard({ hidden: !on })} />
         <TextElementEditor label="Card title" headingTag value={card.title} onChange={(title) => setCard({ title })} />

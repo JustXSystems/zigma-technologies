@@ -1,12 +1,10 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import MediaPicker from '@/components/admin/MediaPicker';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
   ListEditor,
@@ -24,11 +22,17 @@ import {
   StylesGroup,
   GridFields,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
-  ProductEyebrowFields,
   ProductHeadGroup,
   ProductCtaGroup,
+  ProductHeroHeightGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductCtaCopyGroup,
+  ProductButtonsGroup,
+  ProductStickyCtaGroup,
+  ColorOrbFields,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -66,7 +70,6 @@ import {
   type EngineeringCtaOrb,
   type EngineeringDeliverableItem,
   type EngineeringDeliverablesContent,
-  type EngineeringEyebrow,
   type EngineeringGalleryItem,
   type EngineeringHead,
   type EngineeringHeroBoard,
@@ -78,7 +81,6 @@ import {
   type EngineeringSectionType,
   type EngineeringServiceCard,
   type EngineeringServicesContent,
-  type EngineeringStatItem,
   type EngineeringStatsContent,
   type EngineeringStudioContent,
   type EngineeringStudioInfo,
@@ -92,8 +94,6 @@ import {
   type EngineeringVerifyChips,
   type EngineeringVerifyList,
 } from '@/lib/engineering-sections';
-
-const ICON_PREVIEW = 'lz-icon-preview';
 
 /* ------------------------------------------------------------------ */
 /* Shared controls                                                     */
@@ -125,30 +125,10 @@ function SvgFileField({
 }
 
 
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={ENGINEERING_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(ENGINEERING_ICON_PRESETS);
 
 function BoxGroup({ value, onChange }: { value?: EngineeringBox; onChange: (v: EngineeringBox) => void }) {
   return <ProductBoxGroup value={value} onChange={onChange} />;
-}
-
-function EyebrowFields({
-  value,
-  onChange,
-}: {
-  value?: EngineeringEyebrow;
-  onChange: (v: EngineeringEyebrow) => void;
-}) {
-  return <ProductEyebrowFields preset="engineering" value={value} onChange={onChange} />;
 }
 
 function HeadGroup({
@@ -191,11 +171,7 @@ function EngineeringHeroEditor({ content: c, onChange }: EditorProps<Engineering
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
       <Group title="Breadcrumb" open>
         <ShowToggle
@@ -392,72 +368,8 @@ function EngineeringStatsEditor({ content: c, onChange }: EditorProps<Engineerin
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<EngineeringStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add statistic"
-          create={defaultEngineeringStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput
-                  label="Prefix (before number)"
-                  value={it.prefix || ''}
-                  onChange={(prefix) => patch({ ...it, prefix })}
-                />
-                <NumberInput
-                  label="Number (counter target)"
-                  value={it.value}
-                  onChange={(value) => patch({ ...it, value })}
-                  min={0}
-                />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1600"
-          />
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            placeholderColumns="4"
-          />
-          <ColorInput
-            label="Divider color between stats"
-            value={c.dividerColor || ''}
-            onChange={(dividerColor) => set({ dividerColor })}
-          />
-        </div>
-      </Group>
+      <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultEngineeringStatItem} />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
     </>
@@ -1519,21 +1431,15 @@ function EngineeringCommitmentEditor({ content: c, onChange }: EditorProps<Engin
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor
-          label="Body"
-          multiline
-          value={c.body}
-          onChange={(body) => set({ body: body as TextEl })}
-        />
-      </Group>
+      <ProductCtaCopyGroup
+        preset="engineering"
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="Commitments" open>
         <ListEditor<EngineeringCommitmentItem>
           label=""
@@ -1591,91 +1497,38 @@ const CTA_STYLE_KEYS = [
 function EngineeringCtaEditor({ content: c, onChange }: EditorProps<EngineeringCtaContent>) {
   const set = (p: Partial<EngineeringCtaContent>) => onChange({ ...c, ...p });
   const orb: EngineeringCtaOrb = c.orb || {};
-  const setOrb = (p: Partial<EngineeringCtaOrb>) => set({ orb: { ...orb, ...p } });
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor
-          label="Body"
-          multiline
-          value={c.body}
-          onChange={(body) => set({ body: body as TextEl })}
-        />
-        <ImageField label="Background image" value={c.bgImage} onChange={(bgImage) => set({ bgImage })} />
-      </Group>
-      <Group title="Action buttons" open>
-        <CtaListEditor value={(c.buttons || []) as CtaButton[]} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductCtaCopyGroup
+        preset="engineering"
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        bgImage={c.bgImage}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+        onBgImage={(bgImage) => set({ bgImage })}
+      />
+      <ProductButtonsGroup
+        title="Action buttons"
+        description=""
+        open
+        ctas={(c.buttons || []) as CtaButton[]}
+        onChange={(buttons) => set({ buttons })}
+      />
       <Group title="Decorative glow orb">
-        <ShowToggle hidden={orb.hidden} onChange={(hidden) => setOrb({ hidden })} label="Show glow orb" />
-        <div className="admin-form-grid">
-          <ColorInput label="Orb color" value={orb.color || ''} onChange={(color) => setOrb({ color })} />
-          <TextInput
-            label="Size"
-            value={orb.size || ''}
-            onChange={(size) => setOrb({ size })}
-            placeholder="420px"
-          />
-          <TextInput
-            label="Bottom offset"
-            value={orb.bottom || ''}
-            onChange={(bottom) => setOrb({ bottom })}
-            placeholder="-180px"
-          />
-          <TextInput
-            label="Right offset"
-            value={orb.right || ''}
-            onChange={(right) => setOrb({ right })}
-            placeholder="-80px"
-          />
-          <TextInput
-            label="Opacity (0–1)"
-            value={orb.opacity || ''}
-            onChange={(opacity) => setOrb({ opacity })}
-            placeholder="0.2"
-          />
-        </div>
+        <ColorOrbFields value={orb} onChange={(next) => set({ orb: next })} />
       </Group>
-      <Group title="Mobile sticky call / quote bar">
-        <Field label="Visibility">
-          <Toggle
-            label="Show mobile sticky bar"
-            checked={c.stickyCta !== false}
-            onChange={(stickyCta) => set({ stickyCta })}
-          />
-        </Field>
-        <div className="admin-form-grid">
-          <TextInput
-            label="Call label"
-            value={c.stickyCallLabel || ''}
-            onChange={(stickyCallLabel) => set({ stickyCallLabel })}
-          />
-          <TextInput
-            label="Call link (href)"
-            value={c.stickyCallHref || ''}
-            onChange={(stickyCallHref) => set({ stickyCallHref })}
-            placeholder="tel:+91…"
-          />
-          <TextInput
-            label="Quote label"
-            value={c.stickyQuoteLabel || ''}
-            onChange={(stickyQuoteLabel) => set({ stickyQuoteLabel })}
-          />
-          <TextInput
-            label="Quote link (href)"
-            value={c.stickyQuoteHref || ''}
-            onChange={(stickyQuoteHref) => set({ stickyQuoteHref })}
-          />
-        </div>
-      </Group>
+      <ProductStickyCtaGroup
+        value={c}
+        onChange={onChange}
+        visibilityLabel="Visibility"
+        toggleLabel="Show mobile sticky bar"
+        callPlaceholder=""
+        quotePlaceholder=""
+      />
       <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
     </>
   );

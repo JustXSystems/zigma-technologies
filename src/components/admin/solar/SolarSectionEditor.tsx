@@ -1,6 +1,5 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
   SurfaceGroup,
@@ -22,13 +21,14 @@ import {
   ShowToggle,
   ImageField,
   VideoField,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
   SolarOrbFields,
   ProductButtonsGroup,
   ReverseMarqueeFields,
+  ProductHeroHeightGroup,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -81,8 +81,6 @@ import {
   type SolarTypesContent,
 } from '@/lib/solar-sections';
 
-const ICON_PREVIEW = 'lz-icon-preview';
-
 /* ------------------------------------------------------------------ */
 /* Shared controls                                                     */
 /* ------------------------------------------------------------------ */
@@ -91,17 +89,7 @@ const ICON_PREVIEW = 'lz-icon-preview';
 
 
 /** Icon given as inner SVG shapes (24×24) or a full <svg>, with preset picker + live preview. */
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={SOLAR_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(SOLAR_ALL_ICON_PRESETS);
 
 function EyebrowField({ label = 'Eyebrow', value, onChange }: { label?: string; value?: SolarEyebrow; onChange: (next: SolarEyebrow) => void }) {
   return <ProductEyebrowFields preset="solar" label={label} value={value} onChange={onChange} />;
@@ -169,11 +157,7 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
     <>
       <BoxGroup value={c.section} onChange={(section) => set({ section })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
       <Group title="Slides" open description="Full-bleed photo, heading, key words and buttons; the slider rotates automatically">
         <ListEditor<SolarHeroSlide>

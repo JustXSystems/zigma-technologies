@@ -9,13 +9,20 @@ import {
   ColumnsEditor,
   createSectionFamilyEditor,
   CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyCountStatsList,
+  FamilyCtaLayoutGroup,
+  FamilyPageHeroCopyGroups,
+  FamilySectionCopyGroups,
+  FamilyEyebrowGroup,
+  FamilyHeadingHighlightGroup,
+  FamilyTextGroup,
   Field,
   Group,
   HeroChromeFields,
-  HighlightEditor,
   IconEditor,
   IconStyleFields,
-  LinkListEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
@@ -32,7 +39,7 @@ import {
   VALIGN_OPTIONS,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
+import type { ImageEl } from '@/lib/about-sections';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
 import {
   QS_ALL_ICON_PRESETS,
@@ -53,7 +60,6 @@ import {
   type QsSafetyCard,
   type QsSafetyContent,
   type QsSectionType,
-  type QsStatItem,
   type QsStatsContent,
   type QsStep,
   type QsVerifyBox,
@@ -92,7 +98,6 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
   const layout = c.layout || {};
   const setLayout = (patch: Partial<QsHeroContent['layout']>) => set({ layout: { ...layout, ...patch } });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const setBc = (patch: Partial<QsHeroContent['breadcrumb']>) => set({ breadcrumb: { ...bc, ...patch } });
   const scroll = c.scrollBar || {};
   return (
     <>
@@ -129,33 +134,32 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
         </HeroChromeFields>
         <p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 11rem / 5rem, phones 8rem / 4rem).</p>
       </Group>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
-        <LinkListEditor label="Crumbs (last one = current page, leave its link empty)" items={normalizeLinkItems(bc.items)} onChange={(items) => setBc({ items })} />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => setBc({ separator })} placeholder="/" />
-          <ColorInput label="Current page color" value={bc.currentColor} onChange={(currentColor) => setBc({ currentColor })} fallback="" hint="Empty = same as the links" />
-          <ColorInput label="Link hover color" value={bc.hoverColor} onChange={(hoverColor) => setBc({ hoverColor })} fallback="var(--cyan)" />
-        </div>
-        <StyleEditor title="Breadcrumb style (color, font, size…)" value={bc.style} onChange={(style) => setBc({ style })} allowHide={false} fontSizePlaceholder="0.78rem" />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Lead paragraph">
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
-      </Group>
+      <FamilyBreadcrumbGroup
+        value={bc}
+        onChange={(breadcrumb) => set({ breadcrumb })}
+        showCurrentColor
+        currentColorFallback=""
+        currentColorHint="Empty = same as the links"
+        hoverColorFallback="var(--cyan)"
+        styleTitle="Breadcrumb style (color, font, size…)"
+        fontSizePlaceholder="0.78rem"
+      />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onLead={(lead) => set({ lead })}
+      />
       <Group title="Chips" description="Short promise chips under the lead">
         <PillsEditor label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons under the chips">
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the chips" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Photo credit" description="Small text in the bottom-right corner">
         <TextElementEditor label="Credit" value={c.credit} onChange={(credit) => set({ credit })} hint="Empty = hidden" />
       </Group>
@@ -173,31 +177,21 @@ function QsStatsEditor({ content: c, onChange }: EditorProps<QsStatsContent>) {
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Stats" open description="Numbers count up when the bar scrolls into view">
-        <ListEditor<QsStatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={() => ({ value: '100', suffix: '+', label: 'New stat' })}
-          itemTitle={(s) => `${s.hidden ? '(hidden) ' : ''}${s.prefix || ''}${s.value}${s.suffix || ''} ${s.label}`}
-          renderItem={(s, patch) => (
-            <>
-              <div className="admin-form-grid">
-                <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint="Digits count up; other text shows as typed." />
-                <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
-                <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
-                <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
-                <ColorInput label="Number color" value={s.color} onChange={(color) => patch({ ...s, color })} fallback="#FFFFFF" hint="Empty = number style color" />
-                <Field label="Visibility">
-                  <Toggle label="Show this stat" checked={!s.hidden} onChange={(v) => patch({ ...s, hidden: !v })} />
-                </Field>
-              </div>
-              <IconEditor label="Icon (optional, above the number)" value={s.icon || {}} onChange={(icon) => patch({ ...s, icon })} presets={QS_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
-            </>
-          )}
-        />
-      </Group>
+      <FamilyCountStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={() => ({ value: '100', suffix: '+', label: 'New stat' })}
+        numberHint="Digits count up; other text shows as typed."
+        hiddenTitle="paren"
+        visibility="field"
+        colorLabel="Number color"
+        colorFallback="#FFFFFF"
+        colorHint="Empty = number style color"
+        iconLabel="Icon (optional, above the number)"
+        iconEmptyFallback
+        iconPresets={QS_ALL_ICON_PRESETS}
+        iconPreviewClassName={ICON_PREVIEW}
+      />
       <Group title="Layout & animation">
         <div className="admin-form-grid">
           <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
@@ -699,20 +693,17 @@ function QsCommitEditor({ content: c, onChange }: EditorProps<QsCommitContent>) 
           </Field>
         </div>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" description="Optional buttons under the text">
+      <FamilyEyebrowGroup value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} siteScale="lg" hint="Optional; empty = hidden" />
+      <FamilyHeadingHighlightGroup
+        title={c.title}
+        highlight={c.highlight}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+      />
+      <FamilyTextGroup groupTitle="Body text" label="Body" value={c.body} onChange={(body) => set({ body })} />
+      <ProductButtonsGroup title="Buttons" description="Optional buttons under the text" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Commitment items" open>
         <ListEditor<QsCommitItem>
           label="Items"
@@ -772,26 +763,25 @@ function QsCtaEditor({ content: c, onChange }: EditorProps<QsCtaContent>) {
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background images / videos" />
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <AlignButtons label="Content align" value={c.align} onChange={(align) => set({ align: (align || 'center') as QsCtaContent['align'] })} />
-          <TextInput label="Content max width" value={c.maxWidth} onChange={(maxWidth) => set({ maxWidth })} placeholder="780px" />
-        </div>
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilyCtaLayoutGroup
+        align={c.align}
+        maxWidth={c.maxWidth}
+        onAlign={(align) => set({ align: align as QsCtaContent['align'] })}
+        onMaxWidth={(maxWidth) => set({ maxWidth })}
+      />
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }

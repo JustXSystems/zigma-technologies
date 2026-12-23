@@ -6,14 +6,16 @@ import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroMotionFields, { type HeroScrollBar } from '@/components/admin/HeroMotionFields';
 import HeroPlacementEditor, { type HeroPlacementSlotOption } from '@/components/admin/HeroPlacementEditor';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import type { CtaButton, SectionBox, TextEl } from '@/lib/about-sections';
+import type { CtaButton, ElementStyle, EyebrowEl, EyebrowScale, IconEl, LinkItem, SectionBox, TextEl } from '@/lib/about-sections';
+import { normalizeLinkItems } from '@/lib/about-sections';
 import type { HeroHeight } from '@/lib/hero-height';
 import type { HeroPlacement } from '@/lib/hero-placement';
 import type { LegacyBgMedia } from '@/lib/legacy-sections';
-import { AlignButtons, CtaListEditor, Field, ListEditor, NumberInput, SelectInput, TextElementEditor, TextInput, Toggle } from './controls';
+import type { LifeHighlight } from '@/lib/life-sections';
+import { AlignButtons, ColorInput, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle } from './controls';
 import { Group } from './groups';
 import { BgMediaGroup, SectionBoxGroup } from './blocks';
-import { ProductCtaFields } from './fields';
+import { GridFields, ImageField, ProductCtaFields, ShowToggle, SvgIconField } from './fields';
 
 export type ProductEyebrow = TextEl & { tone?: string };
 
@@ -403,19 +405,21 @@ export function ProductCtaListEditor<T extends { label?: string; hidden?: boolea
 
 export function ProductCtaListGroup<T extends { label?: string; hidden?: boolean; href?: string; variant?: string }>({
   title = 'Action buttons',
+  open = true,
   value,
   onChange,
   href = '/contact',
   variant = 'primary',
 }: {
   title?: string;
+  open?: boolean;
   value?: T[];
   onChange: (next: T[]) => void;
   href?: string;
   variant?: string;
 }) {
   return (
-    <Group title={title} open>
+    <Group title={title} open={open}>
       <ProductCtaListEditor value={value} onChange={onChange} href={href} variant={variant} />
     </Group>
   );
@@ -423,16 +427,26 @@ export function ProductCtaListGroup<T extends { label?: string; hidden?: boolean
 
 export function ProductButtonsGroup({
   title = 'Buttons',
+  description = 'Optional call-to-action buttons',
+  open,
   ctas,
   onChange,
+  children,
+  after,
 }: {
   title?: string;
+  description?: string;
+  open?: boolean;
   ctas?: CtaButton[];
   onChange: (next: CtaButton[]) => void;
+  children?: ReactNode;
+  after?: ReactNode;
 }) {
   return (
-    <Group title={title} description="Optional call-to-action buttons">
+    <Group title={title} description={description || undefined} open={open}>
+      {children}
       <CtaListEditor value={ctas || []} onChange={onChange} />
+      {after}
     </Group>
   );
 }
@@ -520,6 +534,7 @@ export function ReverseMarqueeFields({
   gap,
   durationPlaceholder,
   reverseDefault = false,
+  durationMin = 10,
   onChange,
 }: {
   duration?: number;
@@ -529,6 +544,7 @@ export function ReverseMarqueeFields({
   gap?: string;
   durationPlaceholder: string;
   reverseDefault?: boolean;
+  durationMin?: number;
   onChange: (patch: { durationSeconds?: number; reverse?: boolean; pauseOnHover?: boolean; maskFade?: boolean; gap?: string }) => void;
 }) {
   return (
@@ -536,7 +552,7 @@ export function ReverseMarqueeFields({
       <NumberInput
         label="Seconds per loop (higher = slower)"
         value={duration}
-        min={10}
+        min={durationMin}
         step={5}
         placeholder={durationPlaceholder}
         onChange={(durationSeconds) => onChange({ durationSeconds })}
@@ -612,6 +628,1014 @@ export function HeroChromeGroup({
       {onScrollBar ? (
         <HeroMotionFields entrance={entrance} onEntrance={onEntrance} scrollBar={scrollBar} onScrollBar={onScrollBar} />
       ) : null}
+    </Group>
+  );
+}
+
+export function createProductIconField(
+  presets: Array<{ key?: string; label: string; svg: string }>,
+  previewClassName = 'lz-icon-preview',
+) {
+  return function ProductSvgIconField({
+    label = 'Icon',
+    value,
+    onChange,
+  }: {
+    label?: string;
+    value?: string;
+    onChange: (v: string) => void;
+  }) {
+    return <SvgIconField label={label} value={value} onChange={onChange} presets={presets} previewClassName={previewClassName} />;
+  };
+}
+
+export function ProductHeroHeightGroup({
+  value,
+  onChange,
+  fallback = 'full-1',
+  title = 'Layout & height',
+  description = 'How tall the hero is on the public page',
+}: {
+  value?: HeroHeight;
+  onChange: (next: HeroHeight) => void;
+  fallback?: HeroHeight;
+  title?: string;
+  description?: string;
+}) {
+  return (
+    <Group title={title} description={description}>
+      <HeroChromeFields height={value} onHeight={onChange} heightFallback={fallback} />
+    </Group>
+  );
+}
+
+export type ProductSlideshowValue = {
+  autoplay?: boolean;
+  autoplayMs?: number;
+  pauseOnHover?: boolean;
+  showDots?: boolean;
+  showPlayPause?: boolean;
+  showArrows?: boolean;
+  showCount?: boolean;
+  slidesAriaLabel?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+};
+
+export function ProductSlideshowGroup<T extends ProductSlideshowValue>({
+  title = 'Slideshow behavior',
+  value,
+  onChange,
+  autoplay = false,
+  autoplayLabel = 'Advance slides automatically',
+  intervalFallback = 6500,
+  pause = false,
+  pauseLabel = 'Pause while hovered / focused',
+  dots = true,
+  dotsLabel = 'Show slide dots',
+  playPause = false,
+  arrows = false,
+  counter = false,
+  ariaLabel = false,
+  arrowLabels = false,
+}: {
+  title?: string;
+  value?: T;
+  onChange: (next: T) => void;
+  autoplay?: boolean;
+  autoplayLabel?: string;
+  intervalFallback?: number;
+  pause?: boolean;
+  pauseLabel?: string;
+  dots?: boolean;
+  dotsLabel?: string;
+  playPause?: boolean;
+  arrows?: boolean;
+  counter?: boolean;
+  ariaLabel?: boolean;
+  arrowLabels?: boolean;
+}) {
+  const s = (value || {}) as T;
+  const set = (patch: Partial<ProductSlideshowValue>) => onChange({ ...s, ...patch } as T);
+  return (
+    <Group title={title}>
+      <div className="admin-form-grid">
+        {autoplay ? (
+          <Field label="Autoplay">
+            <Toggle label={autoplayLabel} checked={s.autoplay !== false} onChange={(v) => set({ autoplay: v })} />
+          </Field>
+        ) : null}
+        <NumberInput
+          label="Slide interval (ms)"
+          value={s.autoplayMs ?? intervalFallback}
+          onChange={(autoplayMs) => set({ autoplayMs: autoplayMs ?? intervalFallback })}
+          min={2500}
+          step={500}
+        />
+        {pause ? (
+          <Field label="Pause">
+            <Toggle label={pauseLabel} checked={s.pauseOnHover !== false} onChange={(pauseOnHover) => set({ pauseOnHover })} />
+          </Field>
+        ) : null}
+        {arrows ? (
+          <Field label="Arrows">
+            <Toggle label="Show ← → arrows" checked={s.showArrows !== false} onChange={(showArrows) => set({ showArrows })} />
+          </Field>
+        ) : null}
+        {dots ? (
+          <Field label="Slide dots">
+            <Toggle label={dotsLabel} checked={s.showDots !== false} onChange={(showDots) => set({ showDots })} />
+          </Field>
+        ) : null}
+        {playPause ? (
+          <Field label="Play / pause">
+            <Toggle
+              label="Show play / pause button"
+              checked={s.showPlayPause !== false}
+              onChange={(showPlayPause) => set({ showPlayPause })}
+            />
+          </Field>
+        ) : null}
+        {counter ? (
+          <Field label="Counter">
+            <Toggle label="Show 01 / 03 counter" checked={s.showCount !== false} onChange={(showCount) => set({ showCount })} />
+          </Field>
+        ) : null}
+        {ariaLabel ? (
+          <TextInput
+            label="Slideshow aria-label"
+            value={s.slidesAriaLabel || ''}
+            onChange={(slidesAriaLabel) => set({ slidesAriaLabel })}
+          />
+        ) : null}
+        {arrowLabels ? (
+          <>
+            <TextInput label="Previous arrow label" value={s.prevLabel || ''} onChange={(prevLabel) => set({ prevLabel })} />
+            <TextInput label="Next arrow label" value={s.nextLabel || ''} onChange={(nextLabel) => set({ nextLabel })} />
+          </>
+        ) : null}
+      </div>
+    </Group>
+  );
+}
+
+export type ProductStatItem = {
+  hidden?: boolean;
+  prefix?: string;
+  value?: number;
+  suffix?: string;
+  label?: string;
+};
+
+export function ProductStatsList<T extends ProductStatItem>({
+  items,
+  onChange,
+  create,
+  addLabel = '+ Add statistic',
+  suffixPlaceholder = '+',
+}: {
+  items?: T[];
+  onChange: (next: T[]) => void;
+  create: () => T;
+  addLabel?: string;
+  suffixPlaceholder?: string;
+}) {
+  return (
+    <Group title="Statistics" open>
+      <ListEditor<T>
+        label=""
+        items={items || []}
+        onChange={onChange}
+        addLabel={addLabel}
+        create={create}
+        itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
+        renderItem={(it, patch) => (
+          <>
+            <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+            <div className="admin-form-grid">
+              <TextInput label="Prefix (before number)" value={it.prefix || ''} onChange={(prefix) => patch({ ...it, prefix })} />
+              <NumberInput label="Number (counter target)" value={it.value} onChange={(value) => patch({ ...it, value })} min={0} />
+              <TextInput
+                label="Suffix (after number)"
+                value={it.suffix || ''}
+                onChange={(suffix) => patch({ ...it, suffix })}
+                placeholder={suffixPlaceholder}
+              />
+              <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
+            </div>
+          </>
+        )}
+      />
+    </Group>
+  );
+}
+
+export type ProductStatsLayoutValue = {
+  animateCount?: boolean;
+  durationMs?: number;
+  columns?: number;
+  gap?: string;
+  dividerColor?: string;
+};
+
+export function ProductStatsLayoutGroup<T extends ProductStatsLayoutValue>({
+  value,
+  onChange,
+  durationPlaceholder = '1600',
+  showDivider = true,
+}: {
+  value?: T;
+  onChange: (next: T) => void;
+  durationPlaceholder?: string;
+  showDivider?: boolean;
+}) {
+  const s = (value || {}) as T;
+  const set = (patch: Partial<ProductStatsLayoutValue>) => onChange({ ...s, ...patch } as T);
+  return (
+    <Group title="Counter animation & layout">
+      <div className="admin-form-grid">
+        <Field label="Animation">
+          <Toggle
+            label="Count up from 0 when scrolled into view"
+            checked={s.animateCount !== false}
+            onChange={(animateCount) => set({ animateCount })}
+          />
+        </Field>
+        <NumberInput
+          label="Count-up duration (ms)"
+          value={s.durationMs}
+          onChange={(durationMs) => set({ durationMs })}
+          min={0}
+          step={100}
+          placeholder={durationPlaceholder}
+        />
+        <GridFields
+          columns={s.columns}
+          gap={s.gap}
+          onColumns={(columns) => set({ columns })}
+          onGap={(gap) => set({ gap })}
+          columnsPlaceholder="4"
+        />
+        {showDivider ? (
+          <ColorInput
+            label="Divider color between stats"
+            value={s.dividerColor || ''}
+            onChange={(dividerColor) => set({ dividerColor })}
+          />
+        ) : null}
+      </div>
+    </Group>
+  );
+}
+
+export type ProductFaqItem = {
+  hidden?: boolean;
+  open?: boolean;
+  question?: string;
+  answer?: string;
+};
+
+export function ProductFaqList<T extends ProductFaqItem>({
+  items,
+  onChange,
+  create,
+  title = 'Questions & answers',
+  addLabel = 'Add question',
+  itemTitle,
+}: {
+  items?: T[];
+  onChange: (next: T[]) => void;
+  create: () => T;
+  title?: string;
+  addLabel?: string;
+  itemTitle?: (item: T, index: number) => string;
+}) {
+  return (
+    <Group title={title} open>
+      <ListEditor<T>
+        label=""
+        items={items || []}
+        onChange={onChange}
+        addLabel={addLabel}
+        create={create}
+        itemTitle={itemTitle || ((it, i) => it.question || `Question ${i + 1}`)}
+        renderItem={(it, patch) => (
+          <>
+            <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+            <Field label="Default state">
+              <Toggle label="Open by default" checked={!!it.open} onChange={(open) => patch({ ...it, open })} />
+            </Field>
+            <TextInput label="Question" value={it.question || ''} onChange={(question) => patch({ ...it, question })} full />
+            <TextArea label="Answer" value={it.answer || ''} onChange={(answer) => patch({ ...it, answer })} rows={4} />
+          </>
+        )}
+      />
+    </Group>
+  );
+}
+
+export function ProductFaqJsonLdToggle({
+  emitJsonLd,
+  onChange,
+  label = 'Emit FAQPage JSON-LD from these questions',
+}: {
+  emitJsonLd?: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+}) {
+  return (
+    <Group title="SEO">
+      <Field label="Structured data">
+        <Toggle label={label} checked={emitJsonLd !== false} onChange={onChange} />
+      </Field>
+    </Group>
+  );
+}
+
+export type ProductProcessStep = {
+  hidden?: boolean;
+  title?: TextEl;
+  body?: TextEl;
+};
+
+export function ProductProcessStepsList<T extends ProductProcessStep>({
+  steps,
+  onChange,
+  create,
+  title = 'Process steps',
+  addLabel = 'Add step',
+  bodyLabel = 'Description',
+  itemTitle,
+}: {
+  steps?: T[];
+  onChange: (next: T[]) => void;
+  create: () => T;
+  title?: string;
+  addLabel?: string;
+  bodyLabel?: string;
+  itemTitle?: (step: T, index: number) => string;
+}) {
+  return (
+    <Group title={title} open>
+      <ListEditor<T>
+        label=""
+        items={steps || []}
+        onChange={onChange}
+        addLabel={addLabel}
+        create={create}
+        itemTitle={itemTitle || ((s, i) => `${i + 1} · ${s.title?.text || 'Step'}`)}
+        renderItem={(s, patch) => (
+          <>
+            <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} />
+            <TextElementEditor label="Title" value={s.title} onChange={(title) => patch({ ...s, title: title as TextEl })} />
+            <TextElementEditor
+              label={bodyLabel}
+              multiline
+              value={s.body}
+              onChange={(body) => patch({ ...s, body: body as TextEl })}
+            />
+          </>
+        )}
+      />
+    </Group>
+  );
+}
+
+export function ProductProcessLayoutGroup({
+  columns,
+  gap,
+  showNumbers,
+  onColumns,
+  onGap,
+  onShowNumbers,
+  columnsPlaceholder = '3',
+  title = 'Grid layout',
+  description,
+  children,
+}: {
+  columns?: number;
+  gap?: string;
+  showNumbers?: boolean;
+  onColumns: (next: number | undefined) => void;
+  onGap: (next: string) => void;
+  onShowNumbers?: (next: boolean) => void;
+  columnsPlaceholder?: string;
+  title?: string;
+  description?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <Group title={title} description={description}>
+      <div className="admin-form-grid">
+        <GridFields
+          columns={columns}
+          gap={gap}
+          onColumns={onColumns}
+          onGap={onGap}
+          columnsPlaceholder={columnsPlaceholder}
+        />
+        {onShowNumbers ? (
+          <Field label="Numbers">
+            <Toggle label="Show 01, 02… numbers" checked={showNumbers !== false} onChange={onShowNumbers} />
+          </Field>
+        ) : null}
+        {children}
+      </div>
+    </Group>
+  );
+}
+
+export function ProductCtaCopyGroup<E extends ProductEyebrow>({
+  preset,
+  eyebrow,
+  title,
+  body,
+  bgImage,
+  headingTag,
+  headingSiteRole,
+  bgHint,
+  onEyebrow,
+  onTitle,
+  onBody,
+  onBgImage,
+  children,
+}: {
+  preset: ProductHeadPreset;
+  eyebrow?: E;
+  title?: TextEl;
+  body?: TextEl;
+  bgImage?: string;
+  headingTag?: boolean;
+  headingSiteRole?: 'section' | 'pageHero';
+  bgHint?: string;
+  onEyebrow: (next: E) => void;
+  onTitle: (next: TextEl) => void;
+  onBody: (next: TextEl) => void;
+  onBgImage?: (next: string) => void;
+  children?: ReactNode;
+}) {
+  return (
+    <Group title="Heading & copy" open>
+      <ProductEyebrowFields preset={preset} value={eyebrow} onChange={onEyebrow} />
+      <TextElementEditor
+        label="Heading (wrap accent words in <em>…</em>)"
+        multiline
+        headingTag={headingTag}
+        siteRole={headingSiteRole}
+        value={title}
+        onChange={(next) => onTitle(next as TextEl)}
+      />
+      <TextElementEditor label="Body" multiline value={body} onChange={(next) => onBody(next as TextEl)} />
+      {onBgImage ? <ImageField label="Background image" value={bgImage} onChange={onBgImage} hint={bgHint} /> : null}
+      {children}
+    </Group>
+  );
+}
+
+export type ProductPairLink = {
+  hidden?: boolean;
+  label?: string;
+  tag?: string;
+  href?: string;
+};
+
+export function ProductPairLinksGroup<T extends ProductPairLink>({
+  hidden,
+  heading,
+  pairs,
+  onHidden,
+  onHeading,
+  onPairs,
+  title = '“Pairs well with” panel',
+  headingLabel = 'Panel heading',
+  addLabel = 'Add pair link',
+  create = () => ({ label: 'New offering', tag: 'Explore', href: '/' }) as T,
+  itemTitle,
+  headingFull = true,
+}: {
+  hidden?: boolean;
+  heading?: string;
+  pairs?: T[];
+  onHidden: (next: boolean) => void;
+  onHeading: (next: string) => void;
+  onPairs: (next: T[]) => void;
+  title?: string;
+  headingLabel?: string;
+  addLabel?: string;
+  create?: () => T;
+  itemTitle?: (item: T, index: number) => string;
+  headingFull?: boolean;
+}) {
+  return (
+    <Group title={title} open>
+      <ShowToggle hidden={hidden} onChange={onHidden} label={title.includes('links') ? 'Show pairs block' : 'Show pairs panel'} />
+      <TextInput label={headingLabel} value={heading || ''} onChange={onHeading} full={headingFull} />
+      <ListEditor<T>
+        label=""
+        items={pairs || []}
+        onChange={onPairs}
+        addLabel={addLabel}
+        create={create}
+        itemTitle={itemTitle || ((p) => p.label || 'Pair link')}
+        renderItem={(p, patch) => (
+          <>
+            <ShowToggle hidden={p.hidden} onChange={(next) => patch({ ...p, hidden: next })} />
+            <div className="admin-form-grid">
+              <TextInput label="Label" value={p.label || ''} onChange={(label) => patch({ ...p, label })} />
+              <TextInput label="Tag" value={p.tag || ''} onChange={(tag) => patch({ ...p, tag })} />
+              <TextInput
+                label="Link (href)"
+                value={p.href || ''}
+                onChange={(href) => patch({ ...p, href })}
+                placeholder="/solar_solution"
+              />
+            </div>
+          </>
+        )}
+      />
+    </Group>
+  );
+}
+
+export type ProductStickyCtaValue = {
+  stickyCta?: boolean;
+  stickyCallLabel?: string;
+  stickyCallHref?: string;
+  stickyQuoteLabel?: string;
+  stickyQuoteHref?: string;
+};
+
+export function ProductStickyCtaGroup<T extends ProductStickyCtaValue>({
+  value,
+  onChange,
+  description,
+  toggleLabel = 'Show sticky call / quote bar on phones',
+  visibilityLabel = 'Sticky bar',
+  includeHrefs = true,
+  callPlaceholder = 'Call now',
+  quotePlaceholder = 'Get a quote',
+}: {
+  value?: T;
+  onChange: (next: T) => void;
+  description?: string;
+  toggleLabel?: string;
+  visibilityLabel?: string;
+  includeHrefs?: boolean;
+  callPlaceholder?: string;
+  quotePlaceholder?: string;
+}) {
+  const s = (value || {}) as T;
+  const set = (patch: Partial<ProductStickyCtaValue>) => onChange({ ...s, ...patch } as T);
+  return (
+    <Group title="Mobile sticky call / quote bar" description={description}>
+      <Field label={visibilityLabel}>
+        <Toggle label={toggleLabel} checked={s.stickyCta !== false} onChange={(stickyCta) => set({ stickyCta })} />
+      </Field>
+      <div className="admin-form-grid">
+        <TextInput
+          label="Call button label"
+          value={s.stickyCallLabel || ''}
+          onChange={(stickyCallLabel) => set({ stickyCallLabel })}
+          placeholder={callPlaceholder}
+        />
+        {includeHrefs ? (
+          <TextInput
+            label="Call link"
+            value={s.stickyCallHref || ''}
+            onChange={(stickyCallHref) => set({ stickyCallHref })}
+            placeholder="tel:+91…"
+          />
+        ) : null}
+        <TextInput
+          label="Quote button label"
+          value={s.stickyQuoteLabel || ''}
+          onChange={(stickyQuoteLabel) => set({ stickyQuoteLabel })}
+          placeholder={quotePlaceholder}
+        />
+        {includeHrefs ? (
+          <TextInput
+            label="Quote link"
+            value={s.stickyQuoteHref || ''}
+            onChange={(stickyQuoteHref) => set({ stickyQuoteHref })}
+            placeholder="/?consult=1&consult_subject=…"
+          />
+        ) : null}
+      </div>
+    </Group>
+  );
+}
+
+export type ColorOrbValue = {
+  hidden?: boolean;
+  color?: string;
+  size?: string;
+  top?: string;
+  right?: string;
+  bottom?: string;
+  left?: string;
+  opacity?: string;
+};
+
+export function ColorOrbFields<T extends ColorOrbValue>({
+  value,
+  onChange,
+}: {
+  value?: T;
+  onChange: (next: T) => void;
+}) {
+  const orb = (value || {}) as T;
+  const set = (patch: Partial<ColorOrbValue>) => onChange({ ...orb, ...patch } as T);
+  return (
+    <>
+      <ShowToggle hidden={orb.hidden} onChange={(hidden) => set({ hidden })} label="Show glow orb" />
+      <div className="admin-form-grid">
+        <ColorInput label="Orb color" value={orb.color || ''} onChange={(color) => set({ color })} />
+        <TextInput label="Size" value={orb.size || ''} onChange={(size) => set({ size })} placeholder="420px" />
+        <TextInput label="Bottom offset" value={orb.bottom || ''} onChange={(bottom) => set({ bottom })} placeholder="-180px" />
+        <TextInput label="Right offset" value={orb.right || ''} onChange={(right) => set({ right })} placeholder="-80px" />
+        <TextInput
+          label="Opacity (0–1)"
+          value={orb.opacity || ''}
+          onChange={(opacity) => set({ opacity })}
+          placeholder="0.2"
+        />
+      </div>
+    </>
+  );
+}
+
+export type FamilyBreadcrumbValue = {
+  hidden?: boolean;
+  items?: LinkItem[];
+  separator?: string;
+  currentColor?: string;
+  hoverColor?: string;
+  style?: ElementStyle;
+};
+
+export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
+  value,
+  onChange,
+  crumbsLabel = 'Crumbs (last one = current page, leave its link empty)',
+  showCurrentColor = false,
+  currentColorFirst = true,
+  currentColorFallback = '',
+  currentColorHint,
+  hoverColorFallback = 'var(--cyan)',
+  styleTitle = 'Breadcrumb style',
+  fontSizePlaceholder,
+  spaced = false,
+}: {
+  value?: T;
+  onChange: (next: T) => void;
+  crumbsLabel?: string;
+  showCurrentColor?: boolean;
+  currentColorFirst?: boolean;
+  currentColorFallback?: string;
+  currentColorHint?: string;
+  hoverColorFallback?: string;
+  styleTitle?: string;
+  fontSizePlaceholder?: string;
+  spaced?: boolean;
+}) {
+  const bc = (value || { items: [], separator: '/' }) as T;
+  const set = (patch: Partial<FamilyBreadcrumbValue>) => onChange({ ...bc, ...patch } as T);
+  const currentColor = showCurrentColor ? (
+    <ColorInput
+      label="Current page color"
+      value={bc.currentColor}
+      onChange={(currentColor) => set({ currentColor })}
+      fallback={currentColorFallback}
+      hint={currentColorHint}
+    />
+  ) : null;
+  const hoverColor = (
+    <ColorInput
+      label="Link hover color"
+      value={bc.hoverColor}
+      onChange={(hoverColor) => set({ hoverColor })}
+      fallback={hoverColorFallback}
+    />
+  );
+  return (
+    <Group title="Breadcrumb">
+      {spaced ? (
+        <div style={{ marginBottom: '0.6rem' }}>
+          <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => set({ hidden: !v })} />
+        </div>
+      ) : (
+        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => set({ hidden: !v })} />
+      )}
+      <LinkListEditor
+        label={crumbsLabel}
+        items={normalizeLinkItems(bc.items)}
+        onChange={(items) => set({ items })}
+      />
+      <div className="admin-form-grid" style={spaced ? { marginTop: '0.6rem' } : undefined}>
+        <TextInput label="Separator" value={bc.separator} onChange={(separator) => set({ separator })} placeholder="/" />
+        {currentColorFirst ? currentColor : hoverColor}
+        {currentColorFirst ? hoverColor : currentColor}
+      </div>
+      <StyleEditor
+        title={styleTitle}
+        value={bc.style}
+        onChange={(style) => set({ style })}
+        allowHide={false}
+        fontSizePlaceholder={fontSizePlaceholder}
+      />
+    </Group>
+  );
+}
+
+export function FamilyEyebrowGroup({
+  value,
+  onChange,
+  siteScale = 'md',
+  hint,
+}: {
+  value?: EyebrowEl | TextEl;
+  onChange: (next: EyebrowEl) => void;
+  siteScale?: EyebrowScale;
+  hint?: string;
+}) {
+  return (
+    <Group title="Eyebrow">
+      <TextElementEditor label="Eyebrow" eyebrow siteScale={siteScale} value={value} onChange={onChange} hint={hint} />
+    </Group>
+  );
+}
+
+export function FamilyHeadingHighlightGroup({
+  title,
+  highlight,
+  onTitle,
+  onHighlight,
+  groupTitle = 'Heading',
+  siteRole = 'section',
+  headingOpen = true,
+  headingHint,
+}: {
+  title?: TextEl;
+  highlight?: LifeHighlight;
+  onTitle: (next: TextEl) => void;
+  onHighlight: (next: LifeHighlight) => void;
+  groupTitle?: string;
+  siteRole?: 'section' | 'pageHero';
+  headingOpen?: boolean;
+  headingHint?: string;
+}) {
+  return (
+    <Group title={groupTitle} open={headingOpen}>
+      <TextElementEditor
+        label="Heading"
+        multiline
+        headingTag
+        siteRole={siteRole}
+        value={title}
+        onChange={(next) => onTitle(next as TextEl)}
+        hint={headingHint}
+      />
+      <HighlightEditor value={highlight} onChange={onHighlight} />
+    </Group>
+  );
+}
+
+export function FamilyTextGroup({
+  groupTitle,
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  groupTitle: string;
+  label: string;
+  value?: TextEl;
+  onChange: (next: TextEl) => void;
+  hint?: string;
+}) {
+  return (
+    <Group title={groupTitle}>
+      <TextElementEditor label={label} multiline value={value} onChange={(next) => onChange(next as TextEl)} hint={hint} />
+    </Group>
+  );
+}
+
+export function FamilyPageHeroCopyGroups({
+  eyebrow,
+  title,
+  highlight,
+  lead,
+  onEyebrow,
+  onTitle,
+  onHighlight,
+  onLead,
+  eyebrowScale = 'md',
+  eyebrowHint = 'Optional; empty = hidden',
+}: {
+  eyebrow?: EyebrowEl | TextEl;
+  title?: TextEl;
+  highlight?: LifeHighlight;
+  lead?: TextEl;
+  onEyebrow: (next: EyebrowEl) => void;
+  onTitle: (next: TextEl) => void;
+  onHighlight: (next: LifeHighlight) => void;
+  onLead?: (next: TextEl) => void;
+  eyebrowScale?: EyebrowScale;
+  eyebrowHint?: string;
+}) {
+  return (
+    <>
+      <FamilyEyebrowGroup value={eyebrow} onChange={onEyebrow} siteScale={eyebrowScale} hint={eyebrowHint} />
+      <FamilyHeadingHighlightGroup
+        groupTitle="Heading (H1)"
+        siteRole="pageHero"
+        title={title}
+        highlight={highlight}
+        onTitle={onTitle}
+        onHighlight={onHighlight}
+      />
+      {onLead ? <FamilyTextGroup groupTitle="Lead paragraph" label="Lead" value={lead} onChange={onLead} /> : null}
+    </>
+  );
+}
+
+export function FamilySectionCopyGroups({
+  eyebrow,
+  title,
+  highlight,
+  body,
+  onEyebrow,
+  onTitle,
+  onHighlight,
+  onBody,
+  eyebrowScale = 'base',
+  eyebrowHint = 'Optional; empty = hidden',
+  headingOpen = true,
+  headingHint,
+  bodyHint,
+}: {
+  eyebrow?: EyebrowEl | TextEl;
+  title?: TextEl;
+  highlight?: LifeHighlight;
+  body?: TextEl;
+  onEyebrow: (next: EyebrowEl) => void;
+  onTitle: (next: TextEl) => void;
+  onHighlight: (next: LifeHighlight) => void;
+  onBody: (next: TextEl) => void;
+  eyebrowScale?: EyebrowScale;
+  eyebrowHint?: string;
+  headingOpen?: boolean;
+  headingHint?: string;
+  bodyHint?: string;
+}) {
+  return (
+    <>
+      <FamilyEyebrowGroup value={eyebrow} onChange={onEyebrow} siteScale={eyebrowScale} hint={eyebrowHint} />
+      <FamilyHeadingHighlightGroup
+        title={title}
+        highlight={highlight}
+        onTitle={onTitle}
+        onHighlight={onHighlight}
+        headingOpen={headingOpen}
+        headingHint={headingHint}
+      />
+      <FamilyTextGroup groupTitle="Body text" label="Body" value={body} onChange={onBody} hint={bodyHint} />
+    </>
+  );
+}
+
+export function FamilyCtaLayoutGroup({
+  align,
+  maxWidth,
+  onAlign,
+  onMaxWidth,
+  maxWidthPlaceholder = '780px',
+  alignOptions,
+}: {
+  align?: string;
+  maxWidth?: string;
+  onAlign: (next: string) => void;
+  onMaxWidth: (next: string) => void;
+  maxWidthPlaceholder?: string;
+  alignOptions?: string[];
+}) {
+  return (
+    <Group title="Layout">
+      <div className="admin-form-grid">
+        <AlignButtons
+          label="Content align"
+          value={align}
+          options={alignOptions}
+          onChange={(next) => onAlign(next || 'center')}
+        />
+        <TextInput
+          label="Content max width"
+          value={maxWidth}
+          onChange={onMaxWidth}
+          placeholder={maxWidthPlaceholder}
+        />
+      </div>
+    </Group>
+  );
+}
+
+export type FamilyCountStatItem = {
+  hidden?: boolean;
+  prefix?: string;
+  value?: string;
+  suffix?: string;
+  label?: string;
+  color?: string;
+  icon?: IconEl;
+};
+
+export function FamilyCountStatsList<T extends FamilyCountStatItem>({
+  items,
+  onChange,
+  create,
+  title = 'Stats',
+  description = 'Numbers count up when the bar scrolls into view',
+  numberHint = 'Digits animate; any other text shows as typed.',
+  hiddenTitle,
+  visibility = 'none',
+  colorLabel,
+  colorFallback,
+  colorHint,
+  iconLabel,
+  iconEmptyFallback = false,
+  iconPresets,
+  iconPreviewClassName,
+}: {
+  items?: T[];
+  onChange: (next: T[]) => void;
+  create: () => T;
+  title?: string;
+  description?: string;
+  numberHint?: string;
+  hiddenTitle?: 'paren' | 'bracket';
+  visibility?: 'none' | 'field' | 'home';
+  colorLabel?: string;
+  colorFallback?: string;
+  colorHint?: string;
+  iconLabel?: string;
+  iconEmptyFallback?: boolean;
+  iconPresets?: Array<{ key: string; label: string; svg: string }>;
+  iconPreviewClassName?: string;
+}) {
+  return (
+    <Group title={title} description={description} open>
+      <ListEditor<T>
+        label="Stats"
+        items={items || []}
+        onChange={onChange}
+        addLabel="Stat"
+        create={create}
+        itemTitle={(s) => {
+          const hidden =
+            hiddenTitle === 'bracket' ? (s.hidden ? '[hidden] ' : '') : hiddenTitle === 'paren' ? (s.hidden ? '(hidden) ' : '') : '';
+          return `${hidden}${s.prefix || ''}${s.value ?? ''}${s.suffix || ''} ${s.label || ''}`.trimEnd();
+        }}
+        renderItem={(s, patch) => (
+          <>
+            <div className="admin-form-grid">
+              {visibility === 'home' ? (
+                <div className="full">
+                  <Toggle
+                    label="Show this stat"
+                    checked={!s.hidden}
+                    onChange={(on) => patch({ ...s, hidden: !on || undefined })}
+                  />
+                </div>
+              ) : null}
+              <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint={numberHint} />
+              <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
+              <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
+              <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
+              {colorLabel ? (
+                <ColorInput
+                  label={colorLabel}
+                  value={s.color}
+                  onChange={(color) => patch({ ...s, color })}
+                  fallback={colorFallback}
+                  hint={colorHint}
+                />
+              ) : null}
+              {visibility === 'field' ? (
+                <Field label="Visibility">
+                  <Toggle label="Show this stat" checked={!s.hidden} onChange={(v) => patch({ ...s, hidden: !v })} />
+                </Field>
+              ) : null}
+            </div>
+            <IconEditor
+              label={iconLabel}
+              value={(iconEmptyFallback ? s.icon || {} : s.icon) || {}}
+              onChange={(icon) => patch({ ...s, icon })}
+              presets={iconPresets}
+              previewClassName={iconPreviewClassName}
+            />
+          </>
+        )}
+      />
     </Group>
   );
 }

@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
   ListEditor,
@@ -25,11 +23,23 @@ import {
   GridFields,
   ProductCtaFields,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
   ProductCtaGroup,
+  ProductHeroHeightGroup,
+  ProductSlideshowGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductProcessStepsList,
+  ProductProcessLayoutGroup,
+  ProductFaqList,
+  ProductFaqJsonLdToggle,
+  ProductCtaCopyGroup,
+  ProductButtonsGroup,
+  ProductStickyCtaGroup,
+  ProductPairLinksGroup,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -63,7 +73,6 @@ import {
   type BessDemoLegendItem,
   type BessEyebrow,
   type BessFaqContent,
-  type BessFaqItem,
   type BessFaqStyleKey,
   type BessFieldContent,
   type BessFieldItem,
@@ -74,9 +83,7 @@ import {
   type BessHeroNote,
   type BessHeroSlide,
   type BessHeroStyleKey,
-  type BessPairLink,
   type BessProcessContent,
-  type BessProcessStep,
   type BessProcessStyleKey,
   type BessSectionType,
   type BessSizingContent,
@@ -85,7 +92,6 @@ import {
   type BessSizingParams,
   type BessSizingStyleKey,
   type BessSolutionCard,
-  type BessStatItem,
   type BessStatsContent,
   type BessStatsStyleKey,
   type BessSolutionsContent,
@@ -95,8 +101,6 @@ import {
   type BessWhyStyleKey,
 } from '@/lib/bess-sections';
 
-const ICON_PREVIEW = 'lz-icon-preview';
-
 /** Fields the BESS CTA renderer reads in addition to `BessCtaContent` (mobile sticky call / quote bar). */
 type BessCtaEditorContent = BessCtaContent & {
   stickyCta?: boolean;
@@ -104,24 +108,7 @@ type BessCtaEditorContent = BessCtaContent & {
   stickyQuoteLabel?: string;
 };
 
-/* ------------------------------------------------------------------ */
-/* Shared controls                                                     */
-/* ------------------------------------------------------------------ */
-
-
-
-
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={BESS_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(BESS_ICON_PRESETS);
 
 /** Comma / space / newline separated numbers (e.g. 24 hourly load values). */
 function NumberListField({
@@ -471,11 +458,7 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
       <Group title="Hero copy" open>
         <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
@@ -529,36 +512,7 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
         </div>
       </Group>
 
-      <Group title="Slideshow behavior">
-        <div className="admin-form-grid">
-          <NumberInput
-            label="Slide interval (ms)"
-            value={c.autoplayMs ?? 6500}
-            onChange={(autoplayMs) => set({ autoplayMs: autoplayMs ?? 6500 })}
-            min={2500}
-            step={500}
-          />
-          <Field label="Slide dots">
-            <Toggle
-              label="Show slide dots"
-              checked={c.showDots !== false}
-              onChange={(showDots) => set({ showDots })}
-            />
-          </Field>
-          <Field label="Play / pause">
-            <Toggle
-              label="Show play / pause button"
-              checked={c.showPlayPause !== false}
-              onChange={(showPlayPause) => set({ showPlayPause })}
-            />
-          </Field>
-          <TextInput
-            label="Slideshow aria-label"
-            value={c.slidesAriaLabel || ''}
-            onChange={(slidesAriaLabel) => set({ slidesAriaLabel })}
-          />
-        </div>
-      </Group>
+      <ProductSlideshowGroup value={c} onChange={onChange} playPause ariaLabel />
 
       <Group title="Hero slides" open>
         <ListEditor<BessHeroSlide>
@@ -637,72 +591,8 @@ function BessStatsEditor({ content: c, onChange }: EditorProps<BessStatsContent>
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<BessStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add statistic"
-          create={defaultBessStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput
-                  label="Prefix (before number)"
-                  value={it.prefix || ''}
-                  onChange={(prefix) => patch({ ...it, prefix })}
-                />
-                <NumberInput
-                  label="Number (counter target)"
-                  value={it.value}
-                  onChange={(value) => patch({ ...it, value })}
-                  min={0}
-                />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1600"
-          />
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="4"
-          />
-          <ColorInput
-            label="Divider color between stats"
-            value={c.dividerColor || ''}
-            onChange={(dividerColor) => set({ dividerColor })}
-          />
-        </div>
-      </Group>
+      <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultBessStatItem} />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
     </>
@@ -1460,43 +1350,15 @@ function BessProcessEditor({ content: c, onChange }: EditorProps<BessProcessCont
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
-      <Group title="Process steps" open>
-        <ListEditor<BessProcessStep>
-          label=""
-          items={c.steps || []}
-          onChange={(steps) => set({ steps })}
-          addLabel="Add step"
-          create={defaultBessProcessStep}
-          itemTitle={(s, i) => `${i + 1} · ${s.title?.text || 'Step'}`}
-          renderItem={(s, patch) => (
-            <>
-              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} />
-              <TextElementEditor
-                label="Title"
-                value={s.title}
-                onChange={(title) => patch({ ...s, title: title as TextEl })}
-              />
-              <TextElementEditor
-                label="Description"
-                multiline
-                value={s.body}
-                onChange={(body) => patch({ ...s, body: body as TextEl })}
-              />
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Grid layout" description="Steps are numbered automatically in order">
-        <div className="admin-form-grid">
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="3"
-          />
-        </div>
-      </Group>
+      <ProductProcessStepsList steps={c.steps} onChange={(steps) => set({ steps })} create={defaultBessProcessStep} />
+      <ProductProcessLayoutGroup
+        columns={c.columns}
+        gap={c.gap}
+        onColumns={(columns) => set({ columns })}
+        onGap={(gap) => set({ gap })}
+        columnsPlaceholder="3"
+        description="Steps are numbered automatically in order"
+      />
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <StylesGroup
         title="Step typography & styling"
@@ -1523,44 +1385,8 @@ function BessFaqEditor({ content: c, onChange }: EditorProps<BessFaqContent>) {
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
-      <Group title="Questions & answers" open>
-        <ListEditor<BessFaqItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Add question"
-          create={defaultBessFaqItem}
-          itemTitle={(it, i) => it.question || `Question ${i + 1}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <Field label="Default state">
-                <Toggle
-                  label="Open by default"
-                  checked={!!it.open}
-                  onChange={(open) => patch({ ...it, open })}
-                />
-              </Field>
-              <TextInput label="Question" value={it.question || ''} onChange={(question) => patch({ ...it, question })} full />
-              <TextArea
-                label="Answer"
-                value={it.answer || ''}
-                onChange={(answer) => patch({ ...it, answer })}
-                rows={4}
-              />
-            </>
-          )}
-        />
-      </Group>
-      <Group title="SEO">
-        <Field label="Structured data">
-          <Toggle
-            label="Emit FAQPage JSON-LD from these questions"
-            checked={c.emitJsonLd !== false}
-            onChange={(emitJsonLd) => set({ emitJsonLd })}
-          />
-        </Field>
-      </Group>
+      <ProductFaqList items={c.items} onChange={(items) => set({ items })} create={defaultBessFaqItem} />
+      <ProductFaqJsonLdToggle emitJsonLd={c.emitJsonLd} onChange={(emitJsonLd) => set({ emitJsonLd })} />
       <SurfaceGroup title="FAQ item surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup
         title="FAQ typography & styling"
@@ -1590,95 +1416,42 @@ function BessCtaEditor({ content: c, onChange }: EditorProps<BessCtaEditorConten
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor
-          label="Body"
-          multiline
-          value={c.body}
-          onChange={(body) => set({ body: body as TextEl })}
-        />
-        <ImageField
-          label="Background image"
-          value={c.bgImage}
-          onChange={(bgImage) => set({ bgImage })}
-          hint="Decorative image behind the CTA band"
-        />
-      </Group>
+      <ProductCtaCopyGroup
+        preset="bess"
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        bgImage={c.bgImage}
+        bgHint="Decorative image behind the CTA band"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+        onBgImage={(bgImage) => set({ bgImage })}
+      />
 
-      <Group title="Action buttons" open>
-        <CtaListEditor value={(c.buttons || []) as CtaButton[]} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductButtonsGroup
+        title="Action buttons"
+        description=""
+        open
+        ctas={(c.buttons || []) as CtaButton[]}
+        onChange={(buttons) => set({ buttons })}
+      />
 
-      <Group
-        title="Mobile sticky call / quote bar"
+      <ProductStickyCtaGroup
+        value={c}
+        onChange={onChange}
         description="Fixed bar on phones, built from the first tel: button (call) and first other button (quote)"
-      >
-        <Field label="Sticky bar">
-          <Toggle
-            label="Show sticky call / quote bar on phones"
-            checked={c.stickyCta !== false}
-            onChange={(stickyCta) => set({ stickyCta })}
-          />
-        </Field>
-        <div className="admin-form-grid">
-          <TextInput
-            label="Call button label"
-            value={c.stickyCallLabel || ''}
-            onChange={(stickyCallLabel) => set({ stickyCallLabel })}
-            placeholder="Call now"
-          />
-          <TextInput
-            label="Quote button label"
-            value={c.stickyQuoteLabel || ''}
-            onChange={(stickyQuoteLabel) => set({ stickyQuoteLabel })}
-            placeholder="Get a quote"
-          />
-        </div>
-      </Group>
+        includeHrefs={false}
+      />
 
-      <Group title="“Pairs well with” panel" open>
-        <ShowToggle
-          hidden={c.pairsHidden}
-          onChange={(pairsHidden) => set({ pairsHidden })}
-          label="Show pairs panel"
-        />
-        <TextInput
-          label="Panel heading"
-          value={c.pairsHeading || ''}
-          onChange={(pairsHeading) => set({ pairsHeading })}
-          full
-        />
-        <ListEditor<BessPairLink>
-          label=""
-          items={c.pairs || []}
-          onChange={(pairs) => set({ pairs })}
-          addLabel="Add pair link"
-          create={() => ({ label: 'New offering', tag: 'Explore', href: '/' })}
-          itemTitle={(p) => p.label || 'Pair link'}
-          renderItem={(p, patch) => (
-            <>
-              <ShowToggle hidden={p.hidden} onChange={(hidden) => patch({ ...p, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput label="Label" value={p.label || ''} onChange={(label) => patch({ ...p, label })} />
-                <TextInput label="Tag" value={p.tag || ''} onChange={(tag) => patch({ ...p, tag })} />
-                <TextInput
-                  label="Link (href)"
-                  value={p.href || ''}
-                  onChange={(href) => patch({ ...p, href })}
-                  placeholder="/solar_solution"
-                />
-              </div>
-            </>
-          )}
-        />
-      </Group>
+      <ProductPairLinksGroup
+        hidden={c.pairsHidden}
+        heading={c.pairsHeading}
+        pairs={c.pairs}
+        onHidden={(pairsHidden) => set({ pairsHidden })}
+        onHeading={(pairsHeading) => set({ pairsHeading })}
+        onPairs={(pairs) => set({ pairs })}
+      />
       <SurfaceGroup title="Pairs panel surface" value={c.pairsStyle} onChange={(pairsStyle) => set({ pairsStyle })} />
 
       <StylesGroup

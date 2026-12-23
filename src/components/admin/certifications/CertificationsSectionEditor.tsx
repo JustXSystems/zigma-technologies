@@ -8,10 +8,10 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilySectionCopyGroups,
   Field,
   Group,
-  HighlightEditor,
   IconEditor,
   ListEditor,
   MediaItemsEditor,
@@ -235,20 +235,23 @@ export function CertsCtaEditor({ content: c, onChange }: EditorProps<CertsCtaCon
           />
         </div>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading">
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} hint="Optional; empty = hidden" />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="lg"
+        headingOpen={false}
+        headingHint="Optional; empty = hidden"
+        bodyHint="Optional; empty = hidden"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Note under the buttons">
         <TextElementEditor label="Note" multiline value={c.note} onChange={(note) => set({ note })} hint="Optional; empty = hidden" />
       </Group>

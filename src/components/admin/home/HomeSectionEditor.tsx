@@ -11,6 +11,8 @@ import {
   CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
+  FamilyCountStatsList,
+  FamilySectionCopyGroups,
   Field,
   Group,
   HighlightEditor,
@@ -67,7 +69,6 @@ import {
   type HomeSectionType,
   type HomeSplitContent,
   type HomeSplitFeature,
-  type HomeStatItem,
   type HomeStatsContent,
   type HomeTestimonial,
   type HomeTestimonialsContent,
@@ -672,16 +673,18 @@ function HomeEcoEditor({ content: c, onChange }: EditorProps<HomeEcoContent>) {
           </>
         )}
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="md"
+        eyebrowHint="Empty = hidden"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="Capability checklist" description="Colored groups of capabilities">
         <div className="admin-form-grid">
           <Field label="Display">
@@ -775,30 +778,17 @@ function HomeStatsEditor({ content: c, onChange }: EditorProps<HomeStatsContent>
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Stats" description="Numbers count up when the bar scrolls into view" open>
-        <ListEditor<HomeStatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={() => ({ value: '100', suffix: '+', label: 'New stat', icon: {} })}
-          itemTitle={(s) => `${s.hidden ? '[hidden] ' : ''}${s.prefix || ''}${s.value}${s.suffix || ''} ${s.label}`}
-          renderItem={(s, patch) => (
-            <>
-              <div className="admin-form-grid">
-                <div className="full">
-                  <Toggle label="Show this stat" checked={!s.hidden} onChange={(on) => patch({ ...s, hidden: !on || undefined })} />
-                </div>
-                <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint="Digits animate; any other text shows as typed." />
-                <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
-                <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
-                <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
-              </div>
-              <IconEditor label="Icon" value={s.icon || {}} onChange={(icon) => patch({ ...s, icon })} presets={HOME_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
-            </>
-          )}
-        />
-      </Group>
+      <FamilyCountStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={() => ({ value: '100', suffix: '+', label: 'New stat', icon: {} })}
+        hiddenTitle="bracket"
+        visibility="home"
+        iconLabel="Icon"
+        iconEmptyFallback
+        iconPresets={HOME_ICON_PRESETS}
+        iconPreviewClassName={ICON_PREVIEW}
+      />
       <Group title="Layout & motion">
         <div className="admin-form-grid">
           <HomeColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 6, tablet: 3, mobile: 2 }} />
@@ -964,16 +954,18 @@ function HomeSplitEditor({ content: c, onChange }: EditorProps<HomeSplitContent>
           </FrameFields>
         </Panel>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="lg"
+        eyebrowHint="Empty = hidden"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="Feature cards">
         <ListEditor<HomeSplitFeature>
           label="Features"
@@ -1464,16 +1456,18 @@ function HomeCertEditor({ content: c, onChange }: EditorProps<HomeCertContent>) 
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
       <BlockLayoutGroup c={c} set={set} maxWidthPlaceholder="Design default" />
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="base"
+        eyebrowHint="Empty = hidden"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="Certificate badges / logos" description="Optional row of certificate logos">
         <Toggle label="Show badges" checked={!b.hidden} onChange={(on) => setB({ hidden: !on })} />
         <MediaItemsEditor label="Badges" items={b.items || []} onChange={(items) => setB({ items })} allowVideo={false} showLabel={false} showColor={false} />
@@ -1504,16 +1498,18 @@ function HomeCtaEditor({ content: c, onChange }: EditorProps<HomeCtaContent>) {
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
       <BlockLayoutGroup c={c} set={set} maxWidthPlaceholder="Design default" />
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="lg"
+        eyebrowHint="Empty = hidden"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="Buttons" open>
         <HomeCtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
       </Group>

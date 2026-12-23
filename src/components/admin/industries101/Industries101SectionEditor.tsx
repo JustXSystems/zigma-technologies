@@ -8,15 +8,21 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyCountStatsList,
+  FamilyCtaLayoutGroup,
+  FamilyEyebrowGroup,
+  FamilyHeadingHighlightGroup,
+  FamilyPageHeroCopyGroups,
+  FamilySectionCopyGroups,
+  FamilyTextGroup,
   Field,
   Group,
   HeroChromeFields,
   HeroChromeGroup,
-  HighlightEditor,
   IconEditor,
   IconStyleFields,
-  LinkListEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
@@ -32,7 +38,7 @@ import {
   VALIGN_OPTIONS,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
+import type { ImageEl } from '@/lib/about-sections';
 import {
   IND101_ALL_ICON_PRESETS,
   defaultInd101Card,
@@ -44,7 +50,6 @@ import {
   type Ind101CtaContent,
   type Ind101HeroContent,
   type Ind101MediaMode,
-  type Ind101StatItem,
   type Ind101StatsContent,
   type Ind101SubnavContent,
   type Ind101SubnavItem,
@@ -111,7 +116,6 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
   const layout = c.layout || {};
   const setLayout = (patch: Partial<Ind101HeroContent['layout']>) => set({ layout: { ...layout, ...patch } });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const setBc = (patch: Partial<Ind101HeroContent['breadcrumb']>) => set({ breadcrumb: { ...bc, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -157,37 +161,31 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
           <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="760px" />
         </HeroChromeFields>
       </HeroChromeGroup>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
-        <LinkListEditor
-          label="Crumbs (last one = current page, leave its link empty)"
-          items={normalizeLinkItems(bc.items)}
-          onChange={(items) => setBc({ items })}
-        />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => setBc({ separator })} placeholder="/" />
-          <ColorInput label="Current page color" value={bc.currentColor} onChange={(currentColor) => setBc({ currentColor })} fallback="var(--cyan)" />
-          <ColorInput label="Link hover color" value={bc.hoverColor} onChange={(hoverColor) => setBc({ hoverColor })} fallback="#FFFFFF" />
-        </div>
-        <StyleEditor title="Breadcrumb style (links color, font, size…)" value={bc.style} onChange={(style) => setBc({ style })} allowHide={false} />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Lead paragraph">
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
-      </Group>
+      <FamilyBreadcrumbGroup
+        value={bc}
+        onChange={(breadcrumb) => set({ breadcrumb })}
+        showCurrentColor
+        currentColorFallback="var(--cyan)"
+        hoverColorFallback="#FFFFFF"
+        styleTitle="Breadcrumb style (links color, font, size…)"
+      />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        eyebrowScale="lg"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onLead={(lead) => set({ lead })}
+      />
       <Group title="Pills" description="Optional chips under the lead (hidden by default)">
         <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons">
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }
@@ -319,37 +317,21 @@ function Ind101StatsEditor({ content: c, onChange }: EditorProps<Ind101StatsCont
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Stats" open description="Number, label, accent color and icon for each stat">
-        <ListEditor<Ind101StatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={() => ({ value: '100', suffix: '+', label: 'New stat', color: 'var(--cyan)', icon: { svg: IND101_ALL_ICON_PRESETS[0].svg } })}
-          itemTitle={(s) => `${s.hidden ? '(hidden) ' : ''}${s.prefix || ''}${s.value}${s.suffix || ''} ${s.label}`}
-          renderItem={(s, patch) => (
-            <>
-              <div className="admin-form-grid">
-                <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint="Digits can count up; other text shows as typed." />
-                <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
-                <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
-                <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
-                <ColorInput label="Accent color (icon + number)" value={s.color} onChange={(color) => patch({ ...s, color })} fallback="var(--cyan)" />
-                <Field label="Visibility">
-                  <Toggle label="Show this stat" checked={!s.hidden} onChange={(v) => patch({ ...s, hidden: !v })} />
-                </Field>
-              </div>
-              <IconEditor
-                label="Icon"
-                value={s.icon || {}}
-                onChange={(icon) => patch({ ...s, icon })}
-                presets={IND101_ALL_ICON_PRESETS}
-                previewClassName={ICON_PREVIEW}
-              />
-            </>
-          )}
-        />
-      </Group>
+      <FamilyCountStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={() => ({ value: '100', suffix: '+', label: 'New stat', color: 'var(--cyan)', icon: { svg: IND101_ALL_ICON_PRESETS[0].svg } })}
+        description="Number, label, accent color and icon for each stat"
+        numberHint="Digits can count up; other text shows as typed."
+        hiddenTitle="paren"
+        visibility="field"
+        colorLabel="Accent color (icon + number)"
+        colorFallback="var(--cyan)"
+        iconLabel="Icon"
+        iconEmptyFallback
+        iconPresets={IND101_ALL_ICON_PRESETS}
+        iconPreviewClassName={ICON_PREVIEW}
+      />
       <Group title="Layout & animation">
         <div className="admin-form-grid">
           <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 2, mobile: 2 }} />
@@ -426,24 +408,21 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
           </Field>
         </div>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Intro text">
-        <TextElementEditor label="Intro" multiline value={c.subtitle} onChange={(subtitle) => set({ subtitle })} />
-      </Group>
+      <FamilyEyebrowGroup value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} siteScale="base" hint="Optional; empty = hidden" />
+      <FamilyHeadingHighlightGroup
+        title={c.title}
+        highlight={c.highlight}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+      />
+      <FamilyTextGroup groupTitle="Intro text" label="Intro" value={c.subtitle} onChange={(subtitle) => set({ subtitle })} />
       <Group title="Accent bar & count badge">
         <AccentBarFields value={bar} onChange={(accentBar) => set({ accentBar })} />
         <TextElementEditor label="Count badge" value={c.count} onChange={(count) => set({ count })} hint='e.g. "9 SECTORS". Empty = hidden. Style sets color, border, size…' />
       </Group>
-      <Group title="Buttons" description="Optional buttons under the intro text">
+      <ProductButtonsGroup title="Buttons" description="Optional buttons under the intro text" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Media panel (images / videos)" description="Add as many images / videos as you like; the collage shares them across its pictures and cross-fades">
         <div className="admin-form-grid">
           <Field label="Visibility">
@@ -616,26 +595,25 @@ function Ind101CtaEditor({ content: c, onChange }: EditorProps<Ind101CtaContent>
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background images / videos" />
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <AlignButtons label="Content align" value={c.align} onChange={(align) => set({ align: (align || 'center') as Ind101CtaContent['align'] })} />
-          <TextInput label="Content max width" value={c.maxWidth} onChange={(maxWidth) => set({ maxWidth })} placeholder="780px" />
-        </div>
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilyCtaLayoutGroup
+        align={c.align}
+        maxWidth={c.maxWidth}
+        onAlign={(align) => set({ align: align as Ind101CtaContent['align'] })}
+        onMaxWidth={(maxWidth) => set({ maxWidth })}
+      />
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }

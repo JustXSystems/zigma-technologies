@@ -1,6 +1,5 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
   SurfaceGroup,
   ColorInput,
@@ -21,11 +20,20 @@ import {
   StylesGroup,
   GridFields,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
-  ProductCtaListEditor,
+  ProductCtaListGroup,
+  ProductHeroHeightGroup,
+  ProductSlideshowGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductProcessStepsList,
+  ProductProcessLayoutGroup,
+  ProductCtaCopyGroup,
+  ProductStickyCtaGroup,
+  ProductPairLinksGroup,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type TextEl } from '@/lib/about-sections';
 import {
@@ -67,23 +75,18 @@ import {
   type ExpertiseOrbitChip,
   type ExpertiseOrbitChipPosition,
   type ExpertiseOrbitNode,
-  type ExpertisePairLink,
   type ExpertiseProblemItem,
   type ExpertiseProblemsContent,
   type ExpertiseProblemsFooter,
   type ExpertiseProblemsStyleKey,
   type ExpertiseProcessContent,
-  type ExpertiseProcessStep,
   type ExpertiseProcessStyleKey,
   type ExpertiseSectionType,
   type ExpertiseStage,
-  type ExpertiseStatItem,
   type ExpertiseStatsContent,
   type ExpertiseStatsStyleKey,
   type ExpertiseSystemType,
 } from '@/lib/expertise-sections';
-
-const ICON_PREVIEW = 'lz-icon-preview';
 
 /* ------------------------------------------------------------------ */
 /* Shared controls                                                     */
@@ -92,17 +95,7 @@ const ICON_PREVIEW = 'lz-icon-preview';
 
 
 
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={EXPERTISE_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(EXPERTISE_ICON_PRESETS);
 
 function BoxGroup({ value, onChange }: { value?: ExpertiseBox; onChange: (v: ExpertiseBox) => void }) {
   return (
@@ -332,9 +325,7 @@ function SlideEditor({ slide: s, patch }: { slide: ExpertiseHeroSlide; patch: (n
         value={s.sub}
         onChange={(sub) => set({ sub: sub as TextEl })}
       />
-      <Group title="Slide buttons">
-        <ProductCtaListEditor href="#contact" variant="ghost" value={s.buttons} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductCtaListGroup title="Slide buttons" open={false} href="#contact" variant="ghost" value={s.buttons} onChange={(buttons) => set({ buttons })} />
       <Group title="Slide chips">
         <LabelListEditor label="" value={s.chips} onChange={(chips) => set({ chips })} addLabel="Add chip" />
       </Group>
@@ -379,11 +370,7 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
       <Group title="Hero slides" description="Each slide has its own copy, buttons, chips and background photo" open>
         <ListEditor<ExpertiseHeroSlide>
@@ -397,39 +384,20 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
         />
       </Group>
 
-      <Group title="Slideshow behavior & controls">
-        <div className="admin-form-grid">
-          <Field label="Autoplay">
-            <Toggle label="Advance slides automatically" checked={c.autoplay !== false} onChange={(autoplay) => set({ autoplay })} />
-          </Field>
-          <NumberInput
-            label="Slide interval (ms)"
-            value={c.autoplayMs ?? 7000}
-            onChange={(autoplayMs) => set({ autoplayMs: autoplayMs ?? 7000 })}
-            min={2500}
-            step={500}
-          />
-          <Field label="Pause">
-            <Toggle label="Pause on hover / focus" checked={c.pauseOnHover !== false} onChange={(pauseOnHover) => set({ pauseOnHover })} />
-          </Field>
-          <Field label="Arrows">
-            <Toggle label="Show ← → arrows" checked={c.showArrows !== false} onChange={(showArrows) => set({ showArrows })} />
-          </Field>
-          <Field label="Progress dots">
-            <Toggle label="Show progress dots" checked={c.showDots !== false} onChange={(showDots) => set({ showDots })} />
-          </Field>
-          <Field label="Counter">
-            <Toggle label="Show 01 / 03 counter" checked={c.showCount !== false} onChange={(showCount) => set({ showCount })} />
-          </Field>
-          <TextInput
-            label="Slideshow aria-label"
-            value={c.slidesAriaLabel || ''}
-            onChange={(slidesAriaLabel) => set({ slidesAriaLabel })}
-          />
-          <TextInput label="Previous arrow label" value={c.prevLabel || ''} onChange={(prevLabel) => set({ prevLabel })} />
-          <TextInput label="Next arrow label" value={c.nextLabel || ''} onChange={(nextLabel) => set({ nextLabel })} />
-        </div>
-      </Group>
+      <ProductSlideshowGroup
+        title="Slideshow behavior & controls"
+        value={c}
+        onChange={onChange}
+        autoplay
+        intervalFallback={7000}
+        pause
+        pauseLabel="Pause on hover / focus"
+        arrows
+        dotsLabel="Show progress dots"
+        counter
+        ariaLabel
+        arrowLabels
+      />
 
       <Group title="Background photo treatment">
         <div className="admin-form-grid">
@@ -541,72 +509,8 @@ function ExpertiseStatsEditor({ content: c, onChange }: EditorProps<ExpertiseSta
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<ExpertiseStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add statistic"
-          create={defaultExpertiseStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput
-                  label="Prefix (before number)"
-                  value={it.prefix || ''}
-                  onChange={(prefix) => patch({ ...it, prefix })}
-                />
-                <NumberInput
-                  label="Number (counter target)"
-                  value={it.value}
-                  onChange={(value) => patch({ ...it, value })}
-                  min={0}
-                />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1600"
-          />
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="4"
-          />
-          <ColorInput
-            label="Divider color between stats"
-            value={c.dividerColor || ''}
-            onChange={(dividerColor) => set({ dividerColor })}
-          />
-        </div>
-      </Group>
+      <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultExpertiseStatItem} />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
     </>
@@ -832,9 +736,7 @@ function ExpertiseCapabilitiesEditor({ content: c, onChange }: EditorProps<Exper
         </div>
       </Group>
       <SurfaceGroup title="Capability card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Buttons under the cards">
-        <ProductCtaListEditor href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductCtaListGroup title="Buttons under the cards" open={false} href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
       <StylesGroup
         title="Capability typography & styling"
         styles={c.styles}
@@ -1024,46 +926,24 @@ function ExpertiseProcessEditor({ content: c, onChange }: EditorProps<ExpertiseP
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
-      <Group title="Process steps" open>
-        <ListEditor<ExpertiseProcessStep>
-          label=""
-          items={c.steps || []}
-          onChange={(steps) => set({ steps })}
-          addLabel="Add step"
-          create={defaultExpertiseProcessStep}
-          itemTitle={(s, i) => `${i + 1} · ${s.title?.text || 'Step'}`}
-          renderItem={(s, patch) => (
-            <>
-              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} />
-              <TextElementEditor label="Title" value={s.title} onChange={(title) => patch({ ...s, title: title as TextEl })} />
-              <TextElementEditor
-                label="Description"
-                multiline
-                value={s.body}
-                onChange={(body) => patch({ ...s, body: body as TextEl })}
-              />
-            </>
-          )}
+      <ProductProcessStepsList steps={c.steps} onChange={(steps) => set({ steps })} create={defaultExpertiseProcessStep} />
+      <ProductProcessLayoutGroup
+        title="Grid layout & numbers"
+        description="Steps are numbered automatically in order"
+        columns={c.columns}
+        gap={c.gap}
+        onColumns={(columns) => set({ columns })}
+        onGap={(gap) => set({ gap })}
+        columnsPlaceholder="6"
+      >
+        <TextInput
+          label="Number circle background"
+          value={c.numberBg || ''}
+          onChange={(numberBg) => set({ numberBg })}
+          placeholder="linear-gradient(135deg, #2AA7D6, #1F8FBF)"
         />
-      </Group>
-      <Group title="Grid layout & numbers" description="Steps are numbered automatically in order">
-        <div className="admin-form-grid">
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="6"
-          />
-          <TextInput
-            label="Number circle background"
-            value={c.numberBg || ''}
-            onChange={(numberBg) => set({ numberBg })}
-            placeholder="linear-gradient(135deg, #2AA7D6, #1F8FBF)"
-          />
-          <ColorInput label="Number color" value={c.numberColor || ''} onChange={(numberColor) => set({ numberColor })} />
-        </div>
-      </Group>
+        <ColorInput label="Number color" value={c.numberColor || ''} onChange={(numberColor) => set({ numberColor })} />
+      </ProductProcessLayoutGroup>
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <StylesGroup
         title="Step typography & styling"
@@ -1114,9 +994,7 @@ function BandGroup({ value, onChange }: { value?: ExpertiseConsultBand; onChange
           </>
         )}
       />
-      <Group title="Band buttons">
-        <ProductCtaListEditor href="#contact" variant="ghost" value={b.buttons} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductCtaListGroup title="Band buttons" open={false} href="#contact" variant="ghost" value={b.buttons} onChange={(buttons) => set({ buttons })} />
       <TextInput label="Hours note" value={b.note || ''} onChange={(note) => set({ note })} full />
       <SurfaceGroup title="Band surface" value={b.surface} onChange={(surface) => set({ surface })} />
     </Group>
@@ -1213,94 +1091,40 @@ function ExpertiseCtaEditor({ content: c, onChange }: EditorProps<ExpertiseCtaCo
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          headingTag
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body: body as TextEl })} />
-        <ImageField
-          label="Background image"
-          value={c.bgImage}
-          onChange={(bgImage) => set({ bgImage })}
-          hint="Decorative image behind the CTA band"
-        />
+      <ProductCtaCopyGroup
+        preset="expertise"
+        headingTag
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        bgImage={c.bgImage}
+        bgHint="Decorative image behind the CTA band"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+        onBgImage={(bgImage) => set({ bgImage })}
+      >
         <Field label="Grid pattern">
           <Toggle label="Show faint grid pattern" checked={c.showGrid !== false} onChange={(showGrid) => set({ showGrid })} />
         </Field>
-      </Group>
+      </ProductCtaCopyGroup>
 
-      <Group title="Action buttons" open>
-        <ProductCtaListEditor href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductCtaListGroup title="Action buttons" href="#contact" variant="ghost" value={c.buttons} onChange={(buttons) => set({ buttons })} />
 
-      <Group title="Mobile sticky call / quote bar" description="Fixed bar on phones; empty links fall back to the CTA buttons">
-        <Field label="Sticky bar">
-          <Toggle
-            label="Show sticky call / quote bar on phones"
-            checked={c.stickyCta !== false}
-            onChange={(stickyCta) => set({ stickyCta })}
-          />
-        </Field>
-        <div className="admin-form-grid">
-          <TextInput
-            label="Call button label"
-            value={c.stickyCallLabel || ''}
-            onChange={(stickyCallLabel) => set({ stickyCallLabel })}
-            placeholder="Call now"
-          />
-          <TextInput
-            label="Call link"
-            value={c.stickyCallHref || ''}
-            onChange={(stickyCallHref) => set({ stickyCallHref })}
-            placeholder="tel:+91…"
-          />
-          <TextInput
-            label="Quote button label"
-            value={c.stickyQuoteLabel || ''}
-            onChange={(stickyQuoteLabel) => set({ stickyQuoteLabel })}
-            placeholder="Get a quote"
-          />
-          <TextInput
-            label="Quote link"
-            value={c.stickyQuoteHref || ''}
-            onChange={(stickyQuoteHref) => set({ stickyQuoteHref })}
-            placeholder="/?consult=1&consult_subject=…"
-          />
-        </div>
-      </Group>
+      <ProductStickyCtaGroup
+        value={c}
+        onChange={onChange}
+        description="Fixed bar on phones; empty links fall back to the CTA buttons"
+      />
 
-      <Group title="“Pairs well with” panel" open>
-        <ShowToggle hidden={c.pairsHidden} onChange={(pairsHidden) => set({ pairsHidden })} label="Show pairs panel" />
-        <TextInput label="Panel heading" value={c.pairsHeading || ''} onChange={(pairsHeading) => set({ pairsHeading })} full />
-        <ListEditor<ExpertisePairLink>
-          label=""
-          items={c.pairs || []}
-          onChange={(pairs) => set({ pairs })}
-          addLabel="Add pair link"
-          create={() => ({ label: 'New offering', tag: 'Explore', href: '/' })}
-          itemTitle={(p) => p.label || 'Pair link'}
-          renderItem={(p, patch) => (
-            <>
-              <ShowToggle hidden={p.hidden} onChange={(hidden) => patch({ ...p, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput label="Label" value={p.label || ''} onChange={(label) => patch({ ...p, label })} />
-                <TextInput label="Tag" value={p.tag || ''} onChange={(tag) => patch({ ...p, tag })} />
-                <TextInput
-                  label="Link (href)"
-                  value={p.href || ''}
-                  onChange={(href) => patch({ ...p, href })}
-                  placeholder="/solar_solution"
-                />
-              </div>
-            </>
-          )}
-        />
-      </Group>
+      <ProductPairLinksGroup
+        hidden={c.pairsHidden}
+        heading={c.pairsHeading}
+        pairs={c.pairs}
+        onHidden={(pairsHidden) => set({ pairsHidden })}
+        onHeading={(pairsHeading) => set({ pairsHeading })}
+        onPairs={(pairs) => set({ pairs })}
+      />
       <SurfaceGroup title="Pairs panel surface" value={c.pairsStyle} onChange={(pairsStyle) => set({ pairsStyle })} />
 
       <StylesGroup

@@ -8,15 +8,15 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyPageHeroCopyGroups,
   Field,
   Group,
   HeroChromeFields,
   HeroChromeGroup,
-  HighlightEditor,
   IconEditor,
   ImageEditor,
-  LinkListEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
@@ -32,7 +32,6 @@ import {
   type EditorProps,
 } from '@/components/admin/section-kit';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
-import { normalizeLinkItems } from '@/lib/about-sections';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
 import {
   CONTACT_ALL_ICON_PRESETS,
@@ -125,7 +124,6 @@ export function ActionFields<T extends { href?: string; subject?: string; role?:
 export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactHeroContent>) {
   const set = (patch: Partial<ContactHeroContent>) => onChange({ ...c, ...patch });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const setBc = (patch: Partial<ContactHeroContent['breadcrumb']>) => set({ breadcrumb: { ...bc, ...patch } });
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
@@ -164,27 +162,23 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
           <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="900px" />
         </HeroChromeFields>
       </HeroChromeGroup>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
-        <LinkListEditor
-          label="Crumbs (last one = current page, leave its link empty)"
-          items={normalizeLinkItems(bc.items)}
-          onChange={(items) => setBc({ items })}
-        />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => setBc({ separator })} placeholder="/" />
-          <ColorInput label="Link hover color" value={bc.hoverColor} onChange={(hoverColor) => setBc({ hoverColor })} fallback="#FFFFFF" />
-          <ColorInput label="Current page color" value={bc.currentColor} onChange={(currentColor) => setBc({ currentColor })} fallback="var(--cyan)" />
-        </div>
-        <StyleEditor title="Breadcrumb style" value={bc.style} onChange={(style) => setBc({ style })} allowHide={false} fontSizePlaceholder="0.86rem" />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
+      <FamilyBreadcrumbGroup
+        value={bc}
+        onChange={(breadcrumb) => set({ breadcrumb })}
+        showCurrentColor
+        currentColorFirst={false}
+        currentColorFallback="var(--cyan)"
+        hoverColorFallback="#FFFFFF"
+        fontSizePlaceholder="0.86rem"
+      />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+      />
       <Group title="Lead paragraphs" description="Bold first line, main lead and accent-coloured closing line; empty = hidden">
         <TextElementEditor label="Emphasis line (bold, white)" multiline value={c.leadEmphasis} onChange={(leadEmphasis) => set({ leadEmphasis })} />
         <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
@@ -200,10 +194,9 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
       <Group title="Pills">
         <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons">
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }

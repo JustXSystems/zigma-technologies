@@ -1,11 +1,9 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
   ListEditor,
@@ -25,10 +23,18 @@ import {
   GridFields,
   ProductCtaFields,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
+  ProductHeroHeightGroup,
+  ProductSlideshowGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductProcessStepsList,
+  ProductProcessLayoutGroup,
+  ProductCtaCopyGroup,
+  ProductButtonsGroup,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -71,7 +77,6 @@ import {
   type EvPlannerContent,
   type EvPlannerStyleKey,
   type EvProcessContent,
-  type EvProcessStep,
   type EvProcessStyleKey,
   type EvScopeItem,
   type EvSectionType,
@@ -79,7 +84,6 @@ import {
   type EvStationContent,
   type EvStationDiagram,
   type EvStationStyleKey,
-  type EvStatItem,
   type EvStatsContent,
   type EvStatsStyleKey,
   type EvTable,
@@ -98,26 +102,7 @@ import {
   type EvWhereStyleKey,
 } from '@/lib/ev-sections';
 
-const ICON_PREVIEW = 'lz-icon-preview';
-
-/* ------------------------------------------------------------------ */
-/* Shared controls                                                     */
-/* ------------------------------------------------------------------ */
-
-
-
-
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={EV_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(EV_ICON_PRESETS);
 
 function BoxGroup({ value, onChange }: { value?: EvBox; onChange: (v: EvBox) => void }) {
   const b: EvBox = value || {};
@@ -277,41 +262,16 @@ function EvHeroEditor({ content: c, onChange }: EditorProps<EvHeroContent>) {
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
-      <Group title="Slideshow behavior">
-        <div className="admin-form-grid">
-          <Field label="Autoplay">
-            <Toggle label="Rotate slides automatically" checked={c.autoplay !== false} onChange={(autoplay) => set({ autoplay })} />
-          </Field>
-          <NumberInput
-            label="Slide interval (ms)"
-            value={c.autoplayMs ?? 6500}
-            onChange={(autoplayMs) => set({ autoplayMs: autoplayMs ?? 6500 })}
-            min={2500}
-            step={500}
-          />
-          <Field label="Pause">
-            <Toggle
-              label="Pause while hovered / focused"
-              checked={c.pauseOnHover !== false}
-              onChange={(pauseOnHover) => set({ pauseOnHover })}
-            />
-          </Field>
-          <Field label="Slide dots">
-            <Toggle label="Show slide dots" checked={c.showDots !== false} onChange={(showDots) => set({ showDots })} />
-          </Field>
-          <TextInput
-            label="Slideshow aria-label"
-            value={c.slidesAriaLabel || ''}
-            onChange={(slidesAriaLabel) => set({ slidesAriaLabel })}
-          />
-        </div>
-      </Group>
+      <ProductSlideshowGroup
+        value={c}
+        onChange={onChange}
+        autoplay
+        autoplayLabel="Rotate slides automatically"
+        pause
+        ariaLabel
+      />
 
       <Group title="Background photos" description="Opacity of slide photos over the glow grid, and the darkening scrim">
         <div className="admin-form-grid">
@@ -436,63 +396,8 @@ function EvStatsEditor({ content: c, onChange }: EditorProps<EvStatsContent>) {
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<EvStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Add statistic"
-          create={defaultEvStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput label="Prefix (before number)" value={it.prefix || ''} onChange={(prefix) => patch({ ...it, prefix })} />
-                <NumberInput label="Number (counter target)" value={it.value} onChange={(value) => patch({ ...it, value })} min={0} />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1600"
-          />
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="4"
-          />
-          <ColorInput
-            label="Divider color between stats"
-            value={c.dividerColor || ''}
-            onChange={(dividerColor) => set({ dividerColor })}
-          />
-        </div>
-      </Group>
+      <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultEvStatItem} addLabel="Add statistic" />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
     </>
@@ -1265,37 +1170,24 @@ function EvProcessEditor({ content: c, onChange }: EditorProps<EvProcessContent>
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
-      <Group title="Steps" open>
-        <ListEditor<EvProcessStep>
-          label=""
-          items={c.steps || []}
-          onChange={(steps) => set({ steps })}
-          addLabel="Add step"
-          create={defaultEvProcessStep}
-          itemTitle={(s, i) => s.title?.text || `Step ${i + 1}`}
-          renderItem={(s, patch) => (
-            <>
-              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} />
-              <TextElementEditor label="Title" value={s.title} onChange={(title) => patch({ ...s, title: title as TextEl })} />
-              <TextElementEditor label="Text" multiline value={s.body} onChange={(body) => patch({ ...s, body: body as TextEl })} />
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            columnsPlaceholder="5"
-          />
-          <Field label="Numbers">
-            <Toggle label="Show 01, 02… numbers" checked={c.showNumbers !== false} onChange={(showNumbers) => set({ showNumbers })} />
-          </Field>
-        </div>
-      </Group>
+      <ProductProcessStepsList
+        title="Steps"
+        bodyLabel="Text"
+        steps={c.steps}
+        onChange={(steps) => set({ steps })}
+        create={defaultEvProcessStep}
+        itemTitle={(s, i) => s.title?.text || `Step ${i + 1}`}
+      />
+      <ProductProcessLayoutGroup
+        title="Layout"
+        columns={c.columns}
+        gap={c.gap}
+        showNumbers={c.showNumbers}
+        onColumns={(columns) => set({ columns })}
+        onGap={(gap) => set({ gap })}
+        onShowNumbers={(showNumbers) => set({ showNumbers })}
+        columnsPlaceholder="5"
+      />
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <StylesGroup title="Process typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={PROCESS_STYLE_KEYS} />
     </>
@@ -1322,18 +1214,17 @@ function EvCtaEditor({ content: c, onChange }: EditorProps<EvCtaContent>) {
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          headingTag
-          siteRole="section"
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body: body as TextEl })} />
-      </Group>
+      <ProductCtaCopyGroup
+        preset="ev"
+        headingTag
+        headingSiteRole="section"
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+      />
       <Group title="WhatsApp button" open>
         <ShowToggle hidden={wa.hidden} onChange={(hidden) => setWa({ hidden })} label="Show WhatsApp button" />
         <div className="admin-form-grid">
@@ -1357,9 +1248,12 @@ function EvCtaEditor({ content: c, onChange }: EditorProps<EvCtaContent>) {
           <TextInput label="Subject" value={em.subject || ''} onChange={(subject) => setEm({ subject })} />
         </div>
       </Group>
-      <Group title="Extra buttons" description="Optional buttons under the WhatsApp button">
-        <CtaListEditor value={(c.buttons || []) as CtaButton[]} onChange={(buttons) => set({ buttons })} />
-      </Group>
+      <ProductButtonsGroup
+        title="Extra buttons"
+        description="Optional buttons under the WhatsApp button"
+        ctas={(c.buttons || []) as CtaButton[]}
+        onChange={(buttons) => set({ buttons })}
+      />
       <StylesGroup title="CTA typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={CTA_STYLE_KEYS} />
     </>
   );

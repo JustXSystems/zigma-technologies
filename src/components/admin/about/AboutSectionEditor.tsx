@@ -7,7 +7,8 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
   Group,
   HeroChromeFields,
   HeroChromeGroup,
@@ -90,21 +91,13 @@ function AboutHeroEditor({ content: c, onChange }: EditorProps<AboutHeroContent>
           ]}
         />
       </HeroChromeGroup>
-      <Group title="Breadcrumb">
-        <div style={{ marginBottom: '0.6rem' }}>
-          <Toggle label="Show breadcrumb" checked={!c.breadcrumb.hidden} onChange={(v) => set('breadcrumb', { ...c.breadcrumb, hidden: !v })} />
-        </div>
-        <LinkListEditor
-          label="Crumbs (last item = current page)"
-          items={normalizeLinkItems(c.breadcrumb.items)}
-          onChange={(items) => set('breadcrumb', { ...c.breadcrumb, items })}
-        />
-        <div className="admin-form-grid" style={{ marginTop: '0.6rem' }}>
-          <TextInput label="Separator" value={c.breadcrumb.separator} onChange={(separator) => set('breadcrumb', { ...c.breadcrumb, separator })} placeholder="/" />
-          <ColorInput label="Link hover color" value={c.breadcrumb.hoverColor} onChange={(hoverColor) => set('breadcrumb', { ...c.breadcrumb, hoverColor })} fallback="#00D4FF" />
-        </div>
-        <StyleEditor title="Breadcrumb style" value={c.breadcrumb.style} onChange={(style) => set('breadcrumb', { ...c.breadcrumb, style })} allowHide={false} />
-      </Group>
+      <FamilyBreadcrumbGroup
+        value={c.breadcrumb}
+        onChange={(breadcrumb) => set('breadcrumb', breadcrumb)}
+        crumbsLabel="Crumbs (last item = current page)"
+        hoverColorFallback="#00D4FF"
+        spaced
+      />
       <Group title="Text content" description="Eyebrow, heading, lead" open>
         <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(v) => set('eyebrow', v)} />
         <TextElementEditor label="Heading" headingTag siteRole="pageHero" multiline value={c.title} onChange={(v) => set('title', v)} />
@@ -114,9 +107,7 @@ function AboutHeroEditor({ content: c, onChange }: EditorProps<AboutHeroContent>
       <Group title="Pills" description="Value chips under the lead">
         <PillsEditor value={c.pills} onChange={(v) => set('pills', v)} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons">
-        <CtaListEditor value={c.ctas} onChange={(v) => set('ctas', v)} />
-      </Group>
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(v) => set('ctas', v)} />
       <Group title="Hero visual" description="Media column on the page hero (image + floating stat card)">
         <div style={{ marginBottom: '0.8rem' }}>
           <Toggle
@@ -246,9 +237,7 @@ function StoryEditor({ content: c, onChange }: EditorProps<StoryContent>) {
       <Group title="Pills">
         <PillsEditor value={c.pills} onChange={(v) => set('pills', v)} />
       </Group>
-      <Group title="Buttons">
-        <CtaListEditor value={c.ctas} onChange={(v) => set('ctas', v)} />
-      </Group>
+      <ProductButtonsGroup title="Buttons" description="" ctas={c.ctas} onChange={(v) => set('ctas', v)} />
       <Group title="Background & spacing">
         <SectionBoxEditor value={c.section} onChange={(v) => set('section', v)} />
       </Group>

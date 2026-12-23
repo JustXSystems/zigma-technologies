@@ -6,7 +6,7 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
   Field,
   Group,
   HighlightEditor,
@@ -353,10 +353,9 @@ function Pj101ProjectsEditor({ content: c, onChange }: EditorProps<Pj101Projects
           <TextInput label="Overview heading" value={labels.overview} onChange={(overview) => setLabels({ overview })} placeholder="Overview" />
         </div>
       </Group>
-      <Group title="Popup buttons">
+      <ProductButtonsGroup title="Popup buttons" description="" ctas={popup.ctas} onChange={(ctas) => setPopup({ ctas })}>
         <NapHint />
-        <CtaListEditor value={popup.ctas} onChange={(ctas) => setPopup({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Running thumbnail strip" description="Endless row of every project under the cards">
         <div className="admin-form-grid">
           <Field label="Strip">

@@ -1,12 +1,10 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
   ListEditor,
@@ -23,11 +21,17 @@ import {
   ImageField,
   VideoField,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
   ProductCtaGroup,
+  ProductHeroHeightGroup,
+  ProductSlideshowGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductButtonsGroup,
+  ReverseMarqueeFields,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -79,30 +83,10 @@ import {
   type PowerSizingModalConfig,
   type PowerSolutionCard,
   type PowerSolutionsContent,
-  type PowerStatItem,
   type PowerStatsContent,
 } from '@/lib/power-sections';
 
-const ICON_PREVIEW = 'lz-icon-preview';
-
-/* ------------------------------------------------------------------ */
-/* Shared controls                                                     */
-/* ------------------------------------------------------------------ */
-
-
-
-
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={POWER_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(POWER_ALL_ICON_PRESETS);
 
 function BoxGroup({ value, onChange }: { value?: PowerBox; onChange: (v: PowerBox) => void }) {
   return <ProductBoxGroup value={value} onChange={onChange} />;
@@ -147,30 +131,9 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
-      <Group title="Slideshow behavior">
-        <div className="admin-form-grid">
-          <NumberInput
-            label="Slide interval (ms)"
-            value={c.autoplayMs ?? 6500}
-            onChange={(autoplayMs) => set({ autoplayMs: autoplayMs ?? 6500 })}
-            min={2500}
-            step={500}
-          />
-          <Field label="Slide dots">
-            <Toggle
-              label="Show progress dots"
-              checked={c.showDots !== false}
-              onChange={(showDots) => set({ showDots })}
-            />
-          </Field>
-        </div>
-      </Group>
+      <ProductSlideshowGroup value={c} onChange={onChange} dotsLabel="Show progress dots" />
 
       <Group title="Hero slides" open>
         <ListEditor<PowerHeroSlide>
@@ -518,69 +481,13 @@ function PowerStatsEditor({ content: c, onChange }: EditorProps<PowerStatsConten
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<PowerStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add statistic"
-          create={defaultPowerStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput
-                  label="Prefix (before number)"
-                  value={it.prefix || ''}
-                  onChange={(prefix) => patch({ ...it, prefix })}
-                />
-                <NumberInput
-                  label="Number (counter target)"
-                  value={it.value}
-                  onChange={(value) => patch({ ...it, value })}
-                  min={0}
-                />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+ or ×7"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1400"
-          />
-          <NumberInput
-            label="Columns"
-            value={c.columns}
-            onChange={(columns) => set({ columns })}
-            min={1}
-            max={6}
-            placeholder="4"
-          />
-          <TextInput label="Gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.2rem" />
-        </div>
-      </Group>
+      <ProductStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={defaultPowerStatItem}
+        suffixPlaceholder="+ or ×7"
+      />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} durationPlaceholder="1400" showDivider={false} />
       <Group title="Stat typography & styling">
         <StyleEditor title="Number" value={c.styles?.value} onChange={(value) => set({ styles: { ...c.styles, value } })} />
         <StyleEditor title="Suffix" value={c.styles?.suffix} onChange={(suffix) => set({ styles: { ...c.styles, suffix } })} />
@@ -1692,37 +1599,24 @@ function PowerIndustriesEditor({ content: c, onChange }: EditorProps<PowerIndust
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
       <Group title="Scrolling industry pills" open>
-        <div className="admin-form-grid">
-          <NumberInput
-            label="Marquee loop duration (seconds)"
-            value={c.durationSec ?? 80}
-            onChange={(durationSec) => set({ durationSec: durationSec ?? 80 })}
-            min={15}
-            step={5}
-          />
-          <SelectInput
-            label="Scroll direction"
-            value={c.direction || 'left'}
-            onChange={(direction) => set({ direction: direction === 'right' ? 'right' : 'left' })}
-            options={[
-              { value: 'left', label: 'Right → Left (default)' },
-              { value: 'right', label: 'Left → Right (reverse)' },
-            ]}
-          />
-          <TextInput label="Gap between pills" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 0.9rem" />
-          <Field label="Marquee options">
-            <Toggle
-              label="Pause on hover"
-              checked={c.pauseOnHover !== false}
-              onChange={(pauseOnHover) => set({ pauseOnHover })}
-            />
-            <Toggle
-              label="Edge fade mask"
-              checked={c.maskFade !== false}
-              onChange={(maskFade) => set({ maskFade })}
-            />
-          </Field>
-        </div>
+        <ReverseMarqueeFields
+          duration={c.durationSec ?? 80}
+          reverse={c.direction === 'right'}
+          pauseOnHover={c.pauseOnHover}
+          maskFade={c.maskFade}
+          gap={c.gap}
+          durationPlaceholder="80"
+          durationMin={15}
+          onChange={(patch) =>
+            set({
+              ...(patch.durationSeconds !== undefined ? { durationSec: patch.durationSeconds ?? 80 } : {}),
+              ...(patch.reverse !== undefined ? { direction: patch.reverse ? 'right' : 'left' } : {}),
+              ...(patch.pauseOnHover !== undefined ? { pauseOnHover: patch.pauseOnHover } : {}),
+              ...(patch.maskFade !== undefined ? { maskFade: patch.maskFade } : {}),
+              ...(patch.gap !== undefined ? { gap: patch.gap } : {}),
+            })
+          }
+        />
         <StringListEditor
           label="Industries"
           items={c.items || []}
@@ -1800,12 +1694,13 @@ function PowerCtaEditor({ content: c, onChange }: EditorProps<PowerCtaContent>) 
         value={c.glassCard}
         onChange={(glassCard) => set({ glassCard })}
       />
-      <Group title="Action buttons" open>
-        <CtaListEditor
-          value={(c.buttons || []) as CtaButton[]}
-          onChange={(buttons) => set({ buttons })}
-        />
-      </Group>
+      <ProductButtonsGroup
+        title="Action buttons"
+        description=""
+        open
+        ctas={(c.buttons || []) as CtaButton[]}
+        onChange={(buttons) => set({ buttons })}
+      />
     </>
   );
 }

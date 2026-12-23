@@ -10,14 +10,17 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyCountStatsList,
+  FamilyCtaLayoutGroup,
+  FamilyPageHeroCopyGroups,
+  FamilySectionCopyGroups,
   Field,
   Group,
-  HighlightEditor,
   IconEditor,
   IconStyleFields,
   ImageEditor,
-  LinkListEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
@@ -35,7 +38,7 @@ import {
   type EditorProps,
 } from '@/components/admin/section-kit';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
-import { normalizeLinkItems, type ImageEl } from '@/lib/about-sections';
+import type { ImageEl } from '@/lib/about-sections';
 import {
   LIFE_ALL_ICON_PRESETS,
   defaultLifeEventGroup,
@@ -52,7 +55,6 @@ import {
   type LifeRole,
   type LifeRolesContent,
   type LifeSectionType,
-  type LifeStatItem,
   type LifeStatsContent,
 } from '@/lib/life-sections';
 
@@ -102,41 +104,24 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
           ]}
         />
       </HeroChromeGroup>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => set({ breadcrumb: { ...bc, hidden: !v } })} />
-        <LinkListEditor
-          label="Crumbs (last one = current page, leave its link empty)"
-          items={normalizeLinkItems(bc.items)}
-          onChange={(items) => set({ breadcrumb: { ...bc, items } })}
-        />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => set({ breadcrumb: { ...bc, separator } })} placeholder="/" />
-          <ColorInput
-            label="Link hover color"
-            value={bc.hoverColor}
-            onChange={(hoverColor) => set({ breadcrumb: { ...bc, hoverColor } })}
-            fallback="var(--cyan)"
-          />
-        </div>
-        <StyleEditor title="Breadcrumb style" value={bc.style} onChange={(style) => set({ breadcrumb: { ...bc, style } })} allowHide={false} />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Lead paragraph">
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
-      </Group>
+      <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        eyebrowHint=""
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onLead={(lead) => set({ lead })}
+      />
       <Group title="Pills">
         <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons under the pills">
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the pills" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Media slideshow (images / videos)" description="Optional; adds a cross-fading slideshow beside the copy">
         <Toggle label="Show media" checked={!media.hidden} onChange={(v) => setMedia({ hidden: !v })} />
         <MediaItemsEditor
@@ -203,27 +188,13 @@ function LifeStatsEditor({ content: c, onChange }: EditorProps<LifeStatsContent>
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Stats" description="Numbers count up when the bar scrolls into view" open>
-        <ListEditor<LifeStatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={() => ({ value: '100', suffix: '+', label: 'New stat', icon: { ...(c.items?.[0]?.icon || {}) } })}
-          itemTitle={(s) => `${s.prefix || ''}${s.value}${s.suffix || ''} ${s.label}`}
-          renderItem={(s, patch) => (
-            <>
-              <div className="admin-form-grid">
-                <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint="Digits animate; any other text shows as typed." />
-                <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
-                <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
-                <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
-              </div>
-              <IconEditor value={s.icon} onChange={(icon) => patch({ ...s, icon })} presets={LIFE_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
-            </>
-          )}
-        />
-      </Group>
+      <FamilyCountStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={() => ({ value: '100', suffix: '+', label: 'New stat', icon: { ...(c.items?.[0]?.icon || {}) } })}
+        iconPresets={LIFE_ALL_ICON_PRESETS}
+        iconPreviewClassName={ICON_PREVIEW}
+      />
       <Group title="Layout & motion">
         <div className="admin-form-grid">
           <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
@@ -729,26 +700,26 @@ function LifeCtaEditor({ content: c, onChange }: EditorProps<LifeCtaContent>) {
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <AlignButtons label="Content align" value={c.align} onChange={(align) => set({ align: (align || 'center') as LifeCtaContent['align'] })} />
-          <TextInput label="Content max width" value={c.maxWidth} onChange={(maxWidth) => set({ maxWidth })} placeholder="780px" />
-        </div>
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilyCtaLayoutGroup
+        align={c.align}
+        maxWidth={c.maxWidth}
+        onAlign={(align) => set({ align: align as LifeCtaContent['align'] })}
+        onMaxWidth={(maxWidth) => set({ maxWidth })}
+      />
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="lg"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }

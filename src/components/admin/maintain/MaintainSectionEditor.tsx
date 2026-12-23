@@ -1,11 +1,9 @@
 'use client';
 
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
   ListEditor,
@@ -23,12 +21,20 @@ import {
   StylesGroup,
   GridFields,
   ProductIconStyleFields,
-  SvgIconField as KitSvgIconField,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
   ProductCtaGroup,
   ProductCtaListGroup,
+  ProductHeroHeightGroup,
+  ProductStatsList,
+  ProductStatsLayoutGroup,
+  ProductFaqList,
+  ProductCtaCopyGroup,
+  ProductButtonsGroup,
+  ProductStickyCtaGroup,
+  ProductPairLinksGroup,
+  createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
 import {
@@ -51,7 +57,6 @@ import {
   type MaintainCtaContent,
   type MaintainEyebrow,
   type MaintainFaqContent,
-  type MaintainFaqItem,
   type MaintainFaultConfig,
   type MaintainFieldContent,
   type MaintainFieldItem,
@@ -60,7 +65,6 @@ import {
   type MaintainHeroFact,
   type MaintainHeroNote,
   type MaintainHeroPhoto,
-  type MaintainPairLink,
   type MaintainPillar,
   type MaintainProcessCheck,
   type MaintainProcessContent,
@@ -70,7 +74,6 @@ import {
   type MaintainServiceCard,
   type MaintainServiceSchema,
   type MaintainServicesContent,
-  type MaintainStatItem,
   type MaintainStatsContent,
   type MaintainStatsStyleKey,
   type MaintainTestimonialContent,
@@ -82,26 +85,7 @@ import {
   type MaintainWhyItem,
 } from '@/lib/maintain-sections';
 
-const ICON_PREVIEW = 'lz-icon-preview';
-
-/* ------------------------------------------------------------------ */
-/* Shared controls                                                     */
-/* ------------------------------------------------------------------ */
-
-
-
-
-function SvgIconField({
-  label = 'Icon',
-  value,
-  onChange,
-}: {
-  label?: string;
-  value?: string;
-  onChange: (v: string) => void;
-}) {
-  return <KitSvgIconField label={label} value={value} onChange={onChange} presets={MAINTAIN_ICON_PRESETS} previewClassName={ICON_PREVIEW} />;
-}
+const SvgIconField = createProductIconField(MAINTAIN_ICON_PRESETS);
 
 function BoxGroup({ value, onChange }: { value?: MaintainBox; onChange: (v: MaintainBox) => void }) {
   return <ProductBoxGroup value={value} onChange={onChange} />;
@@ -232,11 +216,7 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
 
-      <Group title="Layout & height" description="How tall the hero is on the public page">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} fallback="full-1" onChange={(heroHeight) => set({ heroHeight })} />
-        </div>
-      </Group>
+      <ProductHeroHeightGroup value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
 
       <Group title="Headline & copy" open>
         <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
@@ -400,72 +380,8 @@ function MaintainStatsEditor({ content: c, onChange }: EditorProps<MaintainStats
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Statistics" open>
-        <ListEditor<MaintainStatItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add statistic"
-          create={defaultMaintainStatItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput
-                  label="Prefix (before number)"
-                  value={it.prefix || ''}
-                  onChange={(prefix) => patch({ ...it, prefix })}
-                />
-                <NumberInput
-                  label="Number (counter target)"
-                  value={it.value}
-                  onChange={(value) => patch({ ...it, value })}
-                  min={0}
-                />
-                <TextInput
-                  label="Suffix (after number)"
-                  value={it.suffix || ''}
-                  onChange={(suffix) => patch({ ...it, suffix })}
-                  placeholder="+"
-                />
-                <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Counter animation & layout">
-        <div className="admin-form-grid">
-          <Field label="Animation">
-            <Toggle
-              label="Count up from 0 when scrolled into view"
-              checked={c.animateCount !== false}
-              onChange={(animateCount) => set({ animateCount })}
-            />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.durationMs}
-            onChange={(durationMs) => set({ durationMs })}
-            min={0}
-            step={100}
-            placeholder="1600"
-          />
-          <GridFields
-            columns={c.columns}
-            gap={c.gap}
-            onColumns={(columns) => set({ columns })}
-            onGap={(gap) => set({ gap })}
-            placeholderColumns="4"
-          />
-          <ColorInput
-            label="Divider color between stats"
-            value={c.dividerColor || ''}
-            onChange={(dividerColor) => set({ dividerColor })}
-          />
-        </div>
-      </Group>
+      <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultMaintainStatItem} />
+      <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
       <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
     </>
@@ -1163,35 +1079,14 @@ function MaintainFaqEditor({ content: c, onChange }: EditorProps<MaintainFaqCont
           </Field>
         </div>
       </Group>
-      <Group title="Questions" open>
-        <ListEditor<MaintainFaqItem>
-          label=""
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="+ Add question"
-          create={defaultMaintainFaqItem}
-          itemTitle={(it, i) => `${i + 1}. ${it.question || 'Question'}`}
-          renderItem={(it, patch) => (
-            <>
-              <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-              <Field label="Default state">
-                <Toggle label="Open by default" checked={!!it.open} onChange={(open) => patch({ ...it, open })} />
-              </Field>
-              <TextInput
-                label="Question"
-                value={it.question || ''}
-                onChange={(question) => patch({ ...it, question })}
-              />
-              <TextArea
-                label="Answer"
-                value={it.answer || ''}
-                onChange={(answer) => patch({ ...it, answer })}
-                rows={4}
-              />
-            </>
-          )}
-        />
-      </Group>
+      <ProductFaqList
+        title="Questions"
+        addLabel="+ Add question"
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={defaultMaintainFaqItem}
+        itemTitle={(it, i) => `${i + 1}. ${it.question || 'Question'}`}
+      />
       <Group title="Service JSON-LD" description="Emitted alongside FAQPage for search engines">
         <Field label="Service schema">
           <Toggle
@@ -1244,92 +1139,47 @@ function MaintainCtaEditor({ content: c, onChange }: EditorProps<MaintainCtaCont
   return (
     <>
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
-      <Group title="Heading & copy" open>
-        <EyebrowFields value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-        <TextElementEditor
-          label="Heading (wrap accent words in <em>…</em>)"
-          multiline
-          value={c.title}
-          onChange={(title) => set({ title: title as TextEl })}
-        />
-        <TextElementEditor
-          label="Body"
-          multiline
-          value={c.body}
-          onChange={(body) => set({ body: body as TextEl })}
-        />
-        <ImageField
-          label="Background image"
-          value={c.bgImage}
-          onChange={(bgImage) => set({ bgImage })}
-        />
-      </Group>
-      <Group title="Action buttons" open>
-        <CtaListEditor value={(c.buttons || []) as CtaButton[]} onChange={(buttons) => set({ buttons })} />
-      </Group>
-      <Group title="“Pairs well with” links" open>
-        <ShowToggle
-          hidden={c.pairsHidden}
-          onChange={(pairsHidden) => set({ pairsHidden })}
-          label="Show pairs block"
-        />
-        <TextInput
-          label="Heading"
-          value={c.pairsHeading || ''}
-          onChange={(pairsHeading) => set({ pairsHeading })}
-        />
-        <ListEditor<MaintainPairLink>
-          label=""
-          items={c.pairs || []}
-          onChange={(pairs) => set({ pairs })}
-          addLabel="+ Add pair link"
-          create={() => ({ label: 'New link', tag: 'Tag', href: '/' })}
-          itemTitle={(p, i) => `${i + 1}. ${p.label || 'Link'}`}
-          renderItem={(p, patch) => (
-            <>
-              <ShowToggle hidden={p.hidden} onChange={(hidden) => patch({ ...p, hidden })} />
-              <div className="admin-form-grid">
-                <TextInput label="Label" value={p.label || ''} onChange={(label) => patch({ ...p, label })} />
-                <TextInput label="Tag" value={p.tag || ''} onChange={(tag) => patch({ ...p, tag })} />
-                <TextInput label="Link (href)" value={p.href || ''} onChange={(href) => patch({ ...p, href })} />
-              </div>
-            </>
-          )}
-        />
-      </Group>
+      <ProductCtaCopyGroup
+        preset="maintain"
+        eyebrow={c.eyebrow}
+        title={c.title}
+        body={c.body}
+        bgImage={c.bgImage}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onBody={(body) => set({ body })}
+        onBgImage={(bgImage) => set({ bgImage })}
+      />
+      <ProductButtonsGroup
+        title="Action buttons"
+        description=""
+        open
+        ctas={(c.buttons || []) as CtaButton[]}
+        onChange={(buttons) => set({ buttons })}
+      />
+      <ProductPairLinksGroup
+        title="“Pairs well with” links"
+        headingLabel="Heading"
+        headingFull={false}
+        addLabel="+ Add pair link"
+        create={() => ({ label: 'New link', tag: 'Tag', href: '/' })}
+        itemTitle={(p, i) => `${i + 1}. ${p.label || 'Link'}`}
+        hidden={c.pairsHidden}
+        heading={c.pairsHeading}
+        pairs={c.pairs}
+        onHidden={(pairsHidden) => set({ pairsHidden })}
+        onHeading={(pairsHeading) => set({ pairsHeading })}
+        onPairs={(pairs) => set({ pairs })}
+      />
       <SurfaceGroup title="Pairs block surface" value={c.pairsStyle} onChange={(pairsStyle) => set({ pairsStyle })} />
-      <Group title="Mobile sticky call / quote bar">
-        <Field label="Visibility">
-          <Toggle
-            label="Show mobile sticky bar"
-            checked={c.stickyCta !== false}
-            onChange={(stickyCta) => set({ stickyCta })}
-          />
-        </Field>
-        <div className="admin-form-grid">
-          <TextInput
-            label="Call label"
-            value={c.stickyCallLabel || ''}
-            onChange={(stickyCallLabel) => set({ stickyCallLabel })}
-          />
-          <TextInput
-            label="Call link (href)"
-            value={c.stickyCallHref || ''}
-            onChange={(stickyCallHref) => set({ stickyCallHref })}
-            placeholder="tel:+91…"
-          />
-          <TextInput
-            label="Quote label"
-            value={c.stickyQuoteLabel || ''}
-            onChange={(stickyQuoteLabel) => set({ stickyQuoteLabel })}
-          />
-          <TextInput
-            label="Quote link (href)"
-            value={c.stickyQuoteHref || ''}
-            onChange={(stickyQuoteHref) => set({ stickyQuoteHref })}
-          />
-        </div>
-      </Group>
+      <ProductStickyCtaGroup
+        value={c}
+        onChange={onChange}
+        visibilityLabel="Visibility"
+        toggleLabel="Show mobile sticky bar"
+        callPlaceholder=""
+        quotePlaceholder=""
+      />
       <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
     </>
   );

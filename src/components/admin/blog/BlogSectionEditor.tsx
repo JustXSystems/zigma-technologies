@@ -6,28 +6,26 @@ import {
   AlignButtons,
   BgMediaGroup,
   CardStyleFields,
-  ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyCtaLayoutGroup,
+  FamilyPageHeroCopyGroups,
+  FamilySectionCopyGroups,
   Field,
   Group,
   HeroChromeFields,
-  HighlightEditor,
-  LinkListEditor,
   NapHint,
   NumberInput,
   PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StringListEditor,
-  StyleEditor,
-  TextElementEditor,
   TextInput,
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { normalizeLinkItems } from '@/lib/about-sections';
 import { BLOG_HUB_TEMPLATES, type BlogHubVariant } from '@/lib/blog-design';
 import { HERO_VALIGN_CHOICES } from '@/lib/hero-height';
 import {
@@ -96,7 +94,6 @@ function CardOptionsGroup<T extends BlogCardOptions>({ value, onChange }: { valu
 function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) {
   const set = (patch: Partial<BlogHeroContent>) => onChange({ ...c, ...patch });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const setBc = (patch: Partial<BlogHeroContent['breadcrumb']>) => set({ breadcrumb: { ...bc, ...patch } });
   const scroll = c.scrollBar || {};
   const ro = c.readout;
   const setRo = (patch: Partial<BlogHeroContent['readout']>) => set({ readout: { ...ro, ...patch } });
@@ -130,34 +127,38 @@ function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) 
           />
         </HeroChromeFields>
       </Group>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => setBc({ hidden: !v })} />
-        <LinkListEditor label="Crumbs (last one = current page, leave its link empty)" items={normalizeLinkItems(bc.items)} onChange={(items) => setBc({ items })} />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => setBc({ separator })} placeholder="/" />
-          <ColorInput label="Current page color" value={bc.currentColor} onChange={(currentColor) => setBc({ currentColor })} fallback="" hint="Empty = same as the links" />
-          <ColorInput label="Link hover color" value={bc.hoverColor} onChange={(hoverColor) => setBc({ hoverColor })} fallback="var(--cyan)" />
-        </div>
-        <StyleEditor title="Breadcrumb style (color, font, size…)" value={bc.style} onChange={(style) => setBc({ style })} allowHide={false} fontSizePlaceholder="0.78rem" />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Lead paragraph">
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
-      </Group>
+      <FamilyBreadcrumbGroup
+        value={bc}
+        onChange={(breadcrumb) => set({ breadcrumb })}
+        showCurrentColor
+        currentColorFallback=""
+        currentColorHint="Empty = same as the links"
+        hoverColorFallback="var(--cyan)"
+        styleTitle="Breadcrumb style (color, font, size…)"
+        fontSizePlaceholder="0.78rem"
+      />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onLead={(lead) => set({ lead })}
+      />
       <Group title="Chips" description="Short topic chips under the lead">
         <PillsEditor label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons">
+      <ProductButtonsGroup
+        title="Buttons"
+        description=""
+        ctas={c.ctas}
+        onChange={(ctas) => set({ ctas })}
+        after={<p className="az-admin-hint">Link a button to #blog-feed to scroll to the article list.</p>}
+      >
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-        <p className="az-admin-hint">Link a button to #blog-feed to scroll to the article list.</p>
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Live readout" description="Article count, topic count and latest date, counted from published posts">
         <Toggle label="Show the readout" checked={!ro.hidden} onChange={(v) => setRo({ hidden: !v })} />
         <div className="admin-form-grid">
@@ -303,26 +304,27 @@ function BlogCtaEditor({ content: c, onChange }: EditorProps<BlogCtaContent>) {
       <DesignGroup value={c.variant} onChange={(variant) => set({ variant })} />
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background images / videos" />
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <AlignButtons label="Content align" value={c.align} options={['left', 'center']} onChange={(align) => set({ align: (align || 'center') as BlogCtaContent['align'] })} />
-          <TextInput label="Content max width" value={c.maxWidth} onChange={(maxWidth) => set({ maxWidth })} placeholder="760px" />
-        </div>
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilyCtaLayoutGroup
+        align={c.align}
+        maxWidth={c.maxWidth}
+        alignOptions={['left', 'center']}
+        maxWidthPlaceholder="760px"
+        onAlign={(align) => set({ align: align as BlogCtaContent['align'] })}
+        onMaxWidth={(maxWidth) => set({ maxWidth })}
+      />
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }

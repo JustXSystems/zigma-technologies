@@ -8,10 +8,17 @@ import {
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
+  ProductButtonsGroup,
+  FamilyBreadcrumbGroup,
+  FamilyCountStatsList,
+  FamilyCtaLayoutGroup,
+  FamilyEyebrowGroup,
+  FamilyHeadingHighlightGroup,
+  FamilyPageHeroCopyGroups,
+  FamilySectionCopyGroups,
   Field,
   Group,
-  HighlightEditor,
+  HeroChromeFields,
   IconEditor,
   IconStyleFields,
   ImageEditor,
@@ -53,15 +60,12 @@ import {
   type LegacyNextContent,
   type LegacyNextItem,
   type LegacySectionType,
-  type LegacyStatItem,
   type LegacyStatsContent,
   type LegacyStoryContent,
   type LegacyValueCard,
   type LegacyValuesContent,
 } from '@/lib/legacy-sections';
-import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import HeroPlacementEditor, { AnchorPad } from '@/components/admin/HeroPlacementEditor';
+import { AnchorPad } from '@/components/admin/HeroPlacementEditor';
 import type { HeroAnchor } from '@/lib/hero-placement';
 
 const ICON_PREVIEW = 'lz-icon-preview';
@@ -158,17 +162,18 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
       <Group title="Layout, height & motion">
-        <div className="admin-form-grid">
-          <HeroHeightPicker value={c.heroHeight} onChange={(heroHeight) => set({ heroHeight })} />
-          <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
-          <HeroPlacementEditor
-            value={c.placement}
-            onChange={(placement) => set({ placement })}
-            slots={[
-              { name: 'text', label: 'Text block' },
-              { name: 'media', label: 'Badge' },
-            ]}
-          />
+        <HeroChromeFields
+          height={c.heroHeight}
+          onHeight={(heroHeight) => set({ heroHeight })}
+          scrim={c.scrimStrength}
+          onScrim={(scrimStrength) => set({ scrimStrength })}
+          placement={c.placement}
+          onPlacement={(placement) => set({ placement })}
+          placementSlots={[
+            { name: 'text', label: 'Text block' },
+            { name: 'media', label: 'Badge' },
+          ]}
+        >
           <AlignButtons
             label="Badge column (when not pinned)"
             value={layout.badgeSide}
@@ -208,38 +213,25 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
             onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
             placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
           />
-        </div>
+        </HeroChromeFields>
       </Group>
-      <Group title="Breadcrumb">
-        <Toggle label="Show breadcrumb" checked={!bc.hidden} onChange={(v) => set({ breadcrumb: { ...bc, hidden: !v } })} />
-        <LinkListEditor
-          label="Crumbs (last one = current page, leave its link empty)"
-          items={normalizeLinkItems(bc.items)}
-          onChange={(items) => set({ breadcrumb: { ...bc, items } })}
-        />
-        <div className="admin-form-grid">
-          <TextInput label="Separator" value={bc.separator} onChange={(separator) => set({ breadcrumb: { ...bc, separator } })} placeholder="/" />
-          <ColorInput label="Link hover color" value={bc.hoverColor} onChange={(hoverColor) => set({ breadcrumb: { ...bc, hoverColor } })} fallback="var(--cyan)" />
-        </div>
-        <StyleEditor title="Breadcrumb style" value={bc.style} onChange={(style) => set({ breadcrumb: { ...bc, style } })} allowHide={false} />
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading (H1)" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="pageHero" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Lead paragraph">
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(lead) => set({ lead })} />
-      </Group>
+      <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} />
+      <FamilyPageHeroCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onLead={(lead) => set({ lead })}
+      />
       <Group title="Pills">
         <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
       </Group>
-      <Group title="Buttons" description="Optional call-to-action buttons under the pills">
+      <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the pills" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="20 years badge (animated ring)">
         <Toggle label="Show badge" checked={!b.hidden} onChange={(v) => setBadge({ hidden: !v })} />
         <BadgePinEditor value={b.pin} onChange={(pin) => setBadge({ pin })} />
@@ -292,33 +284,15 @@ export function LegacyStatsEditor({ content: c, onChange }: EditorProps<LegacySt
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Stats" description="Numbers count up when the bar scrolls into view" open>
-        <ListEditor<LegacyStatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={() => ({ value: '100', suffix: '+', label: 'New stat' })}
-          itemTitle={(s) => `${s.prefix || ''}${s.value}${s.suffix || ''} ${s.label}`}
-          renderItem={(s, patch) => (
-            <>
-              <div className="admin-form-grid">
-                <TextInput label="Number" value={s.value} onChange={(value) => patch({ ...s, value })} hint="Digits animate; any other text shows as typed." />
-                <TextInput label="Label" value={s.label} onChange={(label) => patch({ ...s, label })} />
-                <TextInput label="Prefix" value={s.prefix} onChange={(prefix) => patch({ ...s, prefix })} placeholder="e.g. ₹" />
-                <TextInput label="Suffix" value={s.suffix} onChange={(suffix) => patch({ ...s, suffix })} placeholder="+" />
-              </div>
-              <IconEditor
-                label="Icon (optional)"
-                value={s.icon || {}}
-                onChange={(icon) => patch({ ...s, icon })}
-                presets={LEGACY_ALL_ICON_PRESETS}
-                previewClassName={ICON_PREVIEW}
-              />
-            </>
-          )}
-        />
-      </Group>
+      <FamilyCountStatsList
+        items={c.items}
+        onChange={(items) => set({ items })}
+        create={() => ({ value: '100', suffix: '+', label: 'New stat' })}
+        iconLabel="Icon (optional)"
+        iconEmptyFallback
+        iconPresets={LEGACY_ALL_ICON_PRESETS}
+        iconPreviewClassName={ICON_PREVIEW}
+      />
       <Group title="Layout & motion">
         <div className="admin-form-grid">
           <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
@@ -569,13 +543,13 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
           </Field>
         </div>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
+      <FamilyEyebrowGroup value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} siteScale="lg" />
+      <FamilyHeadingHighlightGroup
+        title={c.title}
+        highlight={c.highlight}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+      />
       <Group title="Paragraphs">
         <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
         <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.04rem" />
@@ -606,10 +580,9 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
         <StyleEditor title="Point title style" value={k.titleStyle} onChange={(titleStyle) => setKeep({ titleStyle })} allowHide={false} />
         <StyleEditor title="Point text style" value={k.bodyStyle} onChange={(bodyStyle) => setKeep({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.94rem" />
       </Group>
-      <Group title="Buttons" description="Optional">
+      <ProductButtonsGroup title="Buttons" description="Optional" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }
@@ -1005,21 +978,20 @@ function LegacyNextEditor({ content: c, onChange }: EditorProps<LegacyNextConten
           </Field>
         </div>
       </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
+      <FamilyEyebrowGroup value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} siteScale="lg" />
+      <FamilyHeadingHighlightGroup
+        title={c.title}
+        highlight={c.highlight}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+      />
       <Group title="Paragraphs">
         <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
         <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
       </Group>
-      <Group title="Buttons">
+      <ProductButtonsGroup title="Buttons" description="" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
       <Group title="Roadmap items">
         <ListEditor<LegacyNextItem>
           label="Items"
@@ -1087,26 +1059,26 @@ function LegacyCtaEditor({ content: c, onChange }: EditorProps<LegacyCtaContent>
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Layout">
-        <div className="admin-form-grid">
-          <AlignButtons label="Content align" value={c.align} onChange={(align) => set({ align: (align || 'center') as LegacyCtaContent['align'] })} />
-          <TextInput label="Content max width" value={c.maxWidth} onChange={(maxWidth) => set({ maxWidth })} placeholder="780px" />
-        </div>
-      </Group>
-      <Group title="Eyebrow">
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(eyebrow) => set({ eyebrow })} hint="Optional; empty = hidden" />
-      </Group>
-      <Group title="Heading" open>
-        <TextElementEditor label="Heading" multiline headingTag siteRole="section" value={c.title} onChange={(title) => set({ title })} />
-        <HighlightEditor value={c.highlight} onChange={(highlight) => set({ highlight })} />
-      </Group>
-      <Group title="Body text">
-        <TextElementEditor label="Body" multiline value={c.body} onChange={(body) => set({ body })} />
-      </Group>
-      <Group title="Buttons" open>
+      <FamilyCtaLayoutGroup
+        align={c.align}
+        maxWidth={c.maxWidth}
+        onAlign={(align) => set({ align: align as LegacyCtaContent['align'] })}
+        onMaxWidth={(maxWidth) => set({ maxWidth })}
+      />
+      <FamilySectionCopyGroups
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        body={c.body}
+        eyebrowScale="lg"
+        onEyebrow={(eyebrow) => set({ eyebrow })}
+        onTitle={(title) => set({ title })}
+        onHighlight={(highlight) => set({ highlight })}
+        onBody={(body) => set({ body })}
+      />
+      <ProductButtonsGroup title="Buttons" description="" open ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
-        <CtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} />
-      </Group>
+      </ProductButtonsGroup>
     </>
   );
 }
