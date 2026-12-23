@@ -340,21 +340,45 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
           boxShadow: str(draft.shadow),
         }}
       >
-        {title}
+        {str(draft.title) || str(draft.label) || str(draft.text) || str(draft.background) || title}
       </span>
     );
   }
   if (profile.id === 'box') {
+    const image = str(draft.bgImage);
+    const video = str(draft.bgVideo);
+    const caption = str(draft.bgColor) || str(draft.bgGradient) || (image || video ? '' : 'Design default');
     return (
       <span
         className="ec-preview-card"
         style={{
+          position: 'relative',
+          overflow: 'hidden',
           background: str(draft.bgColor) || str(draft.bgGradient) || '#0F1F3D',
           color: str(draft.textColor) || '#fff',
           padding: '0.7rem 0.9rem',
+          minWidth: '12rem',
+          minHeight: '3.4rem',
         }}
       >
-        {title}
+        {video ? (
+          <video
+            src={video}
+            muted
+            playsInline
+            autoPlay
+            loop
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt=""
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          />
+        ) : null}
+        {caption ? <span style={{ position: 'relative' }}>{caption}</span> : null}
       </span>
     );
   }
@@ -384,7 +408,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
           fontFamily: str(draft.fontDisplay) || undefined,
         }}
       >
-        {str(draft.fontDisplay) || title}
+        {str(draft.fontDisplay) || str(draft.fontBody) || title}
       </span>
     );
   }
@@ -410,7 +434,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
       </span>
     );
   }
-  return <span>{str(draft.label) || str(draft.alt) || str(draft.title) || title}</span>;
+  return <span>{str(draft.label) || str(draft.alt) || str(draft.title) || str(draft.text) || title}</span>;
 }
 
 export default function EditControlPanel({

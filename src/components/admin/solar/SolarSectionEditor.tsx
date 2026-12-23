@@ -258,10 +258,10 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
         />
       </Group>
       <Group title="Hero element typography & styling">
-        <StyleEditor title="Slide eyebrow" value={c.styles?.eyebrow} onChange={(eyebrow) => set({ styles: { ...c.styles, eyebrow } })} />
-        <StyleEditor title="Key words row" value={c.styles?.words} onChange={(words) => set({ styles: { ...c.styles, words } })} />
-        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} />
-        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} />
+        <StyleEditor title="Slide eyebrow" value={c.styles?.eyebrow} onChange={(eyebrow) => set({ styles: { ...c.styles, eyebrow } })} previewFrom={c} previewKey="eyebrow" />
+        <StyleEditor title="Key words row" value={c.styles?.words} onChange={(words) => set({ styles: { ...c.styles, words } })} previewFrom={c} previewKey="words" />
+        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
+        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
       </Group>
     </>
   );
@@ -303,8 +303,8 @@ function SolarStatsEditor({ content: c, onChange }: EditorProps<SolarStatsConten
         </div>
       </Group>
       <Group title="Stat typography & styling">
-        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} />
-        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} />
+        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
+        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
       </Group>
     </>
   );
@@ -365,12 +365,12 @@ function SolarDeliveryEditor({ content: c, onChange }: EditorProps<SolarDelivery
       </Group>
       <SurfaceGroup title="Service card surface (bg, gradient, video, blur, hover)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Card & note typography & styling">
-        <StyleEditor title="Card tag" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} />
-        <StyleEditor title="Card title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} />
-        <StyleEditor title="Card subtitle" value={c.styles?.sub} onChange={(sub) => set({ styles: { ...c.styles, sub } })} />
-        <StyleEditor title="Checklist bullets" value={c.styles?.bullet} onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} />
-        <StyleEditor title="Card link" value={c.styles?.link} onChange={(link) => set({ styles: { ...c.styles, link } })} />
-        <StyleEditor title="Note text" value={c.styles?.note} onChange={(note) => set({ styles: { ...c.styles, note } })} />
+        <StyleEditor title="Card tag" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} previewFrom={c} previewKey="tag" />
+        <StyleEditor title="Card title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
+        <StyleEditor title="Card subtitle" value={c.styles?.sub} onChange={(sub) => set({ styles: { ...c.styles, sub } })} previewFrom={c} previewKey="sub" />
+        <StyleEditor title="Checklist bullets" value={c.styles?.bullet} onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} previewFrom={c} previewKey="bullet" />
+        <StyleEditor title="Card link" value={c.styles?.link} onChange={(link) => set({ styles: { ...c.styles, link } })} previewFrom={c} previewKey="link" />
+        <StyleEditor title="Note text" value={c.styles?.note} onChange={(note) => set({ styles: { ...c.styles, note } })} previewFrom={c} previewKey="note" />
       </Group>
       <Group title="Note under the cards">
         <Toggle label="Show the note" checked={!note.hidden} onChange={(v) => set({ note: { ...note, hidden: !v } })} />
@@ -432,8 +432,8 @@ function SolarBannerEditor({ content: c, onChange }: EditorProps<SolarBannerCont
       </Group>
       <SurfaceGroup title="Banner inner container surface (optional glass card)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Banner element typography & styling">
-        <StyleEditor title="Big part number" value={c.styles?.num} onChange={(num) => set({ styles: { ...c.styles, num } })} />
-        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
+        <StyleEditor title="Big part number" value={c.styles?.num} onChange={(num) => set({ styles: { ...c.styles, num } })} previewFrom={c} previewKey="num" />
+        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -540,8 +540,8 @@ function SolarE2eEditor({ content: c, onChange }: EditorProps<SolarE2eContent>) 
       </Group>
       <SurfaceGroup title="Promise bar surface" value={c.promiseStyle} onChange={(promiseStyle) => set({ promiseStyle })} />
       <Group title="Promise typography & styling">
-        <StyleEditor title="Promise heading" value={c.styles?.promiseTitle} onChange={(promiseTitle) => set({ styles: { ...c.styles, promiseTitle } })} />
-        <StyleEditor title="Promise items" value={c.styles?.promiseItem} onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })} />
+        <StyleEditor title="Promise heading" value={c.styles?.promiseTitle} onChange={(promiseTitle) => set({ styles: { ...c.styles, promiseTitle } })} previewFrom={c} previewKey="promiseTitle" />
+        <StyleEditor title="Promise items" value={c.styles?.promiseItem} onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })} previewFrom={c} previewKey="promiseItem" />
       </Group>
     </>
   );
@@ -602,11 +602,11 @@ function SolarTypesEditor({ content: c, onChange }: EditorProps<SolarTypesConten
       </Group>
       <SurfaceGroup title="Visual stage surface" value={c.stageStyle} onChange={(stageStyle) => set({ stageStyle })} />
       <Group title="Accordion element typography & styling">
-        <StyleEditor title="Item title" value={c.styles?.itemTitle} onChange={(itemTitle) => set({ styles: { ...c.styles, itemTitle } })} />
-        <StyleEditor title="Item description" value={c.styles?.itemBody} onChange={(itemBody) => set({ styles: { ...c.styles, itemBody } })} />
-        <StyleEditor title="Best-for callout" value={c.styles?.bestFor} onChange={(bestFor) => set({ styles: { ...c.styles, bestFor } })} />
-        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
-        <StyleEditor title="Item CTA button" value={c.styles?.cta} onChange={(cta) => set({ styles: { ...c.styles, cta } })} />
+        <StyleEditor title="Item title" value={c.styles?.itemTitle} onChange={(itemTitle) => set({ styles: { ...c.styles, itemTitle } })} previewFrom={c} previewKey="itemTitle" />
+        <StyleEditor title="Item description" value={c.styles?.itemBody} onChange={(itemBody) => set({ styles: { ...c.styles, itemBody } })} previewFrom={c} previewKey="itemBody" />
+        <StyleEditor title="Best-for callout" value={c.styles?.bestFor} onChange={(bestFor) => set({ styles: { ...c.styles, bestFor } })} previewFrom={c} previewKey="bestFor" />
+        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
+        <StyleEditor title="Item CTA button" value={c.styles?.cta} onChange={(cta) => set({ styles: { ...c.styles, cta } })} previewFrom={c} previewKey="cta" />
       </Group>
     </>
   );
@@ -652,9 +652,9 @@ function SolarProcessEditor({ content: c, onChange }: EditorProps<SolarProcessCo
       </Group>
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Step typography & styling">
-        <StyleEditor title="Step tag (STEP 01)" value={c.styles?.stepNum} onChange={(stepNum) => set({ styles: { ...c.styles, stepNum } })} />
-        <StyleEditor title="Step title" value={c.styles?.stepTitle} onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })} />
-        <StyleEditor title="Step description" value={c.styles?.stepBody} onChange={(stepBody) => set({ styles: { ...c.styles, stepBody } })} />
+        <StyleEditor title="Step tag (STEP 01)" value={c.styles?.stepNum} onChange={(stepNum) => set({ styles: { ...c.styles, stepNum } })} previewFrom={c} previewKey="stepNum" />
+        <StyleEditor title="Step title" value={c.styles?.stepTitle} onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })} previewFrom={c} previewKey="stepTitle" />
+        <StyleEditor title="Step description" value={c.styles?.stepBody} onChange={(stepBody) => set({ styles: { ...c.styles, stepBody } })} previewFrom={c} previewKey="stepBody" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -900,13 +900,13 @@ function SolarPerformanceEditor({ content: c, onChange }: EditorProps<SolarPerfo
       <SurfaceGroup title="ROI calculator modal surface" value={c.modalStyle} onChange={(modalStyle) => set({ modalStyle })} />
       <SurfaceGroup title="Intro & O&M service cards surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Performance & ROI typography & styling">
-        <StyleEditor title="Intro paragraphs" value={c.styles?.introParagraph} onChange={(introParagraph) => set({ styles: { ...c.styles, introParagraph } })} />
-        <StyleEditor title="ROI banner heading" value={c.styles?.roiTitle} onChange={(roiTitle) => set({ styles: { ...c.styles, roiTitle } })} />
-        <StyleEditor title="ROI banner body" value={c.styles?.roiBody} onChange={(roiBody) => set({ styles: { ...c.styles, roiBody } })} />
-        <StyleEditor title="ROI highlight chips" value={c.styles?.roiPoint} onChange={(roiPoint) => set({ styles: { ...c.styles, roiPoint } })} />
-        <StyleEditor title="ROI CTA button" value={c.styles?.roiBtn} onChange={(roiBtn) => set({ styles: { ...c.styles, roiBtn } })} />
-        <StyleEditor title="O&M service title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} />
-        <StyleEditor title="O&M service description" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} />
+        <StyleEditor title="Intro paragraphs" value={c.styles?.introParagraph} onChange={(introParagraph) => set({ styles: { ...c.styles, introParagraph } })} previewFrom={c} previewKey="introParagraph" />
+        <StyleEditor title="ROI banner heading" value={c.styles?.roiTitle} onChange={(roiTitle) => set({ styles: { ...c.styles, roiTitle } })} previewFrom={c} previewKey="roiTitle" />
+        <StyleEditor title="ROI banner body" value={c.styles?.roiBody} onChange={(roiBody) => set({ styles: { ...c.styles, roiBody } })} previewFrom={c} previewKey="roiBody" />
+        <StyleEditor title="ROI highlight chips" value={c.styles?.roiPoint} onChange={(roiPoint) => set({ styles: { ...c.styles, roiPoint } })} previewFrom={c} previewKey="roiPoint" />
+        <StyleEditor title="ROI CTA button" value={c.styles?.roiBtn} onChange={(roiBtn) => set({ styles: { ...c.styles, roiBtn } })} previewFrom={c} previewKey="roiBtn" />
+        <StyleEditor title="O&M service title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} previewFrom={c} previewKey="serviceTitle" />
+        <StyleEditor title="O&M service description" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} previewFrom={c} previewKey="serviceBody" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -957,10 +957,10 @@ function SolarExpertiseEditor({ content: c, onChange }: EditorProps<SolarExperti
       </Group>
       <SurfaceGroup title="Expertise card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Expertise typography & styling">
-        <StyleEditor title="Card number" value={c.styles?.cardNum} onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })} />
-        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} />
-        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} />
-        <StyleEditor title="Tech strip chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} />
+        <StyleEditor title="Card number" value={c.styles?.cardNum} onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })} previewFrom={c} previewKey="cardNum" />
+        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} previewFrom={c} previewKey="cardTitle" />
+        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} previewFrom={c} previewKey="cardBody" />
+        <StyleEditor title="Tech strip chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -1036,12 +1036,12 @@ function SolarInvertersEditor({ content: c, onChange }: EditorProps<SolarInverte
       </Group>
       <SurfaceGroup title="Inverter card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Inverter typography & styling">
-        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} />
-        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} />
-        <StyleEditor title="Best-for badge" value={c.styles?.bestLabel} onChange={(bestLabel) => set({ styles: { ...c.styles, bestLabel } })} />
-        <StyleEditor title="Services block title" value={c.styles?.servicesTitle} onChange={(servicesTitle) => set({ styles: { ...c.styles, servicesTitle } })} />
-        <StyleEditor title="Service item title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} />
-        <StyleEditor title="Service item body" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} />
+        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} previewFrom={c} previewKey="cardTitle" />
+        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} previewFrom={c} previewKey="cardBody" />
+        <StyleEditor title="Best-for badge" value={c.styles?.bestLabel} onChange={(bestLabel) => set({ styles: { ...c.styles, bestLabel } })} previewFrom={c} previewKey="bestLabel" />
+        <StyleEditor title="Services block title" value={c.styles?.servicesTitle} onChange={(servicesTitle) => set({ styles: { ...c.styles, servicesTitle } })} previewFrom={c} previewKey="servicesTitle" />
+        <StyleEditor title="Service item title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} previewFrom={c} previewKey="serviceTitle" />
+        <StyleEditor title="Service item body" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} previewFrom={c} previewKey="serviceBody" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -1130,7 +1130,7 @@ function SolarIndustriesEditor({ content: c, onChange }: EditorProps<SolarIndust
           onChange={(pillShadow) => set({ styles: { ...c.styles, pillShadow } })}
           placeholder="e.g. 0 8px 24px rgba(10,22,40,0.08)"
         />
-        <StyleEditor title="Pill font, colors, border & padding" value={c.styles?.pill} onChange={(pill) => set({ styles: { ...c.styles, pill } })} />
+        <StyleEditor title="Pill font, colors, border & padding" value={c.styles?.pill} onChange={(pill) => set({ styles: { ...c.styles, pill } })} previewFrom={c} previewKey="pill" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -1181,9 +1181,9 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
       </Group>
       <SurfaceGroup title="Project card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <Group title="Project card typography & styling">
-        <StyleEditor title="Tag pill" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} />
-        <StyleEditor title="Project title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} />
-        <StyleEditor title="Project description" value={c.styles?.body} onChange={(body) => set({ styles: { ...c.styles, body } })} />
+        <StyleEditor title="Tag pill" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} previewFrom={c} previewKey="tag" />
+        <StyleEditor title="Project title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
+        <StyleEditor title="Project description" value={c.styles?.body} onChange={(body) => set({ styles: { ...c.styles, body } })} previewFrom={c} previewKey="body" />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>

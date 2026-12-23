@@ -359,8 +359,7 @@ function MaintainHeroEditor({ content: c, onChange }: EditorProps<MaintainHeroCo
         title="Hero element typography & styling"
         keys={HERO_STYLE_KEYS}
         value={c.styles}
-        onChange={(styles) => set({ styles })}
-      />
+        onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -383,7 +382,7 @@ function MaintainStatsEditor({ content: c, onChange }: EditorProps<MaintainStats
       <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultMaintainStatItem} />
       <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -514,7 +513,7 @@ function MaintainServicesEditor({ content: c, onChange }: EditorProps<MaintainSe
       </Group>
       <SurfaceGroup title="Service card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
       <ProductCtaListGroup title="Bottom buttons" value={c.buttons} onChange={(buttons) => set({ buttons })} />
-      <StylesGroup keys={SERVICES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={SERVICES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -600,7 +599,7 @@ function MaintainAssetsEditor({ content: c, onChange }: EditorProps<MaintainAsse
         value={c.panelStyle}
         onChange={(panelStyle) => set({ panelStyle })}
       />
-      <StylesGroup keys={ASSETS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={ASSETS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -681,7 +680,7 @@ function MaintainFieldEditor({ content: c, onChange }: EditorProps<MaintainField
         value={c.imageStyle}
         onChange={(imageStyle) => set({ imageStyle })}
       />
-      <StylesGroup keys={FIELD_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={FIELD_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -927,7 +926,7 @@ function MaintainProcessEditor({ content: c, onChange }: EditorProps<MaintainPro
         </div>
       </Group>
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <StylesGroup keys={PROCESS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={PROCESS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -974,7 +973,7 @@ function MaintainTestimonialEditor({ content: c, onChange }: EditorProps<Maintai
           />
         </div>
       </Group>
-      <StylesGroup keys={TESTIMONIAL_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={TESTIMONIAL_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1039,7 +1038,7 @@ function MaintainWhyEditor({ content: c, onChange }: EditorProps<MaintainWhyCont
         </div>
       </Group>
       <SurfaceGroup title="Reason card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <StylesGroup keys={WHY_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={WHY_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1117,7 +1116,7 @@ function MaintainFaqEditor({ content: c, onChange }: EditorProps<MaintainFaqCont
         />
       </Group>
       <SurfaceGroup title="FAQ item surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup keys={FAQ_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={FAQ_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1180,7 +1179,7 @@ function MaintainCtaEditor({ content: c, onChange }: EditorProps<MaintainCtaCont
         callPlaceholder=""
         quotePlaceholder=""
       />
-      <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }

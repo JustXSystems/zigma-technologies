@@ -364,8 +364,7 @@ function EvHeroEditor({ content: c, onChange }: EditorProps<EvHeroContent>) {
         title="Hero element typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={HERO_STYLE_KEYS}
-      />
+        keys={HERO_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -388,7 +387,7 @@ function EvStatsEditor({ content: c, onChange }: EditorProps<EvStatsContent>) {
       <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultEvStatItem} addLabel="Add statistic" />
       <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
+      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -472,7 +471,7 @@ function EvVehiclesEditor({ content: c, onChange }: EditorProps<EvVehiclesConten
       </Group>
       <SurfaceGroup title="Main panel surface" value={c.panelStyle} onChange={(panelStyle) => set({ panelStyle })} />
       <SurfaceGroup title="Fact card surface" value={c.factStyle} onChange={(factStyle) => set({ factStyle })} />
-      <StylesGroup title="Vehicles typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={VEHICLES_STYLE_KEYS} />
+      <StylesGroup title="Vehicles typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={VEHICLES_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -570,7 +569,7 @@ function EvTypesEditor({ content: c, onChange }: EditorProps<EvTypesContent>) {
       <Group title="Footnote">
         <TextArea label="Note under the table" value={c.note || ''} onChange={(note) => set({ note })} rows={2} />
       </Group>
-      <StylesGroup title="Types typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={TYPES_STYLE_KEYS} />
+      <StylesGroup title="Types typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={TYPES_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -668,7 +667,7 @@ function EvStationEditor({ content: c, onChange }: EditorProps<EvStationContent>
       </Group>
       <SurfaceGroup title="Scope box surface" value={c.scopeStyle} onChange={(scopeStyle) => set({ scopeStyle })} />
       <DiagramGroup value={c.diagram} onChange={(diagram) => set({ diagram })} />
-      <StylesGroup title="Station typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATION_STYLE_KEYS} />
+      <StylesGroup title="Station typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATION_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -840,7 +839,7 @@ function EvPlannerEditor({ content: c, onChange }: EditorProps<EvPlannerContent>
         value={c.deliverableStyle}
         onChange={(deliverableStyle) => set({ deliverableStyle })}
       />
-      <StylesGroup title="Planner typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={PLANNER_STYLE_KEYS} />
+      <StylesGroup title="Planner typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={PLANNER_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -999,7 +998,7 @@ function EvEnergyEditor({ content: c, onChange }: EditorProps<EvEnergyContent>) 
       </Group>
       <SurfaceGroup title="Pillar card surface" value={c.pillarStyle} onChange={(pillarStyle) => set({ pillarStyle })} />
       <SimGroup value={c.sim} onChange={(sim) => set({ sim })} />
-      <StylesGroup title="Energy typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={ENERGY_STYLE_KEYS} />
+      <StylesGroup title="Energy typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={ENERGY_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1065,7 +1064,7 @@ function EvWhereEditor({ content: c, onChange }: EditorProps<EvWhereContent>) {
         />
       </Group>
       <SurfaceGroup title="Site pill surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup title="Marquee typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={WHERE_STYLE_KEYS} />
+      <StylesGroup title="Marquee typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={WHERE_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1138,7 +1137,7 @@ function EvAmcEditor({ content: c, onChange }: EditorProps<EvAmcContent>) {
       <Group title="Button under the features">
         <ProductCtaFields value={c.cta} onChange={(cta) => set({ cta })} />
       </Group>
-      <StylesGroup title="AMC typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={AMC_STYLE_KEYS} />
+      <StylesGroup title="AMC typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={AMC_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1178,7 +1177,7 @@ function EvProcessEditor({ content: c, onChange }: EditorProps<EvProcessContent>
         columnsPlaceholder="5"
       />
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <StylesGroup title="Process typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={PROCESS_STYLE_KEYS} />
+      <StylesGroup title="Process typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={PROCESS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1226,7 +1225,7 @@ function EvCtaEditor({ content: c, onChange }: EditorProps<EvCtaContent>) {
           />
         </div>
         <TextArea label="Pre-filled message" value={wa.message || ''} onChange={(message) => setWa({ message })} rows={3} />
-        <StyleEditor title="Button style" value={wa.style} onChange={(style) => setWa({ style })} allowHide={false} />
+        <StyleEditor title="Button style" value={wa.style} onChange={(style) => setWa({ style })} allowHide={false} previewFrom={wa} previewKey="style" />
       </Group>
       <Group title="Email line" open>
         <ShowToggle hidden={em.hidden} onChange={(hidden) => setEm({ hidden })} label="Show email line" />
@@ -1243,7 +1242,7 @@ function EvCtaEditor({ content: c, onChange }: EditorProps<EvCtaContent>) {
         ctas={(c.buttons || []) as CtaButton[]}
         onChange={(buttons) => set({ buttons })}
       />
-      <StylesGroup title="CTA typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={CTA_STYLE_KEYS} />
+      <StylesGroup title="CTA typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={CTA_STYLE_KEYS} content={c} />
     </>
   );
 }

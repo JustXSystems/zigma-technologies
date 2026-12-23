@@ -347,8 +347,7 @@ function EngineeringHeroEditor({ content: c, onChange }: EditorProps<Engineering
         title="Hero element typography & styling"
         keys={HERO_STYLE_KEYS}
         value={c.styles}
-        onChange={(styles) => set({ styles })}
-      />
+        onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -371,7 +370,7 @@ function EngineeringStatsEditor({ content: c, onChange }: EditorProps<Engineerin
       <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultEngineeringStatItem} />
       <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={STATS_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -651,7 +650,7 @@ function EngineeringStudioEditor({ content: c, onChange }: EditorProps<Engineeri
         value={c.viewerStyle}
         onChange={(viewerStyle) => set({ viewerStyle })}
       />
-      <StylesGroup keys={STUDIO_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={STUDIO_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -734,7 +733,7 @@ function EngineeringCompareEditor({ content: c, onChange }: EditorProps<Engineer
         value={c.frameStyle}
         onChange={(frameStyle) => set({ frameStyle })}
       />
-      <StylesGroup keys={COMPARE_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={COMPARE_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -829,7 +828,7 @@ function EngineeringApproachEditor({ content: c, onChange }: EditorProps<Enginee
         </div>
       </Group>
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <StylesGroup keys={APPROACH_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={APPROACH_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -980,7 +979,7 @@ function EngineeringServicesEditor({ content: c, onChange }: EditorProps<Enginee
         </div>
       </Group>
       <SurfaceGroup title="Service card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <StylesGroup keys={SERVICES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={SERVICES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1172,7 +1171,7 @@ function EngineeringDeliverablesEditor({ content: c, onChange }: EditorProps<Eng
         onChange={(surface) => setCapacity({ surface })}
       />
 
-      <StylesGroup keys={DELIVERABLES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={DELIVERABLES_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1409,7 +1408,7 @@ function EngineeringBriefEditor({ content: c, onChange }: EditorProps<Engineerin
         </div>
       </Group>
 
-      <StylesGroup keys={BRIEF_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={BRIEF_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1480,7 +1479,7 @@ function EngineeringCommitmentEditor({ content: c, onChange }: EditorProps<Engin
         />
       </Group>
       <SurfaceGroup title="Commitment item surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup keys={COMMITMENT_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={COMMITMENT_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }
@@ -1529,7 +1528,7 @@ function EngineeringCtaEditor({ content: c, onChange }: EditorProps<EngineeringC
         callPlaceholder=""
         quotePlaceholder=""
       />
-      <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} />
+      <StylesGroup keys={CTA_STYLE_KEYS} value={c.styles} onChange={(styles) => set({ styles })} content={c} />
     </>
   );
 }

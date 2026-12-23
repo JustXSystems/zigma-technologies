@@ -143,7 +143,7 @@ export default function EditStylePanel({
   allowHide = true,
   fontSizePlaceholder,
   placeholders,
-  previewText = 'The quick brown fox jumps over the lazy dog',
+  previewText,
 }: EditStylePanelProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -331,7 +331,7 @@ export default function EditStylePanel({
         <fieldset className="ec-preview-wrap">
           <legend>Preview</legend>
           <div className="es-preview ec-preview" style={previewStyle}>
-            {previewText}
+            {previewText?.trim() || title}
           </div>
         </fieldset>
 

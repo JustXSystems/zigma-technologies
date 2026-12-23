@@ -107,6 +107,212 @@ export function Panel({
   );
 }
 
+const PREVIEW_COPY_KEYS = [
+  'text',
+  'title',
+  'label',
+  'heading',
+  'name',
+  'value',
+  'word',
+  'eyebrow',
+  'lead',
+  'body',
+  'description',
+  'caption',
+  'quote',
+  'role',
+  'designation',
+  'ctaLabel',
+  'submitLabel',
+  'buttonLabel',
+  'allLabel',
+  'subCaption',
+  'html',
+];
+
+const PREVIEW_LIST_KEYS = [
+  'slides',
+  'items',
+  'cards',
+  'jobs',
+  'roles',
+  'groups',
+  'stats',
+  'people',
+  'members',
+  'services',
+  'steps',
+  'faqs',
+  'entries',
+  'rows',
+  'links',
+  'pills',
+  'tags',
+  'words',
+  'chips',
+  'blocks',
+  'boxes',
+  'certificates',
+  'media',
+  'paragraphs',
+  'list',
+];
+
+function clipPreview(text: string): string {
+  return text.length > 140 ? `${text.slice(0, 137)}…` : text;
+}
+
+function looksLikeMediaPath(text: string): boolean {
+  return /^(https?:|\/|#|data:|blob:)/i.test(text) || /\.(jpe?g|png|gif|webp|svg|mp4|webm|avif)(\?|$)/i.test(text);
+}
+
+function isStyleBucket(key: string): boolean {
+  return key === 'styles' || key === 'style' || key === 'section' || /Style$/i.test(key) || /Styles$/i.test(key);
+}
+
+/** Plain text for Style Properties preview: saved copy first, then a short fallback. */
+export function stylePreviewText(value: unknown, fallback = ''): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return clipPreview(String(value));
+  if (typeof value === 'string') {
+    const text = value
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text || looksLikeMediaPath(text)) return fallback;
+    return clipPreview(text);
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const text = stylePreviewText(item);
+      if (text) return text;
+    }
+    return fallback;
+  }
+  if (value && typeof value === 'object') {
+    const rec = value as Record<string, unknown>;
+    for (const key of PREVIEW_COPY_KEYS) {
+      const text = stylePreviewText(rec[key]);
+      if (text) return text;
+    }
+    for (const key of PREVIEW_LIST_KEYS) {
+      const text = stylePreviewText(rec[key]);
+      if (text) return text;
+    }
+  }
+  return fallback;
+}
+
+function previewAliases(key: string, title = ''): string[] {
+  const aliases = new Set<string>();
+  const add = (value: string) => {
+    const clean = value.trim();
+    if (clean) aliases.add(clean);
+  };
+  const base = key.replace(/Style$/i, '');
+  add(key);
+  add(base);
+  const lower = `${base} ${title}`.toLowerCase();
+  if (/eyebrow|tag/.test(lower)) ['eyebrow', 'tag', 'badge'].forEach(add);
+  if (/title|heading|headline|name/.test(lower)) ['title', 'heading', 'name', 'headline'].forEach(add);
+  if (/body|lead|description|intro|paragraph|summary|text|quote/.test(lower)) {
+    ['body', 'lead', 'description', 'intro', 'paragraph', 'summary', 'text', 'quote', 'paragraphs', 'html'].forEach(add);
+  }
+  if (/label/.test(lower)) ['label', 'name'].forEach(add);
+  if (/caption/.test(lower)) ['caption', 'title', 'alt', 'name', 'subCaption', 'label'].forEach(add);
+  if (/subCaption|second line/.test(lower)) ['subCaption', 'label'].forEach(add);
+  if (/num|number|index|stat|year|value/.test(lower)) ['value', 'num', 'number', 'index', 'year', 'stat'].forEach(add);
+  if (/chip|pill|word/.test(lower)) ['chip', 'chips', 'pill', 'pills', 'words', 'tags', 'items'].forEach(add);
+  if (/link|button|cta/.test(lower)) ['label', 'link', 'linkLabel', 'cta', 'ctaLabel', 'submitLabel', 'buttonLabel', 'allLabel', 'button'].forEach(add);
+  if (/role|designation/.test(lower)) ['role', 'designation'].forEach(add);
+  if (/address/.test(lower)) ['address'].forEach(add);
+  title
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((part) => part.length > 2 && !['style', 'styles', 'text', 'colors', 'font', 'all', 'the', 'and'].includes(part))
+    .forEach(add);
+  return [...aliases];
+}
+
+function findPreviewCopy(node: unknown, aliases: string[], depth: number, seen: Set<unknown>): string {
+  if (node == null || depth > 5) return '';
+  if (typeof node === 'string' || typeof node === 'number') return '';
+  if (typeof node !== 'object') return '';
+  if (seen.has(node)) return '';
+  seen.add(node);
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      if (typeof item === 'string' || typeof item === 'number') {
+        const text = stylePreviewText(item);
+        if (text) return text;
+        continue;
+      }
+      const direct = stylePreviewText(item);
+      if (direct && aliases.length === 0) return direct;
+      for (const alias of aliases) {
+        if (item && typeof item === 'object' && alias in (item as Record<string, unknown>)) {
+          const text = stylePreviewText((item as Record<string, unknown>)[alias]);
+          if (text) return text;
+        }
+      }
+      const nested = findPreviewCopy(item, aliases, depth + 1, seen);
+      if (nested) return nested;
+    }
+    return '';
+  }
+  const rec = node as Record<string, unknown>;
+  for (const listKey of PREVIEW_LIST_KEYS) {
+    if (listKey in rec) {
+      const text = findPreviewCopy(rec[listKey], aliases, depth + 1, seen);
+      if (text) return text;
+    }
+  }
+  for (const alias of aliases) {
+    if (alias in rec && !isStyleBucket(alias)) {
+      const text = stylePreviewText(rec[alias]);
+      if (text) return text;
+    }
+  }
+  if (rec.header) {
+    const text = findPreviewCopy(rec.header, aliases, depth + 1, seen);
+    if (text) return text;
+  }
+  for (const [key, value] of Object.entries(rec)) {
+    if (isStyleBucket(key) || PREVIEW_LIST_KEYS.includes(key) || key === 'header') continue;
+    if (value && typeof value === 'object') {
+      const text = findPreviewCopy(value, aliases, depth + 1, seen);
+      if (text) return text;
+    }
+  }
+  return '';
+}
+
+/** Saved copy for a Style Properties preview, matched from section content and the style key or title. */
+export function stylePreviewFrom(content: unknown, key = '', title = '', fallback = ''): string {
+  const fromKey = stylePreviewText(content);
+  if (fromKey && !key && !title) return fromKey;
+  const aliases = previewAliases(key, title);
+  const found = findPreviewCopy(content, aliases, 0, new Set());
+  if (found) return found;
+  if (content && typeof content === 'object' && key) {
+    const rec = content as Record<string, unknown>;
+    if (!Array.isArray(content) && key in rec && !isStyleBucket(key)) {
+      const direct = stylePreviewText(rec[key]);
+      if (direct) return direct;
+    }
+    const base = key.replace(/Style$/i, '');
+    if (!Array.isArray(content) && base && base in rec && !isStyleBucket(base)) {
+      const direct = stylePreviewText(rec[base]);
+      if (direct) return direct;
+    }
+  }
+  return fromKey || fallback;
+}
+
 /** Every typography / box property for one element. Empty = design default. Opens the master Edit Style panel. */
 export function StyleEditor({
   value,
@@ -114,13 +320,20 @@ export function StyleEditor({
   title = 'Style',
   allowHide = true,
   fontSizePlaceholder = 'e.g. 1.2rem, 18px, clamp(...)',
+  previewText,
+  previewFrom,
+  previewKey,
 }: {
   value?: ElementStyle;
   onChange: (next: ElementStyle) => void;
   title?: string;
   allowHide?: boolean;
   fontSizePlaceholder?: string;
+  previewText?: string;
+  previewFrom?: unknown;
+  previewKey?: string;
 }) {
+  const titleFallback = title.replace(/\s+style.*$/i, '').trim() || title;
   return (
     <EditStyleButton
       title={title}
@@ -129,6 +342,11 @@ export function StyleEditor({
       onChange={onChange}
       allowHide={allowHide}
       fontSizePlaceholder={fontSizePlaceholder}
+      previewText={
+        stylePreviewText(previewText) ||
+        (previewFrom !== undefined ? stylePreviewFrom(previewFrom, previewKey || '', title, titleFallback) : '') ||
+        titleFallback
+      }
     />
   );
 }
@@ -245,6 +463,7 @@ export function TextElementEditor({
         onChange={(style) => onChange({ ...v, style })}
         title={`${label} style`}
         fontSizePlaceholder={fontSizePlaceholder}
+        previewText={stylePreviewText(v.text, label)}
       />
     </div>
   );
@@ -485,6 +704,7 @@ export function PillsEditor({ value, onChange, label = 'Pills' }: { value: Pills
         value={p.style}
         onChange={(style) => set({ style })}
         allowHide={false}
+        previewText={stylePreviewText(p.items, 'Pill')}
       />
     </div>
   );

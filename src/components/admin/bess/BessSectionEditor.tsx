@@ -570,8 +570,7 @@ function BessHeroEditor({ content: c, onChange }: EditorProps<BessHeroContent>) 
         title="Hero element typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={HERO_STYLE_KEYS}
-      />
+        keys={HERO_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -594,7 +593,7 @@ function BessStatsEditor({ content: c, onChange }: EditorProps<BessStatsContent>
       <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultBessStatItem} />
       <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
+      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -664,8 +663,7 @@ function BessFieldEditor({ content: c, onChange }: EditorProps<BessFieldContent>
         title="Gallery typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={FIELD_STYLE_KEYS}
-      />
+        keys={FIELD_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -762,8 +760,7 @@ function BessSolutionsEditor({ content: c, onChange }: EditorProps<BessSolutions
         title="Solution card typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={SOLUTIONS_STYLE_KEYS}
-      />
+        keys={SOLUTIONS_STYLE_KEYS} content={c} />
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -863,8 +860,7 @@ function BessApplicationsEditor({ content: c, onChange }: EditorProps<BessApplic
         title="Application typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={APPLICATIONS_STYLE_KEYS}
-      />
+        keys={APPLICATIONS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1105,8 +1101,7 @@ function BessArchitectureEditor({ content: c, onChange }: EditorProps<BessArchit
         title="Architecture & chemistry typography"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={ARCHITECTURE_STYLE_KEYS}
-      />
+        keys={ARCHITECTURE_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1263,8 +1258,7 @@ function BessSizingEditor({ content: c, onChange }: EditorProps<BessSizingConten
         title="Estimator typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={SIZING_STYLE_KEYS}
-      />
+        keys={SIZING_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1328,8 +1322,7 @@ function BessWhyEditor({ content: c, onChange }: EditorProps<BessWhyContent>) {
         title="Reason card typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={WHY_STYLE_KEYS}
-      />
+        keys={WHY_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1364,8 +1357,7 @@ function BessProcessEditor({ content: c, onChange }: EditorProps<BessProcessCont
         title="Step typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={PROCESS_STYLE_KEYS}
-      />
+        keys={PROCESS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1392,8 +1384,7 @@ function BessFaqEditor({ content: c, onChange }: EditorProps<BessFaqContent>) {
         title="FAQ typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={FAQ_STYLE_KEYS}
-      />
+        keys={FAQ_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1458,8 +1449,7 @@ function BessCtaEditor({ content: c, onChange }: EditorProps<BessCtaEditorConten
         title="CTA typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={CTA_STYLE_KEYS}
-      />
+        keys={CTA_STYLE_KEYS} content={c} />
     </>
   );
 }

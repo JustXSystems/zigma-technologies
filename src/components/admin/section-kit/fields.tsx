@@ -3,7 +3,7 @@
 import MediaPicker from '@/components/admin/MediaPicker';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import { svgMarkup, type ElementStyle } from '@/lib/about-sections';
-import { Field, NumberInput, SelectInput, StyleEditor, TextArea, TextInput, Toggle } from './controls';
+import { Field, NumberInput, SelectInput, StyleEditor, TextArea, TextInput, Toggle, stylePreviewFrom } from './controls';
 import { Group } from './groups';
 
 export function ShowToggle({
@@ -127,6 +127,8 @@ export function StylesGroup<K extends string>({
   value,
   onChange,
   keys,
+  content,
+  previews,
 }: {
   title?: string;
   description?: string;
@@ -134,6 +136,8 @@ export function StylesGroup<K extends string>({
   value?: Partial<Record<K, ElementStyle>>;
   onChange: (next: Partial<Record<K, ElementStyle>>) => void;
   keys: ReadonlyArray<StyleKey<K>>;
+  content?: unknown;
+  previews?: Partial<Record<K, unknown>>;
 }) {
   const current = styles || value;
   return (
@@ -146,6 +150,9 @@ export function StylesGroup<K extends string>({
             title={label}
             value={current?.[key]}
             onChange={(next) => onChange({ ...(current || {}), [key]: next } as Partial<Record<K, ElementStyle>>)}
+            previewFrom={content}
+            previewKey={key}
+            previewText={stylePreviewFrom(previews?.[key] ?? content, key, label)}
           />
         );
       })}

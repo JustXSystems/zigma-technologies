@@ -251,7 +251,7 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
         </div>
         <TextElementEditor label="Ring label" value={b.label} onChange={(label) => setBadge({ label })} />
         <TextElementEditor label="Year span" value={b.span} onChange={(span) => setBadge({ span })} />
-        <StyleEditor title="Number style" value={b.numberStyle} onChange={(numberStyle) => setBadge({ numberStyle })} allowHide={false} fontSizePlaceholder="calc(ring size × 0.3)" />
+        <StyleEditor title="Number style" value={b.numberStyle} onChange={(numberStyle) => setBadge({ numberStyle })} allowHide={false} fontSizePlaceholder="calc(ring size × 0.3)" previewFrom={b} previewKey="numberStyle" />
         <div className="admin-form-grid">
           <ColorInput label="Ring gradient start" value={b.ringFrom} onChange={(ringFrom) => setBadge({ ringFrom })} fallback="var(--yellow)" />
           <ColorInput label="Ring gradient end" value={b.ringTo} onChange={(ringTo) => setBadge({ ringTo })} fallback="var(--orange)" />
@@ -321,8 +321,7 @@ export function LegacyStatsEditor({ content: c, onChange }: EditorProps<LegacySt
         onNumberStyle={(numberStyle) => set({ numberStyle })}
         labelStyle={c.labelStyle}
         onLabelStyle={(labelStyle) => set({ labelStyle })}
-        labelPlaceholder="0.82rem"
-      />
+        labelPlaceholder="0.82rem" previewFrom={c} />
     </>
   );
 }
@@ -369,7 +368,7 @@ function LegacyMarqueeEditor({ content: c, onChange }: EditorProps<LegacyMarquee
       </Group>
       <Group title="Item text style">
         <ColorInput label="Hover color (linked items)" value={c.hoverColor} onChange={(hoverColor) => set({ hoverColor })} fallback="" />
-        <StyleEditor title="Item style" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} allowHide={false} fontSizePlaceholder="1.02rem" />
+        <StyleEditor title="Item style" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} allowHide={false} fontSizePlaceholder="1.02rem" previewFrom={c} previewKey="itemStyle" />
       </Group>
       <Group title="Separator">
         <div className="admin-form-grid">
@@ -548,7 +547,7 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
       />
       <Group title="Paragraphs">
         <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
-        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.04rem" />
+        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="paragraphStyle" />
       </Group>
       <Group title="What we keep (points)">
         <Toggle label="Show points" checked={!k.hidden} onChange={(v) => setKeep({ hidden: !v })} />
@@ -573,8 +572,8 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
           <TextInput label="Border" value={k.border} onChange={(border) => setKeep({ border })} />
           <TextInput label="Radius" value={k.radius} onChange={(radius) => setKeep({ radius })} placeholder="12px" />
         </div>
-        <StyleEditor title="Point title style" value={k.titleStyle} onChange={(titleStyle) => setKeep({ titleStyle })} allowHide={false} />
-        <StyleEditor title="Point text style" value={k.bodyStyle} onChange={(bodyStyle) => setKeep({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.94rem" />
+        <StyleEditor title="Point title style" value={k.titleStyle} onChange={(titleStyle) => setKeep({ titleStyle })} allowHide={false} previewFrom={k} previewKey="titleStyle" />
+        <StyleEditor title="Point text style" value={k.bodyStyle} onChange={(bodyStyle) => setKeep({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.94rem" previewFrom={k} previewKey="bodyStyle" />
       </Group>
       <ProductButtonsGroup title="Buttons" description="Optional" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
@@ -739,10 +738,10 @@ function LegacyJourneyEditor({ content: c, onChange }: EditorProps<LegacyJourney
         </div>
       </Group>
       <Group title="Card text styles">
-        <StyleEditor title="Year style" value={c.yearStyle} onChange={(yearStyle) => set({ yearStyle })} allowHide={false} fontSizePlaceholder="0.78rem" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.4rem" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1rem" />
-        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} fontSizePlaceholder="0.72rem" />
+        <StyleEditor title="Year style" value={c.yearStyle} onChange={(yearStyle) => set({ yearStyle })} allowHide={false} fontSizePlaceholder="0.78rem" previewFrom={c} previewKey="yearStyle" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.4rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} fontSizePlaceholder="0.72rem" previewFrom={c} previewKey="tagStyle" />
       </Group>
       <Group title="Controls (prev / play / next)">
         <div className="admin-form-grid">
@@ -753,7 +752,7 @@ function LegacyJourneyEditor({ content: c, onChange }: EditorProps<LegacyJourney
           <ColorInput label="Button color" value={ctrl.color} onChange={(color) => setCtrl({ color })} fallback="var(--graphite-800)" />
           <ColorInput label="Active / hover color" value={ctrl.activeColor} onChange={(activeColor) => setCtrl({ activeColor })} fallback="var(--orange)" />
         </div>
-        <StyleEditor title="Year range style" value={ctrl.rangeStyle} onChange={(rangeStyle) => setCtrl({ rangeStyle })} allowHide={false} fontSizePlaceholder="0.95rem" />
+        <StyleEditor title="Year range style" value={ctrl.rangeStyle} onChange={(rangeStyle) => setCtrl({ rangeStyle })} allowHide={false} fontSizePlaceholder="0.95rem" previewFrom={ctrl} previewKey="rangeStyle" />
       </Group>
     </>
   );
@@ -839,9 +838,9 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
         />
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / text styles override these">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.12rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.12rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="linkStyle" />
       </Group>
     </>
   );
@@ -922,10 +921,10 @@ function LegacyCapsEditor({ content: c, onChange }: EditorProps<LegacyCapsConten
         </CardStyleFields>
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / text styles override these">
-        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.74rem" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.86rem" />
+        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.74rem" previewFrom={c} previewKey="numStyle" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="linkStyle" />
       </Group>
     </>
   );
@@ -977,7 +976,7 @@ function LegacyNextEditor({ content: c, onChange }: EditorProps<LegacyNextConten
       />
       <Group title="Paragraphs">
         <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
-        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
+        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="paragraphStyle" />
       </Group>
       <ProductButtonsGroup title="Buttons" description="" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
@@ -1033,8 +1032,8 @@ function LegacyNextEditor({ content: c, onChange }: EditorProps<LegacyNextConten
         </div>
       </Group>
       <Group title="Item text styles">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
       </Group>
     </>
   );

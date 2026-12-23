@@ -12,7 +12,7 @@ import type { HeroHeight } from '@/lib/hero-height';
 import type { HeroPlacement } from '@/lib/hero-placement';
 import type { LegacyBgMedia, LegacySectionHeader } from '@/lib/legacy-sections';
 import type { LifeColumns, LifeHighlight, LifeSectionHeader } from '@/lib/life-sections';
-import { AlignButtons, ColorInput, ColumnsEditor, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, PillsEditor, SectionHeaderEditor, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle } from './controls';
+import { AlignButtons, ColorInput, ColumnsEditor, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, PillsEditor, SectionHeaderEditor, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle, stylePreviewFrom, stylePreviewText } from './controls';
 import { Group } from './groups';
 import { AccentHeaderEditor, BgMediaGroup, SectionBoxGroup } from './blocks';
 import { GridFields, IconStyleFields, ImageField, ProductCtaFields, ShowToggle, SvgIconField } from './fields';
@@ -1359,6 +1359,13 @@ export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
         onChange={(style) => set({ style })}
         allowHide={false}
         fontSizePlaceholder={resolvedFontSize}
+        previewText={stylePreviewText(
+          normalizeLinkItems(bc.items)
+            .map((item) => item.label)
+            .filter(Boolean)
+            .join(` ${bc.separator || '/'} `),
+          'Breadcrumb',
+        )}
       />
     </Group>
   );
@@ -2002,9 +2009,12 @@ export function FamilyCountStatsStyleGroup({
   numberStyle,
   onNumberStyle,
   numberPlaceholder = '1.3rem (mono)',
+  numberPreview,
   labelStyle,
   onLabelStyle,
   labelPlaceholder,
+  labelPreview,
+  previewFrom,
 }: {
   title?: string;
   description?: string;
@@ -2023,9 +2033,12 @@ export function FamilyCountStatsStyleGroup({
   numberStyle?: ElementStyle;
   onNumberStyle?: (next: ElementStyle) => void;
   numberPlaceholder?: string;
+  numberPreview?: string;
   labelStyle?: ElementStyle;
   onLabelStyle?: (next: ElementStyle) => void;
   labelPlaceholder?: string;
+  labelPreview?: string;
+  previewFrom?: unknown;
 }) {
   const icon =
     iconMode && onIconStyle ? (
@@ -2070,6 +2083,7 @@ export function FamilyCountStatsStyleGroup({
           onChange={onNumberStyle}
           allowHide={false}
           fontSizePlaceholder={numberPlaceholder}
+          previewText={stylePreviewText(numberPreview) || stylePreviewFrom(previewFrom, 'value', 'Number', 'Number')}
         />
       ) : null}
       {onLabelStyle ? (
@@ -2079,6 +2093,7 @@ export function FamilyCountStatsStyleGroup({
           onChange={onLabelStyle}
           allowHide={false}
           fontSizePlaceholder={labelPlaceholder}
+          previewText={stylePreviewText(labelPreview) || stylePreviewFrom(previewFrom, 'label', 'Label', 'Label')}
         />
       ) : null}
       {iconFirst ? null : icon}

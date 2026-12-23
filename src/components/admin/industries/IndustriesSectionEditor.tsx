@@ -166,10 +166,10 @@ function IndustriesHubEditor({ content: c, onChange }: EditorProps<IndustriesHub
           />
           <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="#FFFFFF" />
         </div>
-        <StyleEditor title="Eyebrow style" value={c.eyebrowStyle} onChange={(eyebrowStyle) => set({ eyebrowStyle })} allowHide={false} fontSizePlaceholder="0.86rem" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.3rem,2vw,1.55rem)" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1.02rem" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.95rem" />
+        <StyleEditor title="Eyebrow style" value={c.eyebrowStyle} onChange={(eyebrowStyle) => set({ eyebrowStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="eyebrowStyle" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.3rem,2vw,1.55rem)" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1.02rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.95rem" previewFrom={c} previewKey="linkStyle" />
       </Group>
     </>
   );
@@ -296,9 +296,9 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
         <div className="admin-form-grid">
           <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback={c.accent || '#00D4FF'} />
         </div>
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="linkStyle" />
       </Group>
     </>
   );

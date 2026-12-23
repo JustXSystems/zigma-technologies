@@ -301,8 +301,7 @@ function Ind101SubnavEditor({ content: c, onChange }: EditorProps<Ind101SubnavCo
           value={c.pillStyle}
           onChange={(pillStyle) => set({ pillStyle })}
           allowHide={false}
-          fontSizePlaceholder="0.74rem (0.7rem on phones)"
-        />
+          fontSizePlaceholder="0.74rem (0.7rem on phones)" previewFrom={c} previewKey="pillStyle" />
       </Group>
     </>
   );
@@ -385,8 +384,7 @@ function Ind101StatsEditor({ content: c, onChange }: EditorProps<Ind101StatsCont
         onNumberStyle={(numberStyle) => set({ numberStyle })}
         labelStyle={c.labelStyle}
         onLabelStyle={(labelStyle) => set({ labelStyle })}
-        labelPlaceholder="0.7rem"
-      />
+        labelPlaceholder="0.7rem" previewFrom={c} />
     </>
   );
 }
@@ -602,9 +600,9 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
         <div className="admin-form-grid">
           <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback="" hint="Empty = accent color" />
         </div>
-        <StyleEditor title="Card title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" />
-        <StyleEditor title="Card text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" />
-        <StyleEditor title="Card link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} />
+        <StyleEditor title="Card title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Card text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Card link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} previewFrom={c} previewKey="linkStyle" />
       </Group>
     </>
   );

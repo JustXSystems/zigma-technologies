@@ -194,8 +194,8 @@ function CertsGalleryEditor({ content: c, onChange }: EditorProps<CertsGalleryCo
         </div>
       </Group>
       <Group title="Certificate text">
-        <StyleEditor title="Name style" value={c.nameStyle} onChange={(nameStyle) => set({ nameStyle })} allowHide={false} fontSizePlaceholder="0.66rem" />
-        <StyleEditor title="Issuer / detail style" value={c.metaStyle} onChange={(metaStyle) => set({ metaStyle })} allowHide={false} fontSizePlaceholder="0.72rem" />
+        <StyleEditor title="Name style" value={c.nameStyle} onChange={(nameStyle) => set({ nameStyle })} allowHide={false} fontSizePlaceholder="0.66rem" previewFrom={c} previewKey="nameStyle" />
+        <StyleEditor title="Issuer / detail style" value={c.metaStyle} onChange={(metaStyle) => set({ metaStyle })} allowHide={false} fontSizePlaceholder="0.72rem" previewFrom={c} previewKey="metaStyle" />
       </Group>
       <Group title="Corner badge icon" description="Optional icon in the top-right corner of every card (e.g. a verified shield)">
         <Toggle

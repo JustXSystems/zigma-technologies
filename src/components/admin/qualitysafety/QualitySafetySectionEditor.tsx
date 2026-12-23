@@ -217,8 +217,7 @@ function QsStatsEditor({ content: c, onChange }: EditorProps<QsStatsContent>) {
         onNumberStyle={(numberStyle) => set({ numberStyle })}
         labelStyle={c.labelStyle}
         onLabelStyle={(labelStyle) => set({ labelStyle })}
-        labelPlaceholder="0.7rem"
-      />
+        labelPlaceholder="0.7rem" previewFrom={c} />
     </>
   );
 }
@@ -361,9 +360,9 @@ function QsQualityEditor({ content: c, onChange }: EditorProps<QsQualityContent>
         />
       </Group>
       <Group title="Step text styles">
-        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.85rem (mono)" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.2rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" />
+        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.85rem (mono)" previewFrom={c} previewKey="numStyle" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.2rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={c} previewKey="bodyStyle" />
       </Group>
     </>
   );
@@ -410,8 +409,8 @@ function QsSafetyEditor({ content: c, onChange }: EditorProps<QsSafetyContent>) 
           <TextInput label="Focus position" value={g.position} onChange={(position) => setG({ position })} placeholder="center, 50% 30%" />
           <TextArea label="Overlay gradient" rows={2} value={g.overlay} onChange={(overlay) => setG({ overlay })} placeholder="linear-gradient(180deg,transparent 40%,rgba(10,22,40,0.3))" />
         </div>
-        <StyleEditor title="Caption style" value={g.captionStyle} onChange={(captionStyle) => setG({ captionStyle })} allowHide={false} fontSizePlaceholder="1rem" />
-        <StyleEditor title="Caption second line style" value={g.subCaptionStyle} onChange={(subCaptionStyle) => setG({ subCaptionStyle })} allowHide={false} fontSizePlaceholder="0.78rem" />
+        <StyleEditor title="Caption style" value={g.captionStyle} onChange={(captionStyle) => setG({ captionStyle })} allowHide={false} fontSizePlaceholder="1rem" previewFrom={g} previewKey="captionStyle" />
+        <StyleEditor title="Caption second line style" value={g.subCaptionStyle} onChange={(subCaptionStyle) => setG({ subCaptionStyle })} allowHide={false} fontSizePlaceholder="0.78rem" previewFrom={g} previewKey="subCaptionStyle" />
       </Group>
       <Group title="Safety habit cards" open description="Accent color drives the icon, hover border and glow">
         <ListEditor<QsSafetyCard>
@@ -472,8 +471,8 @@ function QsSafetyEditor({ content: c, onChange }: EditorProps<QsSafetyContent>) 
         />
       </Group>
       <Group title="Card text styles">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={c} previewKey="bodyStyle" />
       </Group>
     </>
   );
@@ -593,11 +592,11 @@ function QsCertsEditor({ content: c, onChange }: EditorProps<QsCertsContent>) {
         <div className="admin-form-grid">
           <ColorInput label="“Not filled in yet” color" value={c.pendingColor} onChange={(pendingColor) => set({ pendingColor })} fallback="#B45309" />
         </div>
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.1rem" />
-        <StyleEditor title="Scope style" value={c.scopeStyle} onChange={(scopeStyle) => set({ scopeStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
-        <StyleEditor title="Detail label style" value={c.metaLabelStyle} onChange={(metaLabelStyle) => set({ metaLabelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" />
-        <StyleEditor title="Detail value style" value={c.metaValueStyle} onChange={(metaValueStyle) => set({ metaValueStyle })} allowHide={false} fontSizePlaceholder="0.76rem (mono)" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.74rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.1rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Scope style" value={c.scopeStyle} onChange={(scopeStyle) => set({ scopeStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="scopeStyle" />
+        <StyleEditor title="Detail label style" value={c.metaLabelStyle} onChange={(metaLabelStyle) => set({ metaLabelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={c} previewKey="metaLabelStyle" />
+        <StyleEditor title="Detail value style" value={c.metaValueStyle} onChange={(metaValueStyle) => set({ metaValueStyle })} allowHide={false} fontSizePlaceholder="0.76rem (mono)" previewFrom={c} previewKey="metaValueStyle" />
+        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.74rem" previewFrom={c} previewKey="linkStyle" />
       </Group>
       <Group title="Verification boxes" description="Checklist and chip boxes under the certificates">
         <Toggle label="Show verification boxes" checked={!v.hidden} onChange={(val) => setV({ hidden: !val })} />
@@ -633,10 +632,10 @@ function QsCertsEditor({ content: c, onChange }: EditorProps<QsCertsContent>) {
           <TextInput label="Padding" value={bs.padding} onChange={(padding) => setBs({ padding })} placeholder="1.6rem" />
           <TextInput label="Shadow" value={bs.shadow} onChange={(shadow) => setBs({ shadow })} placeholder="none" />
         </div>
-        <StyleEditor title="Box title style" value={v.titleStyle} onChange={(titleStyle) => setV({ titleStyle })} allowHide={false} fontSizePlaceholder="1.1rem" />
-        <StyleEditor title="Checklist row style" value={v.itemStyle} onChange={(itemStyle) => setV({ itemStyle })} allowHide={false} fontSizePlaceholder="0.9rem" />
-        <StyleEditor title="Chip style" value={v.chipStyle} onChange={(chipStyle) => setV({ chipStyle })} allowHide={false} fontSizePlaceholder="0.72rem (mono)" />
-        <StyleEditor title="Note style" value={v.noteStyle} onChange={(noteStyle) => setV({ noteStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
+        <StyleEditor title="Box title style" value={v.titleStyle} onChange={(titleStyle) => setV({ titleStyle })} allowHide={false} fontSizePlaceholder="1.1rem" previewFrom={v} previewKey="titleStyle" />
+        <StyleEditor title="Checklist row style" value={v.itemStyle} onChange={(itemStyle) => setV({ itemStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={v} previewKey="itemStyle" />
+        <StyleEditor title="Chip style" value={v.chipStyle} onChange={(chipStyle) => setV({ chipStyle })} allowHide={false} fontSizePlaceholder="0.72rem (mono)" previewFrom={v} previewKey="chipStyle" />
+        <StyleEditor title="Note style" value={v.noteStyle} onChange={(noteStyle) => setV({ noteStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={v} previewKey="noteStyle" />
       </Group>
       <Group title="Request-certificates bar" description="Dark call-to-action bar at the bottom of the section">
         <Toggle label="Show the bar" checked={!cta.hidden} onChange={(val) => setCta({ hidden: !val })} />
@@ -740,8 +739,8 @@ function QsCommitEditor({ content: c, onChange }: EditorProps<QsCommitContent>) 
           onChange={(iconStyle) => set({ iconStyle })}
           placeholders={{ size: '24px', color: 'var(--green)', strokeWidth: '1.8' }}
         />
-        <StyleEditor title="Item title style" value={c.itemTitleStyle} onChange={(itemTitleStyle) => set({ itemTitleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
-        <StyleEditor title="Item text style" value={c.itemBodyStyle} onChange={(itemBodyStyle) => set({ itemBodyStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
+        <StyleEditor title="Item title style" value={c.itemTitleStyle} onChange={(itemTitleStyle) => set({ itemTitleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="itemTitleStyle" />
+        <StyleEditor title="Item text style" value={c.itemBodyStyle} onChange={(itemBodyStyle) => set({ itemBodyStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="itemBodyStyle" />
       </Group>
     </>
   );

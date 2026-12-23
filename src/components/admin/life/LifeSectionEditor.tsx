@@ -214,8 +214,7 @@ function LifeStatsEditor({ content: c, onChange }: EditorProps<LifeStatsContent>
         onNumberStyle={(numberStyle) => set({ numberStyle })}
         labelStyle={c.labelStyle}
         onLabelStyle={(labelStyle) => set({ labelStyle })}
-        labelPlaceholder="0.6rem"
-      />
+        labelPlaceholder="0.6rem" previewFrom={c} />
       <FamilyCountStatsStyleGroup
         title="Icon style (all stats)"
         description="Per-stat icon settings override these"
@@ -323,9 +322,9 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
         </CardStyleFields>
       </Group>
       <Group title="Text styles (all cards)" description="Per-card title / body styles override these">
-        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.78rem" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" />
-        <StyleEditor title="Body style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" />
+        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.78rem" previewFrom={c} previewKey="numStyle" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Body style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={c} previewKey="bodyStyle" />
       </Group>
     </>
   );
@@ -410,8 +409,8 @@ function LifeRolesEditor({ content: c, onChange }: EditorProps<LifeRolesContent>
         />
       </Group>
       <Group title="Text styles (all roles)">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" />
+        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="titleStyle" />
+        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
       </Group>
     </>
   );
@@ -579,12 +578,12 @@ function LifeEventsEditor({ content: c, onChange }: EditorProps<LifeEventsConten
             <Toggle label="Open photos in a lightbox" checked={c.lightbox !== false} onChange={(lightbox) => set({ lightbox })} />
           </Field>
         </div>
-        <StyleEditor title="Caption style (tiles & album names)" value={c.captionStyle} onChange={(captionStyle) => set({ captionStyle })} allowHide={false} />
+        <StyleEditor title="Caption style (tiles & album names)" value={c.captionStyle} onChange={(captionStyle) => set({ captionStyle })} allowHide={false} previewFrom={c} previewKey="captionStyle" />
       </Group>
       <Group title="Group heading styles">
-        <StyleEditor title="Group title style" value={c.groupTitleStyle} onChange={(groupTitleStyle) => set({ groupTitleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.4rem,2.4vw,1.9rem)" />
-        <StyleEditor title="Group number style" value={c.groupNumStyle} onChange={(groupNumStyle) => set({ groupNumStyle })} allowHide={false} fontSizePlaceholder="0.8rem" />
-        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} />
+        <StyleEditor title="Group title style" value={c.groupTitleStyle} onChange={(groupTitleStyle) => set({ groupTitleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.4rem,2.4vw,1.9rem)" previewFrom={c} previewKey="groupTitleStyle" />
+        <StyleEditor title="Group number style" value={c.groupNumStyle} onChange={(groupNumStyle) => set({ groupNumStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={c} previewKey="groupNumStyle" />
+        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} previewFrom={c} previewKey="tagStyle" />
       </Group>
       <Group title="Footnote">
         <TextElementEditor label="Note" value={c.note} onChange={(note) => set({ note })} />
@@ -668,7 +667,7 @@ function LifeGalleryEditor({ content: c, onChange }: EditorProps<LifeGalleryCont
             <Toggle label="Open photos in a lightbox" checked={c.lightbox !== false} onChange={(lightbox) => set({ lightbox })} />
           </Field>
         </div>
-        <StyleEditor title="Caption style" value={c.captionStyle} onChange={(captionStyle) => set({ captionStyle })} allowHide={false} />
+        <StyleEditor title="Caption style" value={c.captionStyle} onChange={(captionStyle) => set({ captionStyle })} allowHide={false} previewFrom={c} previewKey="captionStyle" />
       </Group>
       <Group title="Footnote">
         <TextElementEditor label="Note" value={c.note} onChange={(note) => set({ note })} />

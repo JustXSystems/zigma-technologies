@@ -478,8 +478,7 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
         title="Hero element typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={HERO_STYLE_KEYS}
-      />
+        keys={HERO_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -502,7 +501,7 @@ function ExpertiseStatsEditor({ content: c, onChange }: EditorProps<ExpertiseSta
       <ProductStatsList items={c.items} onChange={(items) => set({ items })} create={defaultExpertiseStatItem} />
       <ProductStatsLayoutGroup value={c} onChange={onChange} />
       <SurfaceGroup title="Stat cell surface" value={c.itemStyle} onChange={(itemStyle) => set({ itemStyle })} />
-      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} />
+      <StylesGroup title="Stat typography & styling" styles={c.styles} onChange={(styles) => set({ styles })} keys={STATS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -632,8 +631,7 @@ function ExpertiseProblemsEditor({ content: c, onChange }: EditorProps<Expertise
         title="Problems typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={PROBLEMS_STYLE_KEYS}
-      />
+        keys={PROBLEMS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -731,8 +729,7 @@ function ExpertiseCapabilitiesEditor({ content: c, onChange }: EditorProps<Exper
         title="Capability typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={CAPABILITIES_STYLE_KEYS}
-      />
+        keys={CAPABILITIES_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -894,8 +891,7 @@ function ExpertiseFoundationEditor({ content: c, onChange }: EditorProps<Experti
         title="Foundation typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={FOUNDATION_STYLE_KEYS}
-      />
+        keys={FOUNDATION_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -939,8 +935,7 @@ function ExpertiseProcessEditor({ content: c, onChange }: EditorProps<ExpertiseP
         title="Step typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={PROCESS_STYLE_KEYS}
-      />
+        keys={PROCESS_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1057,8 +1052,7 @@ function ExpertiseConsultationEditor({ content: c, onChange }: EditorProps<Exper
         title="Consultation typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={CONSULTATION_STYLE_KEYS}
-      />
+        keys={CONSULTATION_STYLE_KEYS} content={c} />
     </>
   );
 }
@@ -1121,8 +1115,7 @@ function ExpertiseCtaEditor({ content: c, onChange }: EditorProps<ExpertiseCtaCo
         title="CTA typography & styling"
         styles={c.styles}
         onChange={(styles) => set({ styles })}
-        keys={CTA_STYLE_KEYS}
-      />
+        keys={CTA_STYLE_KEYS} content={c} />
     </>
   );
 }

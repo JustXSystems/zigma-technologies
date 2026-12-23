@@ -127,7 +127,7 @@ export function PrivacyPolicyEditor({ content: c, onChange }: EditorProps<Privac
           <TextInput label="Padding" value={toc.padding} onChange={(padding) => setToc({ padding })} placeholder="1.3rem 1.2rem" />
           <ColorInput label="Active link color" value={toc.activeColor} onChange={(activeColor) => setToc({ activeColor })} fallback="var(--orange)" />
         </div>
-        <StyleEditor title="Table of contents link style" value={toc.linkStyle} onChange={(linkStyle) => setToc({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" />
+        <StyleEditor title="Table of contents link style" value={toc.linkStyle} onChange={(linkStyle) => setToc({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="blockTitleStyle" />
       </Group>
       <Group title="Layout & numbering">
         <div className="admin-form-grid">
@@ -148,10 +148,10 @@ export function PrivacyPolicyEditor({ content: c, onChange }: EditorProps<Privac
           <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange)" />
           <ColorInput label="List bullet color" value={c.markerColor} onChange={(markerColor) => set({ markerColor })} fallback="var(--orange)" />
         </div>
-        <StyleEditor title="Policy text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="var(--text-base)" />
-        <StyleEditor title="Block title style" value={c.blockTitleStyle} onChange={(blockTitleStyle) => set({ blockTitleStyle })} allowHide={false} fontSizePlaceholder="1.35rem" />
-        <StyleEditor title="Last updated style" value={c.updatedStyle} onChange={(updatedStyle) => set({ updatedStyle })} allowHide={false} fontSizePlaceholder="0.76rem" />
-        <StyleEditor title="Intro style" value={c.introStyle} onChange={(introStyle) => set({ introStyle })} allowHide={false} fontSizePlaceholder="var(--text-lead)" />
+        <StyleEditor title="Policy text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="var(--text-base)" previewFrom={c} previewKey="bodyStyle" />
+        <StyleEditor title="Block title style" value={c.blockTitleStyle} onChange={(blockTitleStyle) => set({ blockTitleStyle })} allowHide={false} fontSizePlaceholder="1.35rem" previewFrom={c} previewKey="blockTitleStyle" />
+        <StyleEditor title="Last updated style" value={c.updatedStyle} onChange={(updatedStyle) => set({ updatedStyle })} allowHide={false} fontSizePlaceholder="0.76rem" previewFrom={c} previewKey="updatedStyle" />
+        <StyleEditor title="Intro style" value={c.introStyle} onChange={(introStyle) => set({ introStyle })} allowHide={false} fontSizePlaceholder="var(--text-lead)" previewFrom={c} previewKey="introStyle" />
       </Group>
       <Group title="Content panel" description="Optional card around the policy text (empty = no card)">
         <CardStyleFields
