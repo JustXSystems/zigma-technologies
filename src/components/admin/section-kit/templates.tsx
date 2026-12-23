@@ -13,8 +13,9 @@ import type { HeroPlacement } from '@/lib/hero-placement';
 import type { LegacyBgMedia, LegacyCardStyle, LegacySectionHeader } from '@/lib/legacy-sections';
 import type { LifeColumns, LifeHighlight, LifeSectionHeader } from '@/lib/life-sections';
 import { AlignButtons, ColorInput, ColumnsEditor, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, PillsEditor, SectionHeaderEditor, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle, stylePreviewFrom, stylePreviewText } from './controls';
-import { Group } from './groups';
-import { AccentHeaderEditor, BgMediaGroup, CardStyleFields, SectionBoxGroup } from './blocks';
+import { Group, type SheetTabId } from './groups';
+import type { ContactFormContent } from '@/lib/contact-sections';
+import { AccentHeaderEditor, BgMediaGroup, CardStyleFields, ParagraphsEditor, SectionBoxGroup } from './blocks';
 import { FieldStylesGroup, GridFields, IconStyleFields, ImageField, ProductCtaFields, ShowToggle, StylesGroup, SvgIconField, type FieldStyleRow } from './fields';
 
 export type ProductEyebrow = TextEl & { tone?: string };
@@ -1008,13 +1009,17 @@ export function FamilyCardLookGroup<TCard extends LegacyCardStyle>({
   iconPlaceholders,
   textTitle = 'Card text style',
   textDescription,
+  textTab = 'style',
   textStyles,
   onTextStyles,
   textKeys,
   textContent,
   textAllowHide = false,
+  textLead,
   textFields,
   textChildren,
+  afterCard,
+  afterIcon,
   children,
 }: {
   cardTitle?: string;
@@ -1029,13 +1034,17 @@ export function FamilyCardLookGroup<TCard extends LegacyCardStyle>({
   iconPlaceholders?: { box?: string; size?: string; radius?: string; background?: string; color?: string; strokeWidth?: string };
   textTitle?: string;
   textDescription?: string;
+  textTab?: SheetTabId;
   textStyles?: Record<string, ElementStyle | undefined>;
   onTextStyles?: (next: Record<string, ElementStyle | undefined>) => void;
   textKeys?: ReadonlyArray<readonly [string, string] | { key: string; label: string; allowHide?: boolean; fontSizePlaceholder?: string }>;
   textContent?: unknown;
   textAllowHide?: boolean;
+  textLead?: ReactNode;
   textFields?: FieldStyleRow[];
   textChildren?: ReactNode;
+  afterCard?: ReactNode;
+  afterIcon?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -1047,11 +1056,13 @@ export function FamilyCardLookGroup<TCard extends LegacyCardStyle>({
           </CardStyleFields>
         </Group>
       ) : null}
+      {afterCard}
       {onIcon ? (
         <Group title={iconTitle} description={iconDescription} tab="style">
           <IconStyleFields value={icon} onChange={onIcon} placeholders={iconPlaceholders} />
         </Group>
       ) : null}
+      {afterIcon}
       {textKeys && onTextStyles ? (
         <StylesGroup
           title={textTitle}
@@ -1061,14 +1072,18 @@ export function FamilyCardLookGroup<TCard extends LegacyCardStyle>({
           keys={textKeys}
           content={textContent}
           allowHide={textAllowHide}
+          tab={textTab}
         />
       ) : null}
       {textFields?.length ? (
-        <FieldStylesGroup title={textTitle} description={textDescription} rows={textFields}>
+        <FieldStylesGroup title={textTitle} description={textDescription} lead={textLead} rows={textFields} tab={textTab}>
           {textChildren}
         </FieldStylesGroup>
       ) : (
-        textChildren
+        <>
+          {textLead}
+          {textChildren}
+        </>
       )}
       {children}
     </>
@@ -2312,24 +2327,35 @@ export function FamilyCountStatsStyleGroup({
         </div>
       ) : null}
       {iconFirst ? icon : null}
-      {onNumberStyle ? (
-        <StyleEditor
-          title="Number style"
-          value={numberStyle}
-          onChange={onNumberStyle}
-          allowHide={false}
-          fontSizePlaceholder={numberPlaceholder}
-          previewText={stylePreviewText(numberPreview) || stylePreviewFrom(previewFrom, 'value', 'Number', 'Number')}
-        />
-      ) : null}
-      {onLabelStyle ? (
-        <StyleEditor
-          title="Label style"
-          value={labelStyle}
-          onChange={onLabelStyle}
-          allowHide={false}
-          fontSizePlaceholder={labelPlaceholder}
-          previewText={stylePreviewText(labelPreview) || stylePreviewFrom(previewFrom, 'label', 'Label', 'Label')}
+      {onNumberStyle || onLabelStyle ? (
+        <FieldStylesGroup
+          bare
+          rows={[
+            ...(onNumberStyle
+              ? [{
+                  title: 'Number style',
+                  value: numberStyle,
+                  onChange: onNumberStyle,
+                  allowHide: false,
+                  fontSizePlaceholder: numberPlaceholder,
+                  previewFrom,
+                  previewKey: 'value',
+                  previewText: stylePreviewText(numberPreview) || stylePreviewFrom(previewFrom, 'value', 'Number', 'Number'),
+                }]
+              : []),
+            ...(onLabelStyle
+              ? [{
+                  title: 'Label style',
+                  value: labelStyle,
+                  onChange: onLabelStyle,
+                  allowHide: false,
+                  fontSizePlaceholder: labelPlaceholder,
+                  previewFrom,
+                  previewKey: 'label',
+                  previewText: stylePreviewText(labelPreview) || stylePreviewFrom(previewFrom, 'label', 'Label', 'Label'),
+                }]
+              : []),
+          ]}
         />
       ) : null}
       {iconFirst ? null : icon}
@@ -2379,6 +2405,169 @@ export function ProductPhotoOpacityGroup({
         onChange={onOverlay}
         rows={2}
         placeholder={overlayPlaceholder}
+      />
+    </Group>
+  );
+}
+
+const FORM_BUTTON_VARIANT_OPTIONS = [
+  { value: 'primary', label: 'Primary (orange)' },
+  { value: 'ghost', label: 'Ghost (light outline)' },
+  { value: 'ghost-dark', label: 'Ghost dark (dark outline)' },
+] as const;
+
+/** Shared enquiry / application form copy, submit button, and panel chrome. */
+export function FamilyFormPanelGroup({
+  description,
+  form,
+  onForm,
+  submitPlaceholder,
+  submittingPlaceholder,
+  buttonStyleTitle = 'Button style',
+  redirectHint,
+}: {
+  description: string;
+  form: ContactFormContent['form'];
+  onForm: (patch: Partial<ContactFormContent['form']>) => void;
+  submitPlaceholder: string;
+  submittingPlaceholder: string;
+  buttonStyleTitle?: string;
+  redirectHint: string;
+}) {
+  const f = form;
+  return (
+    <Group title="Form panel" open description={description}>
+      <TextElementEditor label="Form title" headingTag value={f.title} onChange={(title) => onForm({ title })} />
+      <TextElementEditor label="Intro" multiline value={f.intro} onChange={(intro) => onForm({ intro })} />
+      <div className="admin-form-grid">
+        <TextInput label="Submit button label" value={f.submitLabel} onChange={(submitLabel) => onForm({ submitLabel })} placeholder={submitPlaceholder} />
+        <TextInput label="Sending label" value={f.submittingLabel} onChange={(submittingLabel) => onForm({ submittingLabel })} placeholder={submittingPlaceholder} />
+        <SelectInput
+          label="Button style"
+          value={f.buttonVariant || 'primary'}
+          options={FORM_BUTTON_VARIANT_OPTIONS}
+          onChange={(buttonVariant) => onForm({ buttonVariant })}
+        />
+        <SelectInput
+          label="Short fields per row"
+          value={String(f.fieldColumns === 1 ? 1 : 2) as '1' | '2'}
+          options={[
+            { value: '2', label: 'Two (desktop)' },
+            { value: '1', label: 'One' },
+          ]}
+          onChange={(v) => onForm({ fieldColumns: v === '1' ? 1 : 2 })}
+        />
+        <Field label="Button">
+          <Toggle label="Full-width button" checked={f.buttonFullWidth !== false} onChange={(buttonFullWidth) => onForm({ buttonFullWidth })} />
+        </Field>
+        <TextInput
+          label="After submit, open"
+          value={f.redirectUrl}
+          onChange={(redirectUrl) => onForm({ redirectUrl })}
+          placeholder="Empty = show the success message below"
+          hint={redirectHint}
+        />
+      </div>
+      <StyleEditor
+        title={buttonStyleTitle}
+        value={f.buttonStyle}
+        onChange={(buttonStyle) => onForm({ buttonStyle })}
+        allowHide={false}
+        previewFrom={f}
+        previewKey="submitLabel"
+        previewText={f.submitLabel}
+      />
+      <TextElementEditor label="Privacy note" multiline value={f.privacyNote} onChange={(privacyNote) => onForm({ privacyNote })} />
+      <TextElementEditor label="Success title" value={f.successTitle} onChange={(successTitle) => onForm({ successTitle })} />
+      <TextElementEditor label="Success message" multiline value={f.successBody} onChange={(successBody) => onForm({ successBody })} />
+      <div className="admin-form-grid">
+        <TextInput label="Form panel background" value={f.background} onChange={(background) => onForm({ background })} placeholder="#FFFFFF" />
+        <TextInput label="Form panel padding" value={f.padding} onChange={(padding) => onForm({ padding })} placeholder="3.2rem" />
+        <TextInput label="Form panel border" value={f.border} onChange={(border) => onForm({ border })} placeholder="1px solid var(--gray-200)" />
+      </div>
+    </Group>
+  );
+}
+
+/** Shared input chrome and field-label style for enquiry / application forms. */
+export function FamilyFormFieldStyleGroup({
+  fields,
+  onFields,
+  labelPreviewFrom,
+  labelPreviewKey = 'labelStyle',
+  labelPreviewText,
+}: {
+  fields: ContactFormContent['fields'];
+  onFields: (patch: Partial<ContactFormContent['fields']>) => void;
+  labelPreviewFrom?: unknown;
+  labelPreviewKey?: string;
+  labelPreviewText?: string;
+}) {
+  const fc = fields;
+  return (
+    <Group title="Field style">
+      <div className="admin-form-grid">
+        <TextInput label="Input background" value={fc.inputBackground} onChange={(inputBackground) => onFields({ inputBackground })} placeholder="#FFFFFF" />
+        <TextInput label="Input border" value={fc.inputBorder} onChange={(inputBorder) => onFields({ inputBorder })} placeholder="1.5px solid var(--gray-200)" />
+        <ColorInput label="Input text color" value={fc.inputColor} onChange={(inputColor) => onFields({ inputColor })} fallback="var(--graphite-800)" />
+        <ColorInput label="Focus color" value={fc.focusColor} onChange={(focusColor) => onFields({ focusColor })} fallback="var(--orange)" />
+        <TextInput label="Input radius" value={fc.inputRadius} onChange={(inputRadius) => onFields({ inputRadius })} placeholder="6px" />
+        <TextInput label="Input padding" value={fc.inputPadding} onChange={(inputPadding) => onFields({ inputPadding })} placeholder="0.75rem 0.9rem" />
+        <TextInput label="Input font size" value={fc.inputFontSize} onChange={(inputFontSize) => onFields({ inputFontSize })} placeholder="0.92rem (16px min on phones)" />
+        <TextInput label="Gap between fields" value={fc.rowGap} onChange={(rowGap) => onFields({ rowGap })} placeholder="1.1rem" />
+      </div>
+      <StyleEditor
+        title="Field label style"
+        value={fc.labelStyle}
+        onChange={(labelStyle) => onFields({ labelStyle })}
+        allowHide={false}
+        fontSizePlaceholder="0.8rem"
+        previewFrom={labelPreviewFrom}
+        previewKey={labelPreviewKey}
+        previewText={labelPreviewText}
+      />
+    </Group>
+  );
+}
+
+/** Paragraph list plus the shared paragraph style used by story / about copy. */
+export function FamilyParagraphsStyleGroup({
+  title = 'Paragraphs',
+  description,
+  lead,
+  paragraphs,
+  onParagraphs,
+  styleTitle = 'Paragraph style (all)',
+  paragraphStyle,
+  onParagraphStyle,
+  fontSizePlaceholder,
+  previewFrom,
+  previewKey = 'paragraphStyle',
+}: {
+  title?: string;
+  description?: string;
+  lead?: ReactNode;
+  paragraphs: TextEl[];
+  onParagraphs: (next: TextEl[]) => void;
+  styleTitle?: string;
+  paragraphStyle?: ElementStyle;
+  onParagraphStyle: (next: ElementStyle) => void;
+  fontSizePlaceholder?: string;
+  previewFrom?: unknown;
+  previewKey?: string;
+}) {
+  return (
+    <Group title={title} description={description}>
+      {lead}
+      <ParagraphsEditor value={paragraphs} onChange={onParagraphs} />
+      <StyleEditor
+        title={styleTitle}
+        value={paragraphStyle}
+        onChange={onParagraphStyle}
+        allowHide={false}
+        fontSizePlaceholder={fontSizePlaceholder}
+        previewFrom={previewFrom}
+        previewKey={previewKey}
       />
     </Group>
   );

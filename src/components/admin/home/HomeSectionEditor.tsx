@@ -10,6 +10,7 @@ import {
   CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
+  FamilyCardLookGroup,
   FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
   FamilyCountStatsStyleGroup,
@@ -290,47 +291,49 @@ function HeroSlideEditor({ s, patch }: { s: HomeHeroSlide; patch: (next: HomeHer
   const setIcon = (p: Partial<HomeHeroSlide['icon']>) => patch({ ...s, icon: { ...icon, ...p } });
   return (
     <>
-      <div className="admin-form-grid">
-        <div className="full">
-          <Toggle label="Show this slide" checked={!s.hidden} onChange={(v) => patch({ ...s, hidden: !v || undefined })} />
+      <Group title="Slide copy">
+        <div className="admin-form-grid">
+          <div className="full">
+            <Toggle label="Show this slide" checked={!s.hidden} onChange={(v) => patch({ ...s, hidden: !v || undefined })} />
+          </div>
+          <SelectInput
+            label="Color theme"
+            value={s.theme || ''}
+            options={[{ value: '', label: 'Custom (accent / tint below)' }, ...HOME_HERO_THEMES.map((t) => ({ value: t.value, label: t.label }))]}
+            onChange={(theme) => patch({ ...s, theme })}
+          />
+          <ColorInput label="Accent color (override)" value={s.accent} onChange={(accent) => patch({ ...s, accent })} fallback="" hint="Eyebrow, button and outline graphic." />
+          <ColorInput label="Glow tint (override)" value={s.tint} onChange={(tint) => patch({ ...s, tint })} fallback="" />
+          <NumberInput
+            label="Slide duration (ms)"
+            value={s.durationMs}
+            min={2000}
+            step={500}
+            placeholder="6000"
+            onChange={(durationMs) => patch({ ...s, durationMs })}
+          />
+          <TextInput label="Big numeral (optional)" value={s.numeral} onChange={(numeral) => patch({ ...s, numeral })} placeholder="e.g. 20" />
         </div>
-        <SelectInput
-          label="Color theme"
-          value={s.theme || ''}
-          options={[{ value: '', label: 'Custom (accent / tint below)' }, ...HOME_HERO_THEMES.map((t) => ({ value: t.value, label: t.label }))]}
-          onChange={(theme) => patch({ ...s, theme })}
+        <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={s.eyebrow} onChange={(eyebrow) => patch({ ...s, eyebrow })} hint="Empty = hidden" />
+        <TextElementEditor
+          label="Heading"
+          multiline
+          headingTag
+          siteRole="pageHero"
+          value={s.title}
+          onChange={(title) => patch({ ...s, title })}
+          hint="Slide 1 uses the page hero level (H1); later slides render one level lower for SEO."
         />
-        <ColorInput label="Accent color (override)" value={s.accent} onChange={(accent) => patch({ ...s, accent })} fallback="" hint="Eyebrow, button and outline graphic." />
-        <ColorInput label="Glow tint (override)" value={s.tint} onChange={(tint) => patch({ ...s, tint })} fallback="" />
-        <NumberInput
-          label="Slide duration (ms)"
-          value={s.durationMs}
-          min={2000}
-          step={500}
-          placeholder="6000"
-          onChange={(durationMs) => patch({ ...s, durationMs })}
-        />
-        <TextInput label="Big numeral (optional)" value={s.numeral} onChange={(numeral) => patch({ ...s, numeral })} placeholder="e.g. 20" />
-      </div>
-      <TextElementEditor label="Eyebrow" eyebrow siteScale="base" value={s.eyebrow} onChange={(eyebrow) => patch({ ...s, eyebrow })} hint="Empty = hidden" />
-      <TextElementEditor
-        label="Heading"
-        multiline
-        headingTag
-        siteRole="pageHero"
-        value={s.title}
-        onChange={(title) => patch({ ...s, title })}
-        hint="Slide 1 uses the page hero level (H1); later slides render one level lower for SEO."
-      />
-      <HighlightEditor value={s.highlight} onChange={(highlight) => patch({ ...s, highlight })} />
-      <TextElementEditor label="Lead paragraph" multiline value={s.lead} onChange={(lead) => patch({ ...s, lead })} />
-      <Panel title={`Buttons (${(s.ctas || []).length})`}>
+        <HighlightEditor value={s.highlight} onChange={(highlight) => patch({ ...s, highlight })} />
+        <TextElementEditor label="Lead paragraph" multiline value={s.lead} onChange={(lead) => patch({ ...s, lead })} />
+      </Group>
+      <Group title={`Buttons (${(s.ctas || []).length})`}>
         <HomeCtaListEditor value={s.ctas} onChange={(ctas) => patch({ ...s, ctas })} defaultVariant="accent" />
-      </Panel>
-      <Panel title={`Tag pills (${(s.tags || []).length})`}>
+      </Group>
+      <Group title={`Tag pills (${(s.tags || []).length})`}>
         <LinkListEditor label="Tags (link optional)" items={normalizeLinkItems(s.tags)} onChange={(tags) => patch({ ...s, tags })} />
-      </Panel>
-      <Panel title={`Background images / videos (${(s.media || []).length})`}>
+      </Group>
+      <Group title={`Background images / videos (${(s.media || []).length})`}>
         <MediaItemsEditor
           label="Slide background"
           items={s.media || []}
@@ -363,8 +366,8 @@ function HeroSlideEditor({ s, patch }: { s: HomeHeroSlide; patch: (next: HomeHer
             placeholder="Empty = hero default (Overlay & glow)"
           />
         </div>
-      </Panel>
-      <Panel title="Outline graphic (SVG)">
+      </Group>
+      <Group title="Outline graphic (SVG)">
         <Toggle label="Show outline graphic" checked={!icon.hidden && Boolean(icon.svg?.trim())} onChange={(v) => setIcon({ hidden: !v })} />
         <div className="admin-form-grid">
           <TextArea
@@ -380,7 +383,7 @@ function HeroSlideEditor({ s, patch }: { s: HomeHeroSlide; patch: (next: HomeHer
           <TextInput label="Opacity" value={icon.opacity} onChange={(opacity) => setIcon({ opacity })} placeholder="Design default" />
           <TextInput label="Width" value={icon.width} onChange={(width) => setIcon({ width })} placeholder="Design default" />
         </div>
-      </Panel>
+      </Group>
     </>
   );
 }
@@ -878,31 +881,32 @@ function HomeWhyEditor({ content: c, onChange }: EditorProps<HomeWhyContent>) {
           </Field>
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={(patch) => set({ cardStyle: { ...cs, ...patch } })}
-          placeholders={{ background: 'Design tint', border: 'Design default', radius: '10px', padding: 'Design default' }}
-        >
-          <ColorInput label="Title hover color" value={cs.hoverTitleColor} onChange={(hoverTitleColor) => set({ cardStyle: { ...cs, hoverTitleColor } })} fallback="" />
-          <Field label="Hover">
-            <Toggle label="Lift on hover" checked={Boolean(cs.hoverLift)} onChange={(hoverLift) => set({ cardStyle: { ...cs, hoverLift } })} />
-          </Field>
-        </CardStyleFields>
-      </Group>
-      <Group title="Animated outline">
-        <div className="admin-form-grid">
-          <Field label="Outline">
-            <Toggle label="Show outline" checked={!ol.hidden} onChange={(on) => setOl({ hidden: !on })} />
-            <Toggle label="Animate the highlight" checked={ol.animate !== false} onChange={(animate) => setOl({ animate })} />
-          </Field>
-          <ColorInput label="Outline color" value={ol.color} onChange={(color) => setOl({ color })} fallback="var(--green)" />
-          <NumberInput label="Loop speed (seconds)" value={ol.speedSeconds} min={1} step={0.5} placeholder="5.5" onChange={(speedSeconds) => setOl({ speedSeconds })} />
-        </div>
-      </Group>
-      <FieldStylesGroup
-        title="Text styles (all cards)"
-        rows={[
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={(patch) => set({ cardStyle: { ...cs, ...patch } })}
+        cardPlaceholders={{ background: 'Design tint', border: 'Design default', radius: '10px', padding: 'Design default' }}
+        cardExtra={
+          <>
+            <ColorInput label="Title hover color" value={cs.hoverTitleColor} onChange={(hoverTitleColor) => set({ cardStyle: { ...cs, hoverTitleColor } })} fallback="" />
+            <Field label="Hover">
+              <Toggle label="Lift on hover" checked={Boolean(cs.hoverLift)} onChange={(hoverLift) => set({ cardStyle: { ...cs, hoverLift } })} />
+            </Field>
+          </>
+        }
+        afterCard={
+          <Group title="Animated outline">
+            <div className="admin-form-grid">
+              <Field label="Outline">
+                <Toggle label="Show outline" checked={!ol.hidden} onChange={(on) => setOl({ hidden: !on })} />
+                <Toggle label="Animate the highlight" checked={ol.animate !== false} onChange={(animate) => setOl({ animate })} />
+              </Field>
+              <ColorInput label="Outline color" value={ol.color} onChange={(color) => setOl({ color })} fallback="var(--green)" />
+              <NumberInput label="Loop speed (seconds)" value={ol.speedSeconds} min={1} step={0.5} placeholder="5.5" onChange={(speedSeconds) => setOl({ speedSeconds })} />
+            </div>
+          </Group>
+        }
+        textTitle="Text styles (all cards)"
+        textFields={[
           { title: 'Index style', value: c.indexStyle, onChange: (indexStyle) => set({ indexStyle }), previewFrom: c, previewKey: 'indexStyle' },
           { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, previewFrom: c, previewKey: 'titleStyle' },
           { title: 'Body style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, previewFrom: c, previewKey: 'bodyStyle' },

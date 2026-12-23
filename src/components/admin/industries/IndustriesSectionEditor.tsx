@@ -3,7 +3,7 @@
 import {
   BgMediaGroup,
   FamilyAccentHeadingGroup,
-  CardStyleFields,
+  FamilyCardLookGroup,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -17,11 +17,9 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
-  FieldStylesGroup,
   TextElementEditor,
   TextInput,
   Toggle,
-  IconStyleFields,
   type EditorProps,
 } from '@/components/admin/section-kit';
 import { LegacyStatsEditor } from '@/components/admin/legacy/LegacySectionEditor';
@@ -128,55 +126,55 @@ function IndustriesHubEditor({ content: c, onChange }: EditorProps<IndustriesHub
           />
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCs}
-          placeholders={{
-            background: '#0F1F3D',
-            border: '1px solid rgba(255,255,255,0.1)',
-            radius: '18px',
-            padding: '1.35rem 1.35rem 1.45rem',
-            shadow: '0 22px 48px -28px rgba(6,17,33,0.55)',
-          }}
-        >
-          <TextInput label="Card height" value={cs.minHeight} onChange={(minHeight) => setCs({ minHeight })} placeholder="280px" />
-          <TextInput label="Card height (phone)" value={cs.minHeightMobile} onChange={(minHeightMobile) => setCs({ minHeightMobile })} placeholder="220px" />
-          <TextInput
-            label="Picture overlay (gradient)"
-            value={cs.overlay}
-            onChange={(overlay) => setCs({ overlay })}
-            placeholder="linear-gradient(180deg, rgba(6,17,33,0.15), rgba(6,17,33,0.92))"
-          />
-          <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="#FF6B1A" />
-          <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 28px 56px -24px rgba(6,17,33,0.65)" />
-        </CardStyleFields>
-      </Group>
-      <Group title="Card text & link">
-        <div className="admin-form-grid">
-          <TextInput label="Link label (all cards)" value={c.linkLabel} onChange={(linkLabel) => set({ linkLabel })} placeholder="View industry page → (empty = hidden)" />
-          <NumberInput
-            label="Description max lines"
-            value={cs.bodyLines}
-            min={0}
-            max={12}
-            step={1}
-            placeholder="3"
-            hint="0 = no limit"
-            onChange={(bodyLines) => setCs({ bodyLines })}
-          />
-          <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="#FFFFFF" />
-        </div>
-        <FieldStylesGroup
-          bare
-          rows={[
-            { title: 'Eyebrow style', value: c.eyebrowStyle, onChange: (eyebrowStyle) => set({ eyebrowStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'eyebrowStyle' },
-            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: 'clamp(1.3rem,2vw,1.55rem)', previewFrom: c, previewKey: 'titleStyle' },
-            { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
-            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.95rem', previewFrom: c, previewKey: 'linkStyle' },
-          ]}
-        />
-      </Group>
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCs}
+        cardPlaceholders={{
+          background: '#0F1F3D',
+          border: '1px solid rgba(255,255,255,0.1)',
+          radius: '18px',
+          padding: '1.35rem 1.35rem 1.45rem',
+          shadow: '0 22px 48px -28px rgba(6,17,33,0.55)',
+        }}
+        cardExtra={
+          <>
+            <TextInput label="Card height" value={cs.minHeight} onChange={(minHeight) => setCs({ minHeight })} placeholder="280px" />
+            <TextInput label="Card height (phone)" value={cs.minHeightMobile} onChange={(minHeightMobile) => setCs({ minHeightMobile })} placeholder="220px" />
+            <TextInput
+              label="Picture overlay (gradient)"
+              value={cs.overlay}
+              onChange={(overlay) => setCs({ overlay })}
+              placeholder="linear-gradient(180deg, rgba(6,17,33,0.15), rgba(6,17,33,0.92))"
+            />
+            <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="#FF6B1A" />
+            <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 28px 56px -24px rgba(6,17,33,0.65)" />
+          </>
+        }
+        textTitle="Card text & link"
+        textTab="content"
+        textLead={
+          <div className="admin-form-grid">
+            <TextInput label="Link label (all cards)" value={c.linkLabel} onChange={(linkLabel) => set({ linkLabel })} placeholder="View industry page → (empty = hidden)" />
+            <NumberInput
+              label="Description max lines"
+              value={cs.bodyLines}
+              min={0}
+              max={12}
+              step={1}
+              placeholder="3"
+              hint="0 = no limit"
+              onChange={(bodyLines) => setCs({ bodyLines })}
+            />
+            <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="#FFFFFF" />
+          </div>
+        }
+        textFields={[
+          { title: 'Eyebrow style', value: c.eyebrowStyle, onChange: (eyebrowStyle) => set({ eyebrowStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'eyebrowStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: 'clamp(1.3rem,2vw,1.55rem)', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.95rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -272,45 +270,42 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
           <TextInput label="Top line height" value={cs.topLineHeight} onChange={(topLineHeight) => setCs({ topLineHeight })} placeholder="3px" />
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCs}
-          placeholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '12px', padding: '1.9rem', shadow: '0 8px 22px -10px rgba(10,22,40,0.14)' }}
-        >
-          <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="#FFFFFF" />
-          <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 22px 44px -12px rgba(10,22,40,0.22)" />
-          <TextInput label="Image / video height" value={cs.mediaHeight} onChange={(mediaHeight) => setCs({ mediaHeight })} placeholder="170px (phone 150px)" />
-          <NumberInput
-            label="Slideshow seconds per item"
-            value={cs.mediaIntervalSeconds}
-            min={2}
-            step={1}
-            placeholder="5"
-            onChange={(mediaIntervalSeconds) => setCs({ mediaIntervalSeconds })}
-          />
-        </CardStyleFields>
-      </Group>
-      <Group title="Icon style">
-        <IconStyleFields
-          value={is}
-          onChange={(next) => setIs(next)}
-          placeholders={{ box: '48px', size: '22px', radius: '50%', background: '#E0FAFF', color: c.accent || '#00D4FF' }}
-        />
-      </Group>
-      <Group title="Card text & link">
-        <div className="admin-form-grid">
-          <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback={c.accent || '#00D4FF'} />
-        </div>
-        <FieldStylesGroup
-          bare
-          rows={[
-            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.04rem', previewFrom: c, previewKey: 'titleStyle' },
-            { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'bodyStyle' },
-            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: c, previewKey: 'linkStyle' },
-          ]}
-        />
-      </Group>
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCs}
+        cardPlaceholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '12px', padding: '1.9rem', shadow: '0 8px 22px -10px rgba(10,22,40,0.14)' }}
+        cardExtra={
+          <>
+            <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="#FFFFFF" />
+            <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 22px 44px -12px rgba(10,22,40,0.22)" />
+            <TextInput label="Image / video height" value={cs.mediaHeight} onChange={(mediaHeight) => setCs({ mediaHeight })} placeholder="170px (phone 150px)" />
+            <NumberInput
+              label="Slideshow seconds per item"
+              value={cs.mediaIntervalSeconds}
+              min={2}
+              step={1}
+              placeholder="5"
+              onChange={(mediaIntervalSeconds) => setCs({ mediaIntervalSeconds })}
+            />
+          </>
+        }
+        iconTitle="Icon style"
+        icon={is}
+        onIcon={(next) => setIs(next)}
+        iconPlaceholders={{ box: '48px', size: '22px', radius: '50%', background: '#E0FAFF', color: c.accent || '#00D4FF' }}
+        textTitle="Card text & link"
+        textTab="content"
+        textLead={
+          <div className="admin-form-grid">
+            <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback={c.accent || '#00D4FF'} />
+          </div>
+        }
+        textFields={[
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.04rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
     </>
   );
 }

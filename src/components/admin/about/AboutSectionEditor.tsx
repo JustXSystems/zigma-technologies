@@ -12,6 +12,7 @@ import {
   FamilyHeroLayoutGroup,
   FamilyPageHeroCopyGroups,
   FamilyPillsGroup,
+  FamilyParagraphsStyleGroup,
   FamilySectionHeaderGroup,
   Group,
   IconEditor,
@@ -219,12 +220,22 @@ function StoryEditor({ content: c, onChange }: EditorProps<StoryContent>) {
   const set = <K extends keyof StoryContent>(k: K, v: StoryContent[K]) => onChange({ ...c, [k]: v });
   return (
     <>
-      <Group title="Text content" description="Eyebrow, heading, paragraphs" open>
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(v) => set('eyebrow', v)} />
-        <TextElementEditor label="Heading" headingTag siteRole="section" multiline value={c.title} onChange={(v) => set('title', v)} />
-        <ParagraphsEditor value={c.paragraphs} onChange={(v) => set('paragraphs', v)} />
-        <StyleEditor title="Style for all paragraphs" value={c.paragraphStyle} onChange={(v) => set('paragraphStyle', v)} allowHide={false} previewFrom={c} previewKey="paragraphStyle" />
-      </Group>
+      <FamilyParagraphsStyleGroup
+        title="Text content"
+        description="Eyebrow, heading, paragraphs"
+        lead={
+          <>
+            <TextElementEditor label="Eyebrow" eyebrow siteScale="lg" value={c.eyebrow} onChange={(v) => set('eyebrow', v)} />
+            <TextElementEditor label="Heading" headingTag siteRole="section" multiline value={c.title} onChange={(v) => set('title', v)} />
+          </>
+        }
+        paragraphs={c.paragraphs}
+        onParagraphs={(v) => set('paragraphs', v)}
+        styleTitle="Style for all paragraphs"
+        paragraphStyle={c.paragraphStyle}
+        onParagraphStyle={(v) => set('paragraphStyle', v)}
+        previewFrom={c}
+      />
       <Group title="Image">
         <ImageEditor value={c.image} onChange={(v) => set('image', v)} />
       </Group>

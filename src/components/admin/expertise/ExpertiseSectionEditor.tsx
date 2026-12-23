@@ -287,28 +287,30 @@ function SlideEditor({ slide: s, patch }: { slide: ExpertiseHeroSlide; patch: (n
   const set = (p: Partial<ExpertiseHeroSlide>) => patch({ ...s, ...p });
   return (
     <>
-      <ShowToggle hidden={s.hidden} onChange={(hidden) => set({ hidden })} label="Show this slide" />
-      <EyebrowFields value={s.eyebrow} onChange={(eyebrow) => set({ eyebrow })} label="Eyebrow / tag" />
-      <TextElementEditor
-        label="Headline (wrap accent words in <em>…</em>)"
-        multiline
-        headingTag
-        hint="First slide renders as the page H1, the others as H2 unless you pick a tag"
-        value={s.title}
-        onChange={(title) => set({ title: title as TextEl })}
-      />
-      <TextElementEditor
-        label="Tagline (display font with accent bar)"
-        multiline
-        value={s.lead}
-        onChange={(lead) => set({ lead: lead as TextEl })}
-      />
-      <TextElementEditor
-        label="Paragraph"
-        multiline
-        value={s.sub}
-        onChange={(sub) => set({ sub: sub as TextEl })}
-      />
+      <Group title="Slide copy">
+        <ShowToggle hidden={s.hidden} onChange={(hidden) => set({ hidden })} label="Show this slide" />
+        <EyebrowFields value={s.eyebrow} onChange={(eyebrow) => set({ eyebrow })} label="Eyebrow / tag" />
+        <TextElementEditor
+          label="Headline (wrap accent words in <em>…</em>)"
+          multiline
+          headingTag
+          hint="First slide renders as the page H1, the others as H2 unless you pick a tag"
+          value={s.title}
+          onChange={(title) => set({ title: title as TextEl })}
+        />
+        <TextElementEditor
+          label="Tagline (display font with accent bar)"
+          multiline
+          value={s.lead}
+          onChange={(lead) => set({ lead: lead as TextEl })}
+        />
+        <TextElementEditor
+          label="Paragraph"
+          multiline
+          value={s.sub}
+          onChange={(sub) => set({ sub: sub as TextEl })}
+        />
+      </Group>
       <ProductCtaListGroup title="Slide buttons" open={false} href="#contact" variant="ghost" value={s.buttons} onChange={(buttons) => set({ buttons })} />
       <Group title="Slide chips">
         <LabelListEditor label="" value={s.chips} onChange={(chips) => set({ chips })} addLabel="Add chip" />

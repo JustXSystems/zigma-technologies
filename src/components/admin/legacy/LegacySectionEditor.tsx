@@ -20,18 +20,18 @@ import {
   FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
   FamilyPillsGroup,
+  FamilyCardLookGroup,
+  FamilyParagraphsStyleGroup,
   FamilySectionCopyGroups,
   Field,
   Group,
   IconEditor,
-  IconStyleFields,
   ImageEditor,
   LinkListEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
   NumberInput,
-  ParagraphsEditor,
   SectionBoxGroup,
   SelectInput,
   FieldStylesGroup,
@@ -546,10 +546,14 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
         onTitle={(title) => set({ title })}
         onHighlight={(highlight) => set({ highlight })}
       />
-      <Group title="Paragraphs">
-        <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
-        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="paragraphStyle" />
-      </Group>
+      <FamilyParagraphsStyleGroup
+        paragraphs={c.paragraphs}
+        onParagraphs={(paragraphs) => set({ paragraphs })}
+        paragraphStyle={c.paragraphStyle}
+        onParagraphStyle={(paragraphStyle) => set({ paragraphStyle })}
+        fontSizePlaceholder="1.04rem"
+        previewFrom={c}
+      />
       <Group title="What we keep (points)">
         <Toggle label="Show points" checked={!k.hidden} onChange={(v) => setKeep({ hidden: !v })} />
         <ListEditor<LegacyKeepItem>
@@ -821,35 +825,32 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
           </Field>
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCard}
-          placeholders={{
-            background: cs.glass === false ? '#FFFFFF' : 'rgba(255,255,255,0.09)',
-            border: cs.glass === false ? '1px solid var(--gray-200)' : '1px solid rgba(255,255,255,0.22)',
-            radius: '16px',
-            padding: '1.7rem 1.5rem',
-          }}
-        >
-          <TextInput label="Top accent border width" value={cs.topBorderWidth} onChange={(topBorderWidth) => setCard({ topBorderWidth })} placeholder="4px" />
-          <Field label="Look">
-            <Toggle label="Frosted glass cards (over the background)" checked={cs.glass !== false} onChange={(glass) => setCard({ glass })} />
-            <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
-          </Field>
-        </CardStyleFields>
-      </Group>
-      <Group title="Icon box style (all cards)" description="Per-card icon settings override these">
-        <IconStyleFields
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ box: '52px', size: '26px', radius: '14px', strokeWidth: '1.8' }}
-        />
-      </Group>
-      <FieldStylesGroup
-        title="Text styles (all cards)"
-        description="Per-card title / text styles override these"
-        rows={[
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCard}
+        cardPlaceholders={{
+          background: cs.glass === false ? '#FFFFFF' : 'rgba(255,255,255,0.09)',
+          border: cs.glass === false ? '1px solid var(--gray-200)' : '1px solid rgba(255,255,255,0.22)',
+          radius: '16px',
+          padding: '1.7rem 1.5rem',
+        }}
+        cardExtra={
+          <>
+            <TextInput label="Top accent border width" value={cs.topBorderWidth} onChange={(topBorderWidth) => setCard({ topBorderWidth })} placeholder="4px" />
+            <Field label="Look">
+              <Toggle label="Frosted glass cards (over the background)" checked={cs.glass !== false} onChange={(glass) => setCard({ glass })} />
+              <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
+            </Field>
+          </>
+        }
+        iconTitle="Icon box style (all cards)"
+        iconDescription="Per-card icon settings override these"
+        icon={is}
+        onIcon={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{ box: '52px', size: '26px', radius: '14px', strokeWidth: '1.8' }}
+        textTitle="Text styles (all cards)"
+        textDescription="Per-card title / text styles override these"
+        textFields={[
           { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.12rem', previewFrom: c, previewKey: 'titleStyle' },
           { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
           { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: c, previewKey: 'linkStyle' },
@@ -920,23 +921,22 @@ function LegacyCapsEditor({ content: c, onChange }: EditorProps<LegacyCapsConten
           </Field>
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCard}
-          placeholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '16px', padding: '1.6rem 1.5rem 1.5rem' }}
-        >
-          <TextInput label="Top bar height" value={cs.barHeight} onChange={(barHeight) => setCard({ barHeight })} placeholder="4px" />
-          <Field label="Hover">
-            <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
-            <Toggle label="Accent bar grows on hover" checked={cs.topBar !== false} onChange={(topBar) => setCard({ topBar })} />
-          </Field>
-        </CardStyleFields>
-      </Group>
-      <FieldStylesGroup
-        title="Text styles (all cards)"
-        description="Per-card title / text styles override these"
-        rows={[
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCard}
+        cardPlaceholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '16px', padding: '1.6rem 1.5rem 1.5rem' }}
+        cardExtra={
+          <>
+            <TextInput label="Top bar height" value={cs.barHeight} onChange={(barHeight) => setCard({ barHeight })} placeholder="4px" />
+            <Field label="Hover">
+              <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
+              <Toggle label="Accent bar grows on hover" checked={cs.topBar !== false} onChange={(topBar) => setCard({ topBar })} />
+            </Field>
+          </>
+        }
+        textTitle="Text styles (all cards)"
+        textDescription="Per-card title / text styles override these"
+        textFields={[
           { title: 'Number style', value: c.numStyle, onChange: (numStyle) => set({ numStyle }), allowHide: false, fontSizePlaceholder: '0.74rem', previewFrom: c, previewKey: 'numStyle' },
           { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.15rem', previewFrom: c, previewKey: 'titleStyle' },
           { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
@@ -991,10 +991,14 @@ function LegacyNextEditor({ content: c, onChange }: EditorProps<LegacyNextConten
         onTitle={(title) => set({ title })}
         onHighlight={(highlight) => set({ highlight })}
       />
-      <Group title="Paragraphs">
-        <ParagraphsEditor value={c.paragraphs} onChange={(paragraphs) => set({ paragraphs })} />
-        <StyleEditor title="Paragraph style (all)" value={c.paragraphStyle} onChange={(paragraphStyle) => set({ paragraphStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="paragraphStyle" />
-      </Group>
+      <FamilyParagraphsStyleGroup
+        paragraphs={c.paragraphs}
+        onParagraphs={(paragraphs) => set({ paragraphs })}
+        paragraphStyle={c.paragraphStyle}
+        onParagraphStyle={(paragraphStyle) => set({ paragraphStyle })}
+        fontSizePlaceholder="1.05rem"
+        previewFrom={c}
+      />
       <ProductButtonsGroup title="Buttons" description="" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>

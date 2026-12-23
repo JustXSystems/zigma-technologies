@@ -8,6 +8,9 @@ import {
   createSectionFamilyEditor,
   ProductButtonsGroup,
   FamilyAccentHeadingGroup,
+  FamilyCardLookGroup,
+  FamilyFormFieldStyleGroup,
+  FamilyFormPanelGroup,
   FamilyBreadcrumbGroup,
   FamilyHeroLayoutGroup,
   FamilyHeroShellGroups,
@@ -367,45 +370,39 @@ export function ContactHelpEditor({
           />
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCs}
-          placeholders={{ ...cardPlaceholders, radius: '10px', padding: '1.9rem' }}
-        />
-      </Group>
-      <Group title="Variant colors" description="Green and emergency card tints">
-        <div className="admin-form-grid">
-          <ColorInput label="Green background" value={v.greenBackground} onChange={(greenBackground) => setV({ greenBackground })} fallback="#EAF7EF" />
-          <TextInput label="Green border" value={v.greenBorder} onChange={(greenBorder) => setV({ greenBorder })} placeholder="1px solid rgba(46,160,101,0.15)" />
-          <ColorInput label="Emergency background" value={v.emergencyBackground} onChange={(emergencyBackground) => setV({ emergencyBackground })} fallback="#FFF7F2" />
-          <TextInput label="Emergency border" value={v.emergencyBorder} onChange={(emergencyBorder) => setV({ emergencyBorder })} placeholder="1px solid rgba(255,107,26,0.25)" />
-          <ColorInput
-            label="Emergency icon background"
-            value={v.emergencyIconBackground}
-            onChange={(emergencyIconBackground) => setV({ emergencyIconBackground })}
-            fallback="var(--orange)"
-          />
-          <ColorInput label="Emergency icon color" value={v.emergencyIconColor} onChange={(emergencyIconColor) => setV({ emergencyIconColor })} fallback="#FFFFFF" />
-        </div>
-      </Group>
-      <Group title="Icon style">
-        <IconStyleFields
-          value={c.iconStyle}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ box: '46px', size: '24px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
-        />
-      </Group>
-      <FieldStylesGroup
-        title="Card text style"
-        rows={[
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCs}
+        cardPlaceholders={{ ...cardPlaceholders, radius: '10px', padding: '1.9rem' }}
+        afterCard={
+          <Group title="Variant colors" description="Green and emergency card tints">
+            <div className="admin-form-grid">
+              <ColorInput label="Green background" value={v.greenBackground} onChange={(greenBackground) => setV({ greenBackground })} fallback="#EAF7EF" />
+              <TextInput label="Green border" value={v.greenBorder} onChange={(greenBorder) => setV({ greenBorder })} placeholder="1px solid rgba(46,160,101,0.15)" />
+              <ColorInput label="Emergency background" value={v.emergencyBackground} onChange={(emergencyBackground) => setV({ emergencyBackground })} fallback="#FFF7F2" />
+              <TextInput label="Emergency border" value={v.emergencyBorder} onChange={(emergencyBorder) => setV({ emergencyBorder })} placeholder="1px solid rgba(255,107,26,0.25)" />
+              <ColorInput
+                label="Emergency icon background"
+                value={v.emergencyIconBackground}
+                onChange={(emergencyIconBackground) => setV({ emergencyIconBackground })}
+                fallback="var(--orange)"
+              />
+              <ColorInput label="Emergency icon color" value={v.emergencyIconColor} onChange={(emergencyIconColor) => setV({ emergencyIconColor })} fallback="#FFFFFF" />
+            </div>
+          </Group>
+        }
+        iconTitle="Icon style"
+        icon={c.iconStyle}
+        onIcon={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{ box: '46px', size: '24px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
+        textTitle="Card text style"
+        textFields={[
           { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.12rem', previewFrom: c, previewKey: 'titleStyle' },
           { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.98rem', previewFrom: c, previewKey: 'bodyStyle' },
           { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
         ]}
-      >
-        <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
-      </FieldStylesGroup>
+        textChildren={<ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />}
+      />
     </>
   );
 }
@@ -628,12 +625,6 @@ const SIDE_POSITION_OPTIONS = [
   { value: 'none', label: 'Hidden (form only)' },
 ] as const;
 
-const BUTTON_VARIANT_OPTIONS = [
-  { value: 'primary', label: 'Primary (orange)' },
-  { value: 'ghost', label: 'Ghost (light outline)' },
-  { value: 'ghost-dark', label: 'Ghost dark (dark outline)' },
-] as const;
-
 function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormContent>) {
   const set = (patch: Partial<ContactFormContent>) => onChange({ ...c, ...patch });
   const layout = c.layout || { sidePosition: 'right' };
@@ -650,61 +641,15 @@ function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormCont
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro above the form" value={c.header} onChange={(header) => set({ header })} />
-      <Group title="Form panel" open description="Form fields and Subject options are managed in Admin → Forms → enquiry">
-        <TextElementEditor label="Form title" headingTag value={f.title} onChange={(title) => setForm({ title })} />
-        <TextElementEditor label="Intro" multiline value={f.intro} onChange={(intro) => setForm({ intro })} />
-        <div className="admin-form-grid">
-          <TextInput label="Submit button label" value={f.submitLabel} onChange={(submitLabel) => setForm({ submitLabel })} placeholder="Submit Request →" />
-          <TextInput label="Sending label" value={f.submittingLabel} onChange={(submittingLabel) => setForm({ submittingLabel })} placeholder="Sending…" />
-          <SelectInput
-            label="Button style"
-            value={f.buttonVariant || 'primary'}
-            options={BUTTON_VARIANT_OPTIONS}
-            onChange={(buttonVariant) => setForm({ buttonVariant })}
-          />
-          <SelectInput
-            label="Short fields per row"
-            value={String(f.fieldColumns === 1 ? 1 : 2) as '1' | '2'}
-            options={[
-              { value: '2', label: 'Two (desktop)' },
-              { value: '1', label: 'One' },
-            ]}
-            onChange={(v) => setForm({ fieldColumns: v === '1' ? 1 : 2 })}
-          />
-          <Field label="Button">
-            <Toggle label="Full-width button" checked={f.buttonFullWidth !== false} onChange={(buttonFullWidth) => setForm({ buttonFullWidth })} />
-          </Field>
-          <TextInput
-            label="After submit, open"
-            value={f.redirectUrl}
-            onChange={(redirectUrl) => setForm({ redirectUrl })}
-            placeholder="Empty = show the success message below"
-            hint="Default /thank-you?intent=enquiry"
-          />
-        </div>
-        <StyleEditor title="Button style" value={f.buttonStyle} onChange={(buttonStyle) => setForm({ buttonStyle })} allowHide={false} previewFrom={f} previewKey="submitLabel" previewText={f.submitLabel} />
-        <TextElementEditor label="Privacy note" multiline value={f.privacyNote} onChange={(privacyNote) => setForm({ privacyNote })} />
-        <TextElementEditor label="Success title" value={f.successTitle} onChange={(successTitle) => setForm({ successTitle })} />
-        <TextElementEditor label="Success message" multiline value={f.successBody} onChange={(successBody) => setForm({ successBody })} />
-        <div className="admin-form-grid">
-          <TextInput label="Form panel background" value={f.background} onChange={(background) => setForm({ background })} placeholder="#FFFFFF" />
-          <TextInput label="Form panel padding" value={f.padding} onChange={(padding) => setForm({ padding })} placeholder="3.2rem" />
-          <TextInput label="Form panel border" value={f.border} onChange={(border) => setForm({ border })} placeholder="1px solid var(--gray-200)" />
-        </div>
-      </Group>
-      <Group title="Field style">
-        <div className="admin-form-grid">
-          <TextInput label="Input background" value={fc.inputBackground} onChange={(inputBackground) => setFields({ inputBackground })} placeholder="#FFFFFF" />
-          <TextInput label="Input border" value={fc.inputBorder} onChange={(inputBorder) => setFields({ inputBorder })} placeholder="1.5px solid var(--gray-200)" />
-          <ColorInput label="Input text color" value={fc.inputColor} onChange={(inputColor) => setFields({ inputColor })} fallback="var(--graphite-800)" />
-          <ColorInput label="Focus color" value={fc.focusColor} onChange={(focusColor) => setFields({ focusColor })} fallback="var(--orange)" />
-          <TextInput label="Input radius" value={fc.inputRadius} onChange={(inputRadius) => setFields({ inputRadius })} placeholder="6px" />
-          <TextInput label="Input padding" value={fc.inputPadding} onChange={(inputPadding) => setFields({ inputPadding })} placeholder="0.75rem 0.9rem" />
-          <TextInput label="Input font size" value={fc.inputFontSize} onChange={(inputFontSize) => setFields({ inputFontSize })} placeholder="0.92rem (16px min on phones)" />
-          <TextInput label="Gap between fields" value={fc.rowGap} onChange={(rowGap) => setFields({ rowGap })} placeholder="1.1rem" />
-        </div>
-        <StyleEditor title="Field label style" value={fc.labelStyle} onChange={(labelStyle) => setFields({ labelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={fc} previewKey="labelStyle" />
-      </Group>
+      <FamilyFormPanelGroup
+        description="Form fields and Subject options are managed in Admin → Forms → enquiry"
+        form={f}
+        onForm={setForm}
+        submitPlaceholder="Submit Request →"
+        submittingPlaceholder="Sending…"
+        redirectHint="Default /thank-you?intent=enquiry"
+      />
+      <FamilyFormFieldStyleGroup fields={fc} onFields={setFields} labelPreviewFrom={fc} />
       <Group title="Layout">
         <div className="admin-form-grid">
           <SelectInput

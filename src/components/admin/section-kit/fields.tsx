@@ -195,6 +195,7 @@ export type FieldStyleRow = {
 export function FieldStylesGroup({
   title = 'Text styles',
   description,
+  lead,
   rows,
   children,
   tab = 'style',
@@ -202,6 +203,7 @@ export function FieldStylesGroup({
 }: {
   title?: string;
   description?: string;
+  lead?: ReactNode;
   rows: FieldStyleRow[];
   children?: ReactNode;
   tab?: SheetTabId;
@@ -223,6 +225,7 @@ export function FieldStylesGroup({
   if (bare) {
     return (
       <>
+        {lead}
         {editors}
         {children}
       </>
@@ -230,6 +233,7 @@ export function FieldStylesGroup({
   }
   return (
     <Group title={title} description={description} tab={tab}>
+      {lead}
       {editors}
       {children}
     </Group>

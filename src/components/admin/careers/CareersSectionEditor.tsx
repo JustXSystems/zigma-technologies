@@ -3,6 +3,9 @@
 import {
   AlignButtons,
   FamilyAccentHeadingGroup,
+  FamilyCardLookGroup,
+  FamilyFormFieldStyleGroup,
+  FamilyFormPanelGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
@@ -193,38 +196,35 @@ function CareersWhyEditor({ content: c, onChange }: EditorProps<CareersWhyConten
           />
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCs}
-          placeholders={{ background: 'Card tint', border: 'none', radius: '10px', padding: '2.6rem 2.2rem', shadow: '0 6px 18px -8px rgba(10,22,40,0.18)' }}
-        />
-      </Group>
-      <Group title="Card icon style">
-        <IconStyleFields
-          value={c.iconStyle}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ box: '44px', size: '22px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
-        />
-      </Group>
-      <Group title="Card text style" tab="style">
-        <FieldStylesGroup
-          bare
-          rows={[
-            { title: 'Number style', value: c.indexStyle, onChange: (indexStyle) => set({ indexStyle }), allowHide: false, fontSizePlaceholder: '1.5rem', previewFrom: c, previewKey: 'indexStyle' },
-            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.28rem', previewFrom: c, previewKey: 'titleStyle' },
-          ]}
-        />
-        <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback="var(--green-dim)" />
-        <FieldStylesGroup
-          bare
-          rows={[
-            { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
-            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
-          ]}
-        />
-        <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
-      </Group>
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCs}
+        cardPlaceholders={{ background: 'Card tint', border: 'none', radius: '10px', padding: '2.6rem 2.2rem', shadow: '0 6px 18px -8px rgba(10,22,40,0.18)' }}
+        iconTitle="Card icon style"
+        icon={c.iconStyle}
+        onIcon={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{ box: '44px', size: '22px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
+        textChildren={
+          <Group title="Card text style" tab="style">
+            <FieldStylesGroup
+              bare
+              rows={[
+                { title: 'Number style', value: c.indexStyle, onChange: (indexStyle) => set({ indexStyle }), allowHide: false, fontSizePlaceholder: '1.5rem', previewFrom: c, previewKey: 'indexStyle' },
+                { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.28rem', previewFrom: c, previewKey: 'titleStyle' },
+              ]}
+            />
+            <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback="var(--green-dim)" />
+            <FieldStylesGroup
+              bare
+              rows={[
+                { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
+                { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
+              ]}
+            />
+            <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
+          </Group>
+        }
+      />
     </>
   );
 }
@@ -523,43 +523,15 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro above the form" value={c.header} onChange={(header) => set({ header })} />
-      <Group title="Form panel" open description="Applications arrive in Admin → Enquiries with the résumé attached">
-        <TextElementEditor label="Form title" headingTag value={f.title} onChange={(title) => setForm({ title })} />
-        <TextElementEditor label="Intro" multiline value={f.intro} onChange={(intro) => setForm({ intro })} />
-        <div className="admin-form-grid">
-          <TextInput label="Submit button label" value={f.submitLabel} onChange={(submitLabel) => setForm({ submitLabel })} placeholder="Submit Application →" />
-          <TextInput label="Sending label" value={f.submittingLabel} onChange={(submittingLabel) => setForm({ submittingLabel })} placeholder="Submitting…" />
-          <SelectInput label="Button style" value={f.buttonVariant || 'primary'} options={BUTTON_VARIANT_OPTIONS} onChange={(buttonVariant) => setForm({ buttonVariant })} />
-          <SelectInput
-            label="Short fields per row"
-            value={String(f.fieldColumns === 1 ? 1 : 2) as '1' | '2'}
-            options={[
-              { value: '2', label: 'Two (desktop)' },
-              { value: '1', label: 'One' },
-            ]}
-            onChange={(v) => setForm({ fieldColumns: v === '1' ? 1 : 2 })}
-          />
-          <Field label="Button">
-            <Toggle label="Full-width button" checked={f.buttonFullWidth !== false} onChange={(buttonFullWidth) => setForm({ buttonFullWidth })} />
-          </Field>
-          <TextInput
-            label="After submit, open"
-            value={f.redirectUrl}
-            onChange={(redirectUrl) => setForm({ redirectUrl })}
-            placeholder="Empty = show the success message below"
-            hint="e.g. /thank-you?intent=careers"
-          />
-        </div>
-        <StyleEditor title="Button text & colors" value={f.buttonStyle} onChange={(buttonStyle) => setForm({ buttonStyle })} allowHide={false} previewFrom={f} previewKey="submitLabel" previewText={f.submitLabel} />
-        <TextElementEditor label="Privacy note" multiline value={f.privacyNote} onChange={(privacyNote) => setForm({ privacyNote })} />
-        <TextElementEditor label="Success title" value={f.successTitle} onChange={(successTitle) => setForm({ successTitle })} />
-        <TextElementEditor label="Success message" multiline value={f.successBody} onChange={(successBody) => setForm({ successBody })} />
-        <div className="admin-form-grid">
-          <TextInput label="Form panel background" value={f.background} onChange={(background) => setForm({ background })} placeholder="#FFFFFF" />
-          <TextInput label="Form panel padding" value={f.padding} onChange={(padding) => setForm({ padding })} placeholder="3.2rem" />
-          <TextInput label="Form panel border" value={f.border} onChange={(border) => setForm({ border })} placeholder="1px solid var(--gray-200)" />
-        </div>
-      </Group>
+      <FamilyFormPanelGroup
+        description="Applications arrive in Admin → Enquiries with the résumé attached"
+        form={f}
+        onForm={setForm}
+        submitPlaceholder="Submit Application →"
+        submittingPlaceholder="Submitting…"
+        buttonStyleTitle="Button text & colors"
+        redirectHint="e.g. /thank-you?intent=careers"
+      />
       <Group title="Form field labels" description="Name, email, phone, role and résumé are always required (checked by the server); experience and message are optional">
         <FieldTextEditor title="Full name" value={L.name} onChange={(v) => setL('name', v)} />
         <FieldTextEditor title="Email" value={L.email} onChange={(v) => setL('email', v)} />
@@ -579,19 +551,12 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
           hint="Apply buttons with a role that isn't listed add it automatically for that visitor."
         />
       </Group>
-      <Group title="Field style">
-        <div className="admin-form-grid">
-          <TextInput label="Input background" value={fc.inputBackground} onChange={(inputBackground) => setFields({ inputBackground })} placeholder="#FFFFFF" />
-          <TextInput label="Input border" value={fc.inputBorder} onChange={(inputBorder) => setFields({ inputBorder })} placeholder="1.5px solid var(--gray-200)" />
-          <ColorInput label="Input text color" value={fc.inputColor} onChange={(inputColor) => setFields({ inputColor })} fallback="var(--graphite-800)" />
-          <ColorInput label="Focus color" value={fc.focusColor} onChange={(focusColor) => setFields({ focusColor })} fallback="var(--orange)" />
-          <TextInput label="Input radius" value={fc.inputRadius} onChange={(inputRadius) => setFields({ inputRadius })} placeholder="6px" />
-          <TextInput label="Input padding" value={fc.inputPadding} onChange={(inputPadding) => setFields({ inputPadding })} placeholder="0.75rem 0.9rem" />
-          <TextInput label="Input font size" value={fc.inputFontSize} onChange={(inputFontSize) => setFields({ inputFontSize })} placeholder="0.92rem (16px min on phones)" />
-          <TextInput label="Gap between fields" value={fc.rowGap} onChange={(rowGap) => setFields({ rowGap })} placeholder="1.1rem" />
-        </div>
-        <StyleEditor title="Field label style" value={fc.labelStyle} onChange={(labelStyle) => setFields({ labelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={c} previewKey="labelStyle" previewText={L.name?.label} />
-      </Group>
+      <FamilyFormFieldStyleGroup
+        fields={fc}
+        onFields={setFields}
+        labelPreviewFrom={c}
+        labelPreviewText={L.name?.label}
+      />
       <Group title="Layout">
         <div className="admin-form-grid">
           <SelectInput label="Side panel position" value={layout.sidePosition || 'right'} options={SIDE_POSITION_OPTIONS} onChange={(sidePosition) => setLayout({ sidePosition })} />

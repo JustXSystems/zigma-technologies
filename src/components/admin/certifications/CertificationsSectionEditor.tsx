@@ -3,8 +3,8 @@
 import {
   AlignButtons,
   FamilyAccentHeadingGroup,
+  FamilyCardLookGroup,
   BgMediaGroup,
-  CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -19,7 +19,6 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
-  FieldStylesGroup,
   TextElementEditor,
   TextInput,
   Toggle,
@@ -166,36 +165,38 @@ function CertsGalleryEditor({ content: c, onChange }: EditorProps<CertsGalleryCo
         </div>
         <TextElementEditor label="Hint under clickable cards" value={c.hint} onChange={(hint) => set({ hint })} hint="Empty = hidden" />
       </Group>
-      <Group title="Certificate card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCs}
-          placeholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '12px', padding: '0.7rem', shadow: '0 8px 22px rgba(10,22,40,0.08)' }}
-        >
-          <TextInput label="Card width (marquee)" value={cs.width} onChange={(width) => setCs({ width })} placeholder="230px" />
-          <TextInput label="Card width (phone)" value={cs.widthMobile} onChange={(widthMobile) => setCs({ widthMobile })} placeholder="190px" />
-          <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="var(--orange)" />
-          <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 16px 32px rgba(10,22,40,0.16)" />
-          <Field label="Hover">
-            <Toggle label="Lift card on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCs({ hoverLift })} />
-            <Toggle label="Zoom picture on hover" checked={cs.zoomOnHover !== false} onChange={(zoomOnHover) => setCs({ zoomOnHover })} />
-          </Field>
-        </CardStyleFields>
-      </Group>
-      <Group title="Certificate picture box">
-        <div className="admin-form-grid">
-          <TextInput label="Height" value={cs.imageHeight} onChange={(imageHeight) => setCs({ imageHeight })} placeholder="190px" />
-          <TextInput label="Height (phone)" value={cs.imageHeightMobile} onChange={(imageHeightMobile) => setCs({ imageHeightMobile })} placeholder="150px" />
-          <SelectInput label="Picture fit" value={cs.imageFit || 'contain'} options={FIT_OPTIONS} onChange={(imageFit) => setCs({ imageFit })} />
-          <ColorInput label="Box background" value={cs.imageBackground} onChange={(imageBackground) => setCs({ imageBackground })} fallback="#FFFFFF" />
-          <TextInput label="Box border" value={cs.imageBorder} onChange={(imageBorder) => setCs({ imageBorder })} placeholder="1px solid var(--gray-200)" />
-          <TextInput label="Box padding" value={cs.imagePadding} onChange={(imagePadding) => setCs({ imagePadding })} placeholder="0.4rem" />
-          <TextInput label="Box radius" value={cs.imageRadius} onChange={(imageRadius) => setCs({ imageRadius })} placeholder="6px" />
-        </div>
-      </Group>
-      <FieldStylesGroup
-        title="Certificate text"
-        rows={[
+      <FamilyCardLookGroup
+        cardTitle="Certificate card style"
+        card={cs}
+        onCard={setCs}
+        cardPlaceholders={{ background: '#FFFFFF', border: '1px solid var(--gray-200)', radius: '12px', padding: '0.7rem', shadow: '0 8px 22px rgba(10,22,40,0.08)' }}
+        cardExtra={
+          <>
+            <TextInput label="Card width (marquee)" value={cs.width} onChange={(width) => setCs({ width })} placeholder="230px" />
+            <TextInput label="Card width (phone)" value={cs.widthMobile} onChange={(widthMobile) => setCs({ widthMobile })} placeholder="190px" />
+            <ColorInput label="Hover border color" value={cs.hoverBorderColor} onChange={(hoverBorderColor) => setCs({ hoverBorderColor })} fallback="var(--orange)" />
+            <TextInput label="Hover shadow" value={cs.hoverShadow} onChange={(hoverShadow) => setCs({ hoverShadow })} placeholder="0 16px 32px rgba(10,22,40,0.16)" />
+            <Field label="Hover">
+              <Toggle label="Lift card on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCs({ hoverLift })} />
+              <Toggle label="Zoom picture on hover" checked={cs.zoomOnHover !== false} onChange={(zoomOnHover) => setCs({ zoomOnHover })} />
+            </Field>
+          </>
+        }
+        afterCard={
+          <Group title="Certificate picture box">
+            <div className="admin-form-grid">
+              <TextInput label="Height" value={cs.imageHeight} onChange={(imageHeight) => setCs({ imageHeight })} placeholder="190px" />
+              <TextInput label="Height (phone)" value={cs.imageHeightMobile} onChange={(imageHeightMobile) => setCs({ imageHeightMobile })} placeholder="150px" />
+              <SelectInput label="Picture fit" value={cs.imageFit || 'contain'} options={FIT_OPTIONS} onChange={(imageFit) => setCs({ imageFit })} />
+              <ColorInput label="Box background" value={cs.imageBackground} onChange={(imageBackground) => setCs({ imageBackground })} fallback="#FFFFFF" />
+              <TextInput label="Box border" value={cs.imageBorder} onChange={(imageBorder) => setCs({ imageBorder })} placeholder="1px solid var(--gray-200)" />
+              <TextInput label="Box padding" value={cs.imagePadding} onChange={(imagePadding) => setCs({ imagePadding })} placeholder="0.4rem" />
+              <TextInput label="Box radius" value={cs.imageRadius} onChange={(imageRadius) => setCs({ imageRadius })} placeholder="6px" />
+            </div>
+          </Group>
+        }
+        textTitle="Certificate text"
+        textFields={[
           { title: 'Name style', value: c.nameStyle, onChange: (nameStyle) => set({ nameStyle }), allowHide: false, fontSizePlaceholder: '0.66rem', previewFrom: c, previewKey: 'nameStyle' },
           { title: 'Issuer / detail style', value: c.metaStyle, onChange: (metaStyle) => set({ metaStyle }), allowHide: false, fontSizePlaceholder: '0.72rem', previewFrom: c, previewKey: 'metaStyle' },
         ]}
