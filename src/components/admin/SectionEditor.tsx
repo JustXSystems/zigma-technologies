@@ -478,6 +478,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
         role="dialog"
         aria-modal="true"
         aria-labelledby="section-editor-title"
+        noValidate
         onClick={(e) => e.stopPropagation()}
         onSubmit={save}
       >

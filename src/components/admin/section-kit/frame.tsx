@@ -40,7 +40,7 @@ export type SectionFamilyEditorProps<T extends string> = {
 
 /**
  * Builds the editor for one family of section types (Home, About, Contact…): site typography
- * defaults, theme color suggestions and Expand / Collapse all are shared; each type maps to its form.
+ * defaults, theme color suggestions and Windows-style tabs with left nav are shared; each type maps to its form.
  */
 export function createSectionFamilyEditor<T extends string>({
   withDefaults,

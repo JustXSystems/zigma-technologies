@@ -53,7 +53,7 @@ export const GUIDE_MODULE_DETAILS: GuideModuleDetail[] = [
       'List pages → Edit sections. The page header shows status (Publish / Unpublish) and the live address',
       'Sections are listed top to bottom as on the page: click one to edit, ↑↓ to move, Shown/Hidden to toggle, Duplicate (copy lands below, hidden) or Delete',
       'Add a section: the picker is grouped by page (groups already used on this page first); the new section opens in the editor',
-      'Section editor: grouped fields with Expand all / Collapse all; Advanced (internal name, #anchor, CSS class, scoped CSS) is at the bottom; Edit as JSON for power users. Closing with unsaved changes asks first',
+      'Section editor: Windows-style tabs with a left nav for each template page, including nested templates; Advanced (internal name, #anchor, CSS class, scoped CSS) is at the bottom; Edit as JSON for power users. Closing with unsaved changes asks first',
       'Page details & SEO (title, slug, meta) and the Danger zone (clear sections, delete page) are below the section list',
       'Preview → signed URL (?preview=1&token=…) valid 12 hours',
       'Set status Published when ready; draft pages stay hidden on public site',

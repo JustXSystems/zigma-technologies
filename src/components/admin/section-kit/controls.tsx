@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import EditStyleButton from '@/components/admin/edit-style/EditStyleButton';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
+import { GroupProvider } from './groups';
 import {
   ColorInput,
   Field,
@@ -97,7 +98,11 @@ export function Panel({
         </button>
         {actions ? <div className="az-admin-panel-actions">{actions}</div> : null}
       </div>
-      {open ? <div className="az-admin-panel-body">{children}</div> : null}
+      {open ? (
+        <div className="az-admin-panel-body">
+          <GroupProvider>{children}</GroupProvider>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -606,7 +611,7 @@ export function NumberInput({
   placeholder?: string;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | 'any';
   hint?: string;
 }) {
   return (
@@ -616,7 +621,7 @@ export function NumberInput({
         type="number"
         min={min}
         max={max}
-        step={step}
+        step={step ?? 'any'}
         value={value ?? ''}
         placeholder={placeholder}
         onChange={(e) => {
