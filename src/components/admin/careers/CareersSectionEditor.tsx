@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   AlignButtons,
+  FamilyAccentHeadingGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
@@ -98,9 +98,7 @@ function CareersWhyEditor({ content: c, onChange }: EditorProps<CareersWhyConten
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Reason cards" open>
         <ListEditor<CareersWhyCard>
           label="Cards"
@@ -236,9 +234,7 @@ function CareersJobsEditor({ content: c, onChange }: EditorProps<CareersJobsCont
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro" value={c.header} onChange={(header) => set({ header })} />
       <Group
         title="Job openings"
         open
@@ -333,9 +329,7 @@ function CareersInternshipEditor({ content: c, onChange }: EditorProps<CareersIn
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Text column heading" description="Eyebrow, heading (H2 by default), highlight and description">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Text column heading" description="Eyebrow, heading (H2 by default), highlight and description" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Text column images / videos">
         <MediaItemsEditor
           label="Media under the text"
@@ -503,9 +497,7 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro above the form">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro above the form" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Form panel" open description="Applications arrive in Admin → Enquiries with the résumé attached">
         <TextElementEditor label="Form title" headingTag value={f.title} onChange={(title) => setForm({ title })} />
         <TextElementEditor label="Intro" multiline value={f.intro} onChange={(intro) => setForm({ intro })} />

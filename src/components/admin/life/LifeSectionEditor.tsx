@@ -3,19 +3,22 @@
 import {
   AccentBarFields,
   AlignButtons,
-  HeroChromeFields,
-  HeroChromeGroup,
-  BgMediaGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
   ProductButtonsGroup,
   FamilyBreadcrumbGroup,
+  FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
+  FamilyCountStatsStyleGroup,
   FamilyCtaLayoutGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   FamilySectionCopyGroups,
+  FamilySectionHeaderGroup,
   Field,
   Group,
   IconEditor,
@@ -25,9 +28,7 @@ import {
   MediaItemsEditor,
   NapHint,
   NumberInput,
-  PillsEditor,
   SectionBoxGroup,
-  SectionHeaderEditor,
   SelectInput,
   SplitLayoutEditor,
   StyleEditor,
@@ -37,7 +38,6 @@ import {
   Toggle,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import type { ImageEl } from '@/lib/about-sections';
 import {
   LIFE_ALL_ICON_PRESETS,
@@ -74,15 +74,24 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
   const scroll = c.scrollBar || {};
   return (
     <>
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup
-        value={c.background || { items: [] }}
-        onChange={(background) => set({ background })}
-        title="Background slideshow (images / videos)"
-        withIndicators
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
       />
-      <HeroChromeGroup
+      <FamilyHeroLayoutGroup
         description="Hero height, container position, media side, columns, entrance and scroll bar"
+        height={c.heroHeight}
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
+        placementSlots={[
+          { name: 'text', label: 'Text block' },
+          { name: 'media', label: 'Image / video' },
+        ]}
         entrance={Boolean(c.entrance)}
         onEntrance={(entrance) => set({ entrance })}
         scrollBar={scroll}
@@ -90,20 +99,7 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
         after={
           <SplitLayoutEditor value={c.layout} onChange={(layout) => set({ layout })} sideLabel="Media position" media="media" columnsPlaceholder="1.15fr 0.98fr" />
         }
-      >
-        <HeroChromeFields
-          height={c.heroHeight}
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-          placementSlots={[
-            { name: 'text', label: 'Text block' },
-            { name: 'media', label: 'Image / video' },
-          ]}
-        />
-      </HeroChromeGroup>
+      />
       <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} />
       <FamilyPageHeroCopyGroups
         eyebrow={c.eyebrow}
@@ -116,9 +112,7 @@ function LifeHeroEditor({ content: c, onChange }: EditorProps<LifeHeroContent>) 
         onHighlight={(highlight) => set({ highlight })}
         onLead={(lead) => set({ lead })}
       />
-      <Group title="Pills">
-        <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the pills" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>
@@ -195,49 +189,49 @@ function LifeStatsEditor({ content: c, onChange }: EditorProps<LifeStatsContent>
         iconPresets={LIFE_ALL_ICON_PRESETS}
         iconPreviewClassName={ICON_PREVIEW}
       />
-      <Group title="Layout & motion">
-        <div className="admin-form-grid">
-          <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
-          <TextInput label="Gap" value={c.gap} onChange={(gap) => set({ gap })} placeholder="0" />
-          <AlignButtons label="Align" value={c.align} onChange={(align) => set({ align: (align || undefined) as LifeStatsContent['align'] })} />
-          <Field label="Count-up">
-            <Toggle label="Animate numbers" checked={c.animateCount !== false} onChange={(animateCount) => set({ animateCount })} />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.countDurationMs}
-            min={200}
-            step={100}
-            placeholder="1400"
-            onChange={(countDurationMs) => set({ countDurationMs })}
-          />
-          <Field label="Hover">
-            <Toggle label="Lift on hover" checked={c.hoverLift !== false} onChange={(hoverLift) => set({ hoverLift })} />
-          </Field>
-        </div>
-      </Group>
-      <Group title="Number & label style">
-        <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" />
-        <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.6rem" />
-      </Group>
-      <Group title="Icon style (all stats)" description="Per-stat icon settings override these">
-        <EditControlButton
-          title="Stat icon style"
-          profile="iconStyle"
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{
-            boxSize: '28px',
-            padding: '7px',
-            color: 'var(--cyan)',
-            border: '1px solid rgba(0,212,255,0.25)',
-            radius: '50%',
-            strokeWidth: '1.4',
-            hoverColor: 'var(--orange)',
-          }}
-        />
-      </Group>
+      <FamilyCountStatsLayoutGroup
+        columns={c.columns}
+        onColumns={(columns) => set({ columns })}
+        columnDefaults={{ desktop: 4, tablet: 4, mobile: 2 }}
+        gap={c.gap}
+        onGap={(gap) => set({ gap })}
+        gapPlaceholder="0"
+        align={c.align}
+        onAlign={(align) => set({ align: (align || undefined) as LifeStatsContent['align'] })}
+        animateCount={c.animateCount}
+        onAnimateCount={(animateCount) => set({ animateCount })}
+        hoverLift={c.hoverLift}
+        onHoverLift={(hoverLift) => set({ hoverLift })}
+        countDurationMs={c.countDurationMs}
+        onCountDurationMs={(countDurationMs) => set({ countDurationMs })}
+        durationPlaceholder="1400"
+      />
+      <FamilyCountStatsStyleGroup
+        title="Number & label style"
+        suffixColor={c.suffixColor}
+        onSuffixColor={(suffixColor) => set({ suffixColor })}
+        numberStyle={c.numberStyle}
+        onNumberStyle={(numberStyle) => set({ numberStyle })}
+        labelStyle={c.labelStyle}
+        onLabelStyle={(labelStyle) => set({ labelStyle })}
+        labelPlaceholder="0.6rem"
+      />
+      <FamilyCountStatsStyleGroup
+        title="Icon style (all stats)"
+        description="Per-stat icon settings override these"
+        iconMode="button"
+        iconValue={is}
+        onIconStyle={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{
+          boxSize: '28px',
+          padding: '7px',
+          color: 'var(--cyan)',
+          border: '1px solid rgba(0,212,255,0.25)',
+          radius: '50%',
+          strokeWidth: '1.4',
+          hoverColor: 'var(--orange)',
+        }}
+      />
     </>
   );
 }
@@ -254,9 +248,7 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle">
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading (site heading level), subtitle" value={c.header} onChange={(header) => set({ header })} highlight />
       <Group title="Cards" open>
         <ListEditor<LifeCard>
           label="Cards"
@@ -351,9 +343,7 @@ function LifeRolesEditor({ content: c, onChange }: EditorProps<LifeRolesContent>
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle">
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading (site heading level), subtitle" value={c.header} onChange={(header) => set({ header })} highlight />
       <Group title="Roles" open>
         <ListEditor<LifeRole>
           label="Roles"
@@ -563,9 +553,7 @@ function LifeEventsEditor({ content: c, onChange }: EditorProps<LifeEventsConten
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading with gradient word, subtitle">
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading with gradient word, subtitle" value={c.header} onChange={(header) => set({ header })} highlight />
       <Group title="Event groups" description="Each group is a scrolling row, album cards or a photo grid" open>
         <ListEditor<LifeEventGroup>
           label="Groups"
@@ -620,9 +608,7 @@ function LifeGalleryEditor({ content: c, onChange }: EditorProps<LifeGalleryCont
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle">
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading (site heading level), subtitle" value={c.header} onChange={(header) => set({ header })} highlight />
       <Group title="Photos & videos" open>
         <MediaItemsEditor
           label="Gallery items"

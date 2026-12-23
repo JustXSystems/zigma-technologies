@@ -1,27 +1,26 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   AlignButtons,
-  BgMediaGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
   ProductButtonsGroup,
+  FamilyAccentHeadingGroup,
   FamilyBreadcrumbGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   Field,
   Group,
-  HeroChromeFields,
-  HeroChromeGroup,
   IconEditor,
   ImageEditor,
   ListEditor,
   MediaItemsEditor,
   NapHint,
   NumberInput,
-  PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StyleEditor,
@@ -126,42 +125,39 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
   const bc = c.breadcrumb || { items: [], separator: '/' };
   return (
     <>
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup
-        value={c.background}
-        onChange={(background) => set({ background })}
-        title="Background images / videos (slideshow)"
-        withIndicators
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
+        backgroundTitle="Background images / videos (slideshow)"
       />
-      <HeroChromeGroup
+      <FamilyHeroLayoutGroup
+        height={c.heroHeight}
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
         entrance={c.entrance !== false}
         onEntrance={(entrance) => set({ entrance })}
         scrollBar={c.scrollBar}
         onScrollBar={(scrollBar) => set({ scrollBar })}
       >
-        <HeroChromeFields
-          height={c.heroHeight}
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-        >
-          <AlignButtons
-            label="Content align"
-            value={c.align}
-            options={['left', 'center']}
-            onChange={(v) => set({ align: (v || undefined) as ContactHeroContent['align'] })}
-          />
-          <SelectInput
-            label="Vertical position (full / custom height)"
-            value={c.vAlign || ''}
-            options={HERO_VALIGN_CHOICES}
-            onChange={(v) => set({ vAlign: v || undefined })}
-          />
-          <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="900px" />
-        </HeroChromeFields>
-      </HeroChromeGroup>
+        <AlignButtons
+          label="Content align"
+          value={c.align}
+          options={['left', 'center']}
+          onChange={(v) => set({ align: (v || undefined) as ContactHeroContent['align'] })}
+        />
+        <SelectInput
+          label="Vertical position (full / custom height)"
+          value={c.vAlign || ''}
+          options={HERO_VALIGN_CHOICES}
+          onChange={(v) => set({ vAlign: v || undefined })}
+        />
+        <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="900px" />
+      </FamilyHeroLayoutGroup>
       <FamilyBreadcrumbGroup
         value={bc}
         onChange={(breadcrumb) => set({ breadcrumb })}
@@ -191,9 +187,7 @@ export function ContactHeroEditor({ content: c, onChange }: EditorProps<ContactH
           fontSizePlaceholder="var(--text-lead)"
         />
       </Group>
-      <Group title="Pills">
-        <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>
@@ -312,9 +306,7 @@ export function ContactHelpEditor({
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro" value={c.header} onChange={(header) => set({ header })} />
       <Group title={cardsTitle} open>
         <NapHint />
         <ListEditor<ContactHelpCard>
@@ -466,9 +458,7 @@ function ContactLocationsEditor({ content: c, onChange }: EditorProps<ContactLoc
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro above the office cards">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro above the office cards" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Offices" open>
         <NapHint />
         <ListEditor<ContactLocation>
@@ -669,9 +659,7 @@ function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormCont
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default), highlight and intro above the form">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default), highlight and intro above the form" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Form panel" open description="Form fields and Subject options are managed in Admin → Forms → enquiry">
         <TextElementEditor label="Form title" headingTag value={f.title} onChange={(title) => setForm({ title })} />
         <TextElementEditor label="Intro" multiline value={f.intro} onChange={(intro) => setForm({ intro })} />

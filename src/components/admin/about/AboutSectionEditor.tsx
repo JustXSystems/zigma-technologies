@@ -9,18 +9,17 @@ import {
   createSectionFamilyEditor,
   ProductButtonsGroup,
   FamilyBreadcrumbGroup,
+  FamilyHeroLayoutGroup,
+  FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
+  FamilySectionHeaderGroup,
   Group,
-  HeroChromeFields,
-  HeroChromeGroup,
-  HighlightEditor,
   IconEditor,
   ImageEditor,
   LinkListEditor,
   ListEditor,
   ParagraphsEditor,
-  PillsEditor,
   SectionBoxEditor,
-  SectionHeaderEditor,
   SelectInput,
   SplitLayoutEditor,
   StyleEditor,
@@ -70,27 +69,24 @@ function AboutHeroEditor({ content: c, onChange }: EditorProps<AboutHeroContent>
         title="Background slideshow (images / videos)"
         withIndicators
       />
-      <HeroChromeGroup
+      <FamilyHeroLayoutGroup
         description="Hero height, container position, image side, columns, entrance and scroll bar"
+        height={c.heroHeight}
+        onHeight={(v) => set('heroHeight', v)}
+        scrim={c.scrimStrength}
+        onScrim={(v) => set('scrimStrength', v)}
+        placement={c.placement}
+        onPlacement={(v) => set('placement', v)}
+        placementSlots={[
+          { name: 'text', label: 'Text block' },
+          { name: 'media', label: 'Image / video' },
+        ]}
         entrance={Boolean(c.entrance)}
         onEntrance={(v) => set('entrance', v)}
         scrollBar={c.scrollBar}
         onScrollBar={(v) => set('scrollBar', v)}
         after={<SplitLayoutEditor value={c.layout} onChange={(v) => set('layout', v)} columnsPlaceholder="1.15fr 0.98fr" />}
-      >
-        <HeroChromeFields
-          height={c.heroHeight}
-          onHeight={(v) => set('heroHeight', v)}
-          scrim={c.scrimStrength}
-          onScrim={(v) => set('scrimStrength', v)}
-          placement={c.placement}
-          onPlacement={(v) => set('placement', v)}
-          placementSlots={[
-            { name: 'text', label: 'Text block' },
-            { name: 'media', label: 'Image / video' },
-          ]}
-        />
-      </HeroChromeGroup>
+      />
       <FamilyBreadcrumbGroup
         value={c.breadcrumb}
         onChange={(breadcrumb) => set('breadcrumb', breadcrumb)}
@@ -98,15 +94,18 @@ function AboutHeroEditor({ content: c, onChange }: EditorProps<AboutHeroContent>
         hoverColorFallback="#00D4FF"
         spaced
       />
-      <Group title="Text content" description="Eyebrow, heading, lead" open>
-        <TextElementEditor label="Eyebrow" eyebrow siteScale="md" value={c.eyebrow} onChange={(v) => set('eyebrow', v)} />
-        <TextElementEditor label="Heading" headingTag siteRole="pageHero" multiline value={c.title} onChange={(v) => set('title', v)} />
-        <HighlightEditor value={c.highlight} onChange={(v) => set('highlight', v)} />
-        <TextElementEditor label="Lead" multiline value={c.lead} onChange={(v) => set('lead', v)} />
-      </Group>
-      <Group title="Pills" description="Value chips under the lead">
-        <PillsEditor value={c.pills} onChange={(v) => set('pills', v)} />
-      </Group>
+      <FamilyPageHeroCopyGroups
+        combined
+        eyebrow={c.eyebrow}
+        title={c.title}
+        highlight={c.highlight}
+        lead={c.lead}
+        onEyebrow={(eyebrow) => set('eyebrow', eyebrow)}
+        onTitle={(title) => set('title', title)}
+        onHighlight={(highlight) => set('highlight', highlight)}
+        onLead={(lead) => set('lead', lead)}
+      />
+      <FamilyPillsGroup description="Value chips under the lead" value={c.pills} onChange={(v) => set('pills', v)} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(v) => set('ctas', v)} />
       <Group title="Hero visual" description="Media column on the page hero (image + floating stat card)">
         <div style={{ marginBottom: '0.8rem' }}>
@@ -234,9 +233,7 @@ function StoryEditor({ content: c, onChange }: EditorProps<StoryContent>) {
           <Toggle label="Fade-in on scroll" checked={c.reveal !== false} onChange={(v) => set('reveal', v)} />
         </div>
       </Group>
-      <Group title="Pills">
-        <PillsEditor value={c.pills} onChange={(v) => set('pills', v)} />
-      </Group>
+      <FamilyPillsGroup value={c.pills} onChange={(v) => set('pills', v)} />
       <ProductButtonsGroup title="Buttons" description="" ctas={c.ctas} onChange={(v) => set('ctas', v)} />
       <Group title="Background & spacing">
         <SectionBoxEditor value={c.section} onChange={(v) => set('section', v)} />
@@ -251,9 +248,7 @@ function PurposeEditor({ content: c, onChange }: EditorProps<PurposeContent>) {
   const d = c.divider || { symbol: '&' };
   return (
     <>
-      <Group title="Section header" description="Eyebrow, heading, subtitle and alignment" open>
-        <SectionHeaderEditor value={c.header} onChange={(v) => set('header', v)} />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading, subtitle and alignment" open value={c.header} onChange={(v) => set('header', v)} />
       <Group title="Cards" description="Mission / vision cards — add as many as you need" open>
         <ListEditor<PurposeCard>
           label="Cards"
@@ -466,9 +461,7 @@ function FounderNoteEditor({ content: c, onChange }: EditorProps<FounderNoteCont
   const st = c.stats;
   return (
     <>
-      <Group title="Section header" description="Eyebrow / heading above both rows">
-        <SectionHeaderEditor value={c.header} onChange={(v) => set('header', v)} />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow / heading above both rows" value={c.header} onChange={(v) => set('header', v)} />
       <Group title="First row · Founders" description="Founder, co-founder (or more) — photo with their note" open>
         <ListEditor<FounderLeader>
           label="People"
@@ -604,9 +597,7 @@ function FacilitiesEditor({ content: c, onChange }: EditorProps<FacilitiesConten
   const track = c.track || {};
   return (
     <>
-      <Group title="Section header" description="Eyebrow, heading, subtitle and alignment" open>
-        <SectionHeaderEditor value={c.header} onChange={(v) => set('header', v)} />
-      </Group>
+      <FamilySectionHeaderGroup description="Eyebrow, heading, subtitle and alignment" open value={c.header} onChange={(v) => set('header', v)} />
       <Group title="Steps" description="Zigzag cards — each with its own color and SVG icon" open>
         <ListEditor<FacilityStep>
           label="Steps"

@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   BgMediaGroup,
+  FamilyAccentHeadingGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
@@ -63,9 +63,7 @@ function IndustriesHubEditor({ content: c, onChange }: EditorProps<IndustriesHub
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default) and intro above the cards">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default) and intro above the cards" value={c.header} onChange={(header) => set({ header })} />
       <Group title={'"I\'m looking for…" picker'} description="Industry / city selector that sends visitors to the best matching page">
         <div className="admin-form-grid">
           <Field label="Visibility">
@@ -213,9 +211,7 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
           <AccentBarFields value={bar} onChange={(accentBar) => set({ accentBar })} />
         </div>
       </Group>
-      <Group title="Section heading" description="Eyebrow, heading (H2 by default) and intro">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Eyebrow, heading (H2 by default) and intro" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Industry cards" open description="Icon, title and text per card; optional images / videos, link and own colour">
         <NapHint />
         <ListEditor<IndustriesCategoryCard>

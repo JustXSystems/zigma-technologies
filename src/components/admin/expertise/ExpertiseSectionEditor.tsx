@@ -7,7 +7,6 @@ import {
   Field,
   Group,
   ListEditor,
-  NumberInput,
   SelectInput,
   TextArea,
   TextElementEditor,
@@ -25,6 +24,7 @@ import {
   ProductHeadGroup,
   ProductCtaListGroup,
   ProductHeroHeightGroup,
+  ProductPhotoOpacityGroup,
   ProductSlideshowGroup,
   ProductStatsList,
   ProductStatsLayoutGroup,
@@ -399,26 +399,16 @@ function ExpertiseHeroEditor({ content: c, onChange }: EditorProps<ExpertiseHero
         arrowLabels
       />
 
-      <Group title="Background photo treatment">
-        <div className="admin-form-grid">
-          <NumberInput
-            label="Photo opacity (0–1)"
-            value={c.photoOpacity}
-            onChange={(photoOpacity) => set({ photoOpacity })}
-            min={0}
-            max={1}
-            step={0.02}
-            placeholder="0.62"
-          />
-        </div>
-        <TextArea
-          label="Overlay gradient over photos (empty = design default)"
-          value={c.photoOverlay || ''}
-          onChange={(photoOverlay) => set({ photoOverlay })}
-          rows={2}
-          placeholder="linear-gradient(90deg, rgba(6,14,33,.9) 0%, rgba(6,14,33,.68) 42%, rgba(6,14,33,.18) 100%)"
-        />
-      </Group>
+      <ProductPhotoOpacityGroup
+        title="Background photo treatment"
+        photoOpacity={c.photoOpacity}
+        onPhotoOpacity={(photoOpacity) => set({ photoOpacity })}
+        opacityStep={0.02}
+        overlayLabel="Overlay gradient over photos (empty = design default)"
+        overlay={c.photoOverlay}
+        onOverlay={(photoOverlay) => set({ photoOverlay })}
+        overlayPlaceholder="linear-gradient(90deg, rgba(6,14,33,.9) 0%, rgba(6,14,33,.68) 42%, rgba(6,14,33,.18) 100%)"
+      />
 
       <Group title="Call note under the slides" description="“Call +91… · Mon–Sat, 9:30–18:30 IST”">
         <ShowToggle hidden={note.hidden} onChange={(hidden) => setNote({ hidden })} label="Show call note" />

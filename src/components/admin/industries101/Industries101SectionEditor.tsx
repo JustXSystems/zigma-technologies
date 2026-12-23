@@ -10,24 +10,26 @@ import {
   createSectionFamilyEditor,
   ProductButtonsGroup,
   FamilyBreadcrumbGroup,
+  FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
+  FamilyCountStatsStyleGroup,
   FamilyCtaLayoutGroup,
   FamilyEyebrowGroup,
   FamilyHeadingHighlightGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   FamilySectionCopyGroups,
   FamilyTextGroup,
   Field,
   Group,
-  HeroChromeFields,
-  HeroChromeGroup,
   IconEditor,
   IconStyleFields,
   ListEditor,
   MediaItemsEditor,
   NapHint,
   NumberInput,
-  PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StyleEditor,
@@ -118,8 +120,12 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
   const bc = c.breadcrumb || { items: [], separator: '/' };
   return (
     <>
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
+      />
       <Group title="Slide transition & dots" description="How slides change and how the slide indicators look">
         <div className="admin-form-grid">
           <SelectInput label="Transition" value={slider.transition || 'slide'} options={TRANSITION_OPTIONS} onChange={(transition) => setSlider({ transition })} />
@@ -141,26 +147,23 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
         </div>
         <p className="az-admin-hint">Turn the dots on / off and set the active dot color in the slideshow group above.</p>
       </Group>
-      <HeroChromeGroup
+      <FamilyHeroLayoutGroup
+        height={c.heroHeight}
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
         entrance={c.entrance !== false}
         onEntrance={(entrance) => set({ entrance })}
         scrollBar={c.scrollBar}
         onScrollBar={(scrollBar) => set({ scrollBar })}
         after={<p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 9rem / 7.4rem, phones 7rem / 4.75rem).</p>}
       >
-        <HeroChromeFields
-          height={c.heroHeight}
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-        >
-          <SelectInput label="Vertical position (full height)" value={layout.vAlign || 'bottom'} options={HERO_VALIGN_OPTIONS} onChange={(vAlign) => setLayout({ vAlign })} />
-          <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as Ind101HeroContent['layout']['hAlign'] })} />
-          <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="760px" />
-        </HeroChromeFields>
-      </HeroChromeGroup>
+        <SelectInput label="Vertical position (full height)" value={layout.vAlign || 'bottom'} options={HERO_VALIGN_OPTIONS} onChange={(vAlign) => setLayout({ vAlign })} />
+        <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as Ind101HeroContent['layout']['hAlign'] })} />
+        <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="760px" />
+      </FamilyHeroLayoutGroup>
       <FamilyBreadcrumbGroup
         value={bc}
         onChange={(breadcrumb) => set({ breadcrumb })}
@@ -180,9 +183,7 @@ function Ind101HeroEditor({ content: c, onChange }: EditorProps<Ind101HeroConten
         onHighlight={(highlight) => set({ highlight })}
         onLead={(lead) => set({ lead })}
       />
-      <Group title="Pills" description="Optional chips under the lead (hidden by default)">
-        <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup description="Optional chips under the lead (hidden by default)" value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>
@@ -332,36 +333,60 @@ function Ind101StatsEditor({ content: c, onChange }: EditorProps<Ind101StatsCont
         iconPresets={IND101_ALL_ICON_PRESETS}
         iconPreviewClassName={ICON_PREVIEW}
       />
-      <Group title="Layout & animation">
-        <div className="admin-form-grid">
-          <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 2, mobile: 2 }} />
-          <TextInput label="Gap" value={c.gap} onChange={(gap) => set({ gap })} placeholder="1.5rem" />
-          <SelectInput label="Item layout" value={c.layout || 'row'} options={STAT_LAYOUT_OPTIONS} onChange={(layout) => set({ layout })} />
-          <AlignButtons label="Item align" value={c.justify} onChange={(v) => set({ justify: (v || undefined) as Ind101StatsContent['justify'] })} />
-          <Field label="Behaviour">
-            <Toggle label="Count numbers up when visible" checked={c.animateCount === true} onChange={(animateCount) => set({ animateCount })} />
-            <Toggle label="Lift on hover" checked={Boolean(c.hoverLift)} onChange={(hoverLift) => set({ hoverLift })} />
-            <Toggle label="Divider lines between stats (desktop)" checked={c.dividers !== false} onChange={(dividers) => set({ dividers })} />
-          </Field>
-          <NumberInput label="Count-up duration (ms)" value={c.countDurationMs} min={200} step={100} placeholder="1600" onChange={(countDurationMs) => set({ countDurationMs })} />
-          <ColorInput label="Divider color" value={c.dividerColor} onChange={(dividerColor) => set({ dividerColor })} fallback="rgba(255,255,255,0.1)" />
-          <TextInput label="Divider height" value={c.dividerHeight} onChange={(dividerHeight) => set({ dividerHeight })} placeholder="32px" />
-        </div>
-      </Group>
-      <Group title="Number, label & icon style">
-        <div className="admin-form-grid">
+      <FamilyCountStatsLayoutGroup
+        title="Layout & animation"
+        columns={c.columns}
+        onColumns={(columns) => set({ columns })}
+        columnDefaults={{ desktop: 4, tablet: 2, mobile: 2 }}
+        gap={c.gap}
+        onGap={(gap) => set({ gap })}
+        gapPlaceholder="1.5rem"
+        beforeBehaviour={
+          <>
+            <SelectInput label="Item layout" value={c.layout || 'row'} options={STAT_LAYOUT_OPTIONS} onChange={(layout) => set({ layout })} />
+            <AlignButtons label="Item align" value={c.justify} onChange={(v) => set({ justify: (v || undefined) as Ind101StatsContent['justify'] })} />
+          </>
+        }
+        animateCount={c.animateCount}
+        onAnimateCount={(animateCount) => set({ animateCount })}
+        animateDefaultOn={false}
+        animateLabel="Count numbers up when visible"
+        hoverLift={c.hoverLift}
+        onHoverLift={(hoverLift) => set({ hoverLift })}
+        hoverDefaultOn={false}
+        dividers={c.dividers}
+        onDividers={(dividers) => set({ dividers })}
+        dividersDefaultOn
+        dividersLabel="Divider lines between stats (desktop)"
+        countDurationMs={c.countDurationMs}
+        onCountDurationMs={(countDurationMs) => set({ countDurationMs })}
+        durationPlaceholder="1600"
+        dividerColor={c.dividerColor}
+        onDividerColor={(dividerColor) => set({ dividerColor })}
+        dividerFallback="rgba(255,255,255,0.1)"
+        dividerHeight={c.dividerHeight}
+        onDividerHeight={(dividerHeight) => set({ dividerHeight })}
+        dividerHeightPlaceholder="32px"
+      />
+      <FamilyCountStatsStyleGroup
+        extraColors={
           <ColorInput label="Default accent color" value={c.defaultColor} onChange={(defaultColor) => set({ defaultColor })} fallback="var(--cyan)" hint="Used by stats without their own color" />
-          <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="" hint="Empty = same as the number" />
-        </div>
-        <IconStyleFields
-          title="Stat icon style"
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ size: '28px', strokeWidth: '1.6' }}
-        />
-        <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" />
-      </Group>
+        }
+        suffixColor={c.suffixColor}
+        onSuffixColor={(suffixColor) => set({ suffixColor })}
+        suffixFallback=""
+        suffixHint="Empty = same as the number"
+        iconFirst
+        iconMode="fields"
+        iconValue={is}
+        onIconStyle={(iconStyle) => set({ iconStyle })}
+        iconFieldPlaceholders={{ size: '28px', strokeWidth: '1.6' }}
+        numberStyle={c.numberStyle}
+        onNumberStyle={(numberStyle) => set({ numberStyle })}
+        labelStyle={c.labelStyle}
+        onLabelStyle={(labelStyle) => set({ labelStyle })}
+        labelPlaceholder="0.7rem"
+      />
     </>
   );
 }

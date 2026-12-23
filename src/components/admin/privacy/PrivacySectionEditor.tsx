@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   BgMediaGroup,
+  FamilyAccentHeadingGroup,
   CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
@@ -60,9 +60,7 @@ export function PrivacyPolicyEditor({ content: c, onChange }: EditorProps<Privac
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section heading" description="Optional eyebrow, heading (H2 by default) and intro above the policy">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Optional eyebrow, heading (H2 by default) and intro above the policy" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Last updated & intro" description="Both optional; empty = hidden">
         <TextElementEditor label="Last updated line" value={c.updated} onChange={(updated) => set({ updated })} hint="e.g. Last updated: 1 October 2026" />
         <TextElementEditor label="Intro paragraph" multiline value={c.intro} onChange={(intro) => set({ intro })} />

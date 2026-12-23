@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   AlignButtons,
+  FamilyAccentHeadingGroup,
   BgMediaGroup,
   CardStyleFields,
   ColorInput,
@@ -80,9 +80,7 @@ function CertsGalleryEditor({ content: c, onChange }: EditorProps<CertsGalleryCo
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section heading" description="Optional eyebrow, heading (H2 by default) and intro above the certificates">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup description="Optional eyebrow, heading (H2 by default) and intro above the certificates" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Certificates" open description="Each certificate can hold several images / videos — the first is the card picture, all of them open in the lightbox">
         <ListEditor<CertsItem>
           label="Certificates"

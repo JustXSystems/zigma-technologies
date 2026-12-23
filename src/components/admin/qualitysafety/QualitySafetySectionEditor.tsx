@@ -1,33 +1,35 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   AlignButtons,
   BgMediaGroup,
   CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
-  CtaListEditor,
   ProductButtonsGroup,
+  FamilyAccentHeadingGroup,
   FamilyBreadcrumbGroup,
+  FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
+  FamilyCountStatsStyleGroup,
   FamilyCtaLayoutGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   FamilySectionCopyGroups,
   FamilyEyebrowGroup,
   FamilyHeadingHighlightGroup,
   FamilyTextGroup,
   Field,
   Group,
-  HeroChromeFields,
   IconEditor,
   IconStyleFields,
   ListEditor,
   MediaItemsEditor,
   NapHint,
   NumberInput,
-  PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StringListEditor,
@@ -98,52 +100,39 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
   const layout = c.layout || {};
   const setLayout = (patch: Partial<QsHeroContent['layout']>) => set({ layout: { ...layout, ...patch } });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const scroll = c.scrollBar || {};
   return (
     <>
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
-      <Group title="Layout, height & motion">
-        <HeroChromeFields
-          height={c.heroHeight}
-          heightFallback="auto"
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-        >
-          <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as QsHeroContent['layout']['hAlign'] })} />
-          <SelectInput
-            label="Vertical position (full / custom height)"
-            value={layout.vAlign || ''}
-            options={HERO_VALIGN_CHOICES}
-            onChange={(v) => setLayout({ vAlign: v || undefined })}
-          />
-          <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="820px" />
-          <Field label="Behaviour">
-            <Toggle label="Fade-up entrance animation" checked={c.entrance !== false} onChange={(entrance) => set({ entrance })} />
-            <Toggle label="Scroll progress bar at the top of the page" checked={!scroll.hidden} onChange={(v) => set({ scrollBar: { ...scroll, hidden: !v } })} />
-          </Field>
-          <TextInput
-            label="Scroll bar color / gradient"
-            value={scroll.gradient}
-            onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
-            placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
-          />
-        </HeroChromeFields>
-        <p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 11rem / 5rem, phones 8rem / 4rem).</p>
-      </Group>
-      <FamilyBreadcrumbGroup
-        value={bc}
-        onChange={(breadcrumb) => set({ breadcrumb })}
-        showCurrentColor
-        currentColorFallback=""
-        currentColorHint="Empty = same as the links"
-        hoverColorFallback="var(--cyan)"
-        styleTitle="Breadcrumb style (color, font, size…)"
-        fontSizePlaceholder="0.78rem"
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
       />
+      <FamilyHeroLayoutGroup
+        height={c.heroHeight}
+        heightFallback="auto"
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
+        entrance={c.entrance !== false}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={c.scrollBar}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+        scrollBarOnWhenMissing
+        after={<p className="az-admin-hint">Spacing above / below the text is the section padding (defaults 11rem / 5rem, phones 8rem / 4rem).</p>}
+      >
+        <AlignButtons label="Text align" value={layout.hAlign} onChange={(v) => setLayout({ hAlign: (v || undefined) as QsHeroContent['layout']['hAlign'] })} />
+        <SelectInput
+          label="Vertical position (full / custom height)"
+          value={layout.vAlign || ''}
+          options={HERO_VALIGN_CHOICES}
+          onChange={(v) => setLayout({ vAlign: v || undefined })}
+        />
+        <TextInput label="Content max width" value={layout.maxWidth} onChange={(maxWidth) => setLayout({ maxWidth })} placeholder="820px" />
+      </FamilyHeroLayoutGroup>
+      <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} preset="light" />
       <FamilyPageHeroCopyGroups
         eyebrow={c.eyebrow}
         title={c.title}
@@ -154,9 +143,7 @@ function QsHeroEditor({ content: c, onChange }: EditorProps<QsHeroContent>) {
         onHighlight={(highlight) => set({ highlight })}
         onLead={(lead) => set({ lead })}
       />
-      <Group title="Chips" description="Short promise chips under the lead">
-        <PillsEditor label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup title="Chips" description="Short promise chips under the lead" label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the chips" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>
@@ -192,33 +179,46 @@ function QsStatsEditor({ content: c, onChange }: EditorProps<QsStatsContent>) {
         iconPresets={QS_ALL_ICON_PRESETS}
         iconPreviewClassName={ICON_PREVIEW}
       />
-      <Group title="Layout & animation">
-        <div className="admin-form-grid">
-          <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
-          <TextInput label="Gap" value={c.gap} onChange={(gap) => set({ gap })} placeholder="1rem" />
-          <AlignButtons label="Text align" value={c.align} onChange={(v) => set({ align: (v || undefined) as QsStatsContent['align'] })} />
-          <Field label="Behaviour">
-            <Toggle label="Count numbers up when visible" checked={c.animateCount !== false} onChange={(animateCount) => set({ animateCount })} />
-            <Toggle label="Lift on hover" checked={c.hoverLift !== false} onChange={(hoverLift) => set({ hoverLift })} />
-            <Toggle label="Divider lines between stats" checked={Boolean(c.dividers)} onChange={(dividers) => set({ dividers })} />
-          </Field>
-          <NumberInput label="Count-up duration (ms)" value={c.countDurationMs} min={200} step={100} placeholder="1400" onChange={(countDurationMs) => set({ countDurationMs })} />
-          <ColorInput label="Divider color" value={c.dividerColor} onChange={(dividerColor) => set({ dividerColor })} fallback="rgba(255,255,255,0.12)" />
-        </div>
-      </Group>
-      <Group title="Number, label & icon style">
-        <div className="admin-form-grid">
-          <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" hint="Empty = same as the number" />
-        </div>
-        <IconStyleFields
-          title="Stat icon style"
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ size: '24px', color: 'var(--orange)', strokeWidth: '1.8' }}
-        />
-        <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" />
-      </Group>
+      <FamilyCountStatsLayoutGroup
+        title="Layout & animation"
+        columns={c.columns}
+        onColumns={(columns) => set({ columns })}
+        columnDefaults={{ desktop: 4, tablet: 4, mobile: 2 }}
+        gap={c.gap}
+        onGap={(gap) => set({ gap })}
+        gapPlaceholder="1rem"
+        align={c.align}
+        onAlign={(align) => set({ align: (align || undefined) as QsStatsContent['align'] })}
+        alignLabel="Text align"
+        animateCount={c.animateCount}
+        onAnimateCount={(animateCount) => set({ animateCount })}
+        animateLabel="Count numbers up when visible"
+        hoverLift={c.hoverLift}
+        onHoverLift={(hoverLift) => set({ hoverLift })}
+        dividers={c.dividers}
+        onDividers={(dividers) => set({ dividers })}
+        countDurationMs={c.countDurationMs}
+        onCountDurationMs={(countDurationMs) => set({ countDurationMs })}
+        durationPlaceholder="1400"
+        dividerColor={c.dividerColor}
+        onDividerColor={(dividerColor) => set({ dividerColor })}
+        dividerFallback="rgba(255,255,255,0.12)"
+      />
+      <FamilyCountStatsStyleGroup
+        suffixColor={c.suffixColor}
+        onSuffixColor={(suffixColor) => set({ suffixColor })}
+        suffixHint="Empty = same as the number"
+        iconFirst
+        iconMode="fields"
+        iconValue={is}
+        onIconStyle={(iconStyle) => set({ iconStyle })}
+        iconFieldPlaceholders={{ size: '24px', color: 'var(--orange)', strokeWidth: '1.8' }}
+        numberStyle={c.numberStyle}
+        onNumberStyle={(numberStyle) => set({ numberStyle })}
+        labelStyle={c.labelStyle}
+        onLabelStyle={(labelStyle) => set({ labelStyle })}
+        labelPlaceholder="0.7rem"
+      />
     </>
   );
 }
@@ -242,9 +242,7 @@ function QsQualityEditor({ content: c, onChange }: EditorProps<QsQualityContent>
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Layout (photo + steps)">
         <div className="admin-form-grid">
           <AlignButtons label="Photo side" value={layout.mediaSide} options={['left', 'right']} onChange={(v) => setLayout({ mediaSide: (v || 'left') as 'left' | 'right' })} />
@@ -386,9 +384,7 @@ function QsSafetyEditor({ content: c, onChange }: EditorProps<QsSafetyContent>) 
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Photo gallery (images / videos)" description="Add as many as you like; each tile shows its caption and a small second line">
         <div className="admin-form-grid">
           <Field label="Gallery">
@@ -503,9 +499,7 @@ function QsCertsEditor({ content: c, onChange }: EditorProps<QsCertsContent>) {
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Certificates" open description="Seal icon, title, scope, detail rows and optional certificate scans / download link">
         <ListEditor<QsCert>
           label="Certificates"
@@ -649,7 +643,7 @@ function QsCertsEditor({ content: c, onChange }: EditorProps<QsCertsContent>) {
         <TextElementEditor label="Title" value={cta.title} onChange={(title) => setCta({ title })} />
         <TextElementEditor label="Text" multiline value={cta.body} onChange={(body) => setCta({ body })} />
         <NapHint />
-        <CtaListEditor value={cta.ctas} onChange={(ctas) => setCta({ ctas })} />
+        <ProductButtonsGroup bare ctas={cta.ctas} onChange={(ctas) => setCta({ ctas })} />
         <div className="admin-form-grid">
           <TextInput label="Background" value={cta.background} onChange={(background) => setCta({ background })} placeholder="var(--navy-900)" />
           <TextInput label="Border" value={cta.border} onChange={(border) => setCta({ border })} placeholder="none" />

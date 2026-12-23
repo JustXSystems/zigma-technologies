@@ -1,13 +1,12 @@
 'use client';
 
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
   SurfaceGroup,
   ColorInput,
   createSectionFamilyEditor,
-  CtaListEditor,
   Field,
   Group,
+  HeroChromeFields,
   ListEditor,
   NumberInput,
   SelectInput,
@@ -198,7 +197,7 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
           </Field>
           <TextInput label="Dark overlay (CSS gradient)" value={c.shade} onChange={(shade) => set({ shade })} placeholder="Empty = design default" full />
         </div>
-        <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
+        <HeroChromeFields scrim={c.scrimStrength} onScrim={(scrimStrength) => set({ scrimStrength })} />
       </Group>
       <Group title="Service cards on the arc" description="Glass cards connected to the glowing arc on the right">
         <div className="admin-form-grid">
@@ -739,7 +738,7 @@ function SolarPerformanceEditor({ content: c, onChange }: EditorProps<SolarPerfo
           <TextInput label="Card title" value={intro.card?.title} onChange={(title) => setIntro({ card: { ...intro.card, title } })} full />
         </div>
         <StringListEditor label="Card checklist" items={intro.card?.items || []} onChange={(items) => setIntro({ card: { ...intro.card, items } })} />
-        <CtaListEditor value={intro.card?.ctas || []} onChange={(ctas) => setIntro({ card: { ...intro.card, ctas } })} />
+        <ProductButtonsGroup bare ctas={intro.card?.ctas || []} onChange={(ctas) => setIntro({ card: { ...intro.card, ctas } })} />
       </Group>
 
       <Group title="Dashboard: heading & orbs" description="The dark panel with the monitoring and charts">

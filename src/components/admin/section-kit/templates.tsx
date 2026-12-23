@@ -6,16 +6,16 @@ import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroMotionFields, { type HeroScrollBar } from '@/components/admin/HeroMotionFields';
 import HeroPlacementEditor, { type HeroPlacementSlotOption } from '@/components/admin/HeroPlacementEditor';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
-import type { CtaButton, ElementStyle, EyebrowEl, EyebrowScale, IconEl, LinkItem, SectionBox, TextEl } from '@/lib/about-sections';
+import type { CtaButton, ElementStyle, EyebrowEl, EyebrowScale, IconEl, LinkItem, PillsEl, SectionBox, TextEl } from '@/lib/about-sections';
 import { normalizeLinkItems } from '@/lib/about-sections';
 import type { HeroHeight } from '@/lib/hero-height';
 import type { HeroPlacement } from '@/lib/hero-placement';
-import type { LegacyBgMedia } from '@/lib/legacy-sections';
-import type { LifeHighlight } from '@/lib/life-sections';
-import { AlignButtons, ColorInput, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle } from './controls';
+import type { LegacyBgMedia, LegacySectionHeader } from '@/lib/legacy-sections';
+import type { LifeColumns, LifeHighlight, LifeSectionHeader } from '@/lib/life-sections';
+import { AlignButtons, ColorInput, ColumnsEditor, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, PillsEditor, SectionHeaderEditor, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle } from './controls';
 import { Group } from './groups';
-import { BgMediaGroup, SectionBoxGroup } from './blocks';
-import { GridFields, ImageField, ProductCtaFields, ShowToggle, SvgIconField } from './fields';
+import { AccentHeaderEditor, BgMediaGroup, SectionBoxGroup } from './blocks';
+import { GridFields, IconStyleFields, ImageField, ProductCtaFields, ShowToggle, SvgIconField } from './fields';
 
 export type ProductEyebrow = TextEl & { tone?: string };
 
@@ -429,6 +429,7 @@ export function ProductButtonsGroup({
   title = 'Buttons',
   description = 'Optional call-to-action buttons',
   open,
+  bare = false,
   ctas,
   onChange,
   children,
@@ -437,16 +438,24 @@ export function ProductButtonsGroup({
   title?: string;
   description?: string;
   open?: boolean;
+  /** Nested lists (request bars, intro cards) reuse the same button editor without a second Group. */
+  bare?: boolean;
   ctas?: CtaButton[];
   onChange: (next: CtaButton[]) => void;
   children?: ReactNode;
   after?: ReactNode;
 }) {
-  return (
-    <Group title={title} description={description || undefined} open={open}>
+  const fields = (
+    <>
       {children}
       <CtaListEditor value={ctas || []} onChange={onChange} />
       {after}
+    </>
+  );
+  if (bare) return fields;
+  return (
+    <Group title={title} description={description || undefined} open={open}>
+      {fields}
     </Group>
   );
 }
@@ -1276,6 +1285,7 @@ export type FamilyBreadcrumbValue = {
 export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
   value,
   onChange,
+  preset,
   crumbsLabel = 'Crumbs (last one = current page, leave its link empty)',
   showCurrentColor = false,
   currentColorFirst = true,
@@ -1288,6 +1298,8 @@ export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
 }: {
   value?: T;
   onChange: (next: T) => void;
+  /** Blog and Quality & Safety share the same light-hero breadcrumb colors. */
+  preset?: 'light';
   crumbsLabel?: string;
   showCurrentColor?: boolean;
   currentColorFirst?: boolean;
@@ -1298,15 +1310,20 @@ export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
   fontSizePlaceholder?: string;
   spaced?: boolean;
 }) {
+  const light = preset === 'light';
+  const resolvedShowCurrent = light ? true : showCurrentColor;
+  const resolvedCurrentHint = light ? currentColorHint ?? 'Empty = same as the links' : currentColorHint;
+  const resolvedStyleTitle = light && styleTitle === 'Breadcrumb style' ? 'Breadcrumb style (color, font, size…)' : styleTitle;
+  const resolvedFontSize = light ? fontSizePlaceholder ?? '0.78rem' : fontSizePlaceholder;
   const bc = (value || { items: [], separator: '/' }) as T;
   const set = (patch: Partial<FamilyBreadcrumbValue>) => onChange({ ...bc, ...patch } as T);
-  const currentColor = showCurrentColor ? (
+  const currentColor = resolvedShowCurrent ? (
     <ColorInput
       label="Current page color"
       value={bc.currentColor}
       onChange={(currentColor) => set({ currentColor })}
       fallback={currentColorFallback}
-      hint={currentColorHint}
+      hint={resolvedCurrentHint}
     />
   ) : null;
   const hoverColor = (
@@ -1337,11 +1354,11 @@ export function FamilyBreadcrumbGroup<T extends FamilyBreadcrumbValue>({
         {currentColorFirst ? hoverColor : currentColor}
       </div>
       <StyleEditor
-        title={styleTitle}
+        title={resolvedStyleTitle}
         value={bc.style}
         onChange={(style) => set({ style })}
         allowHide={false}
-        fontSizePlaceholder={fontSizePlaceholder}
+        fontSizePlaceholder={resolvedFontSize}
       />
     </Group>
   );
@@ -1431,6 +1448,9 @@ export function FamilyPageHeroCopyGroups({
   onLead,
   eyebrowScale = 'md',
   eyebrowHint = 'Optional; empty = hidden',
+  combined = false,
+  combinedTitle = 'Text content',
+  combinedDescription = 'Eyebrow, heading, lead',
 }: {
   eyebrow?: EyebrowEl | TextEl;
   title?: TextEl;
@@ -1442,7 +1462,35 @@ export function FamilyPageHeroCopyGroups({
   onLead?: (next: TextEl) => void;
   eyebrowScale?: EyebrowScale;
   eyebrowHint?: string;
+  /** About hero keeps one combined copy group instead of three stacked groups. */
+  combined?: boolean;
+  combinedTitle?: string;
+  combinedDescription?: string;
 }) {
+  if (combined) {
+    return (
+      <Group title={combinedTitle} description={combinedDescription} open>
+        <TextElementEditor
+          label="Eyebrow"
+          eyebrow
+          siteScale={eyebrowScale}
+          value={eyebrow}
+          onChange={onEyebrow}
+          hint={eyebrowHint || undefined}
+        />
+        <TextElementEditor
+          label="Heading"
+          multiline
+          headingTag
+          siteRole="pageHero"
+          value={title}
+          onChange={(next) => onTitle(next as TextEl)}
+        />
+        <HighlightEditor value={highlight} onChange={onHighlight} />
+        {onLead ? <TextElementEditor label="Lead" multiline value={lead} onChange={(next) => onLead(next as TextEl)} /> : null}
+      </Group>
+    );
+  }
   return (
     <>
       <FamilyEyebrowGroup value={eyebrow} onChange={onEyebrow} siteScale={eyebrowScale} hint={eyebrowHint} />
@@ -1635,6 +1683,451 @@ export function FamilyCountStatsList<T extends FamilyCountStatItem>({
             />
           </>
         )}
+      />
+    </Group>
+  );
+}
+
+export function FamilyHeroShellGroups({
+  section,
+  onSection,
+  background,
+  onBackground,
+  backgroundTitle = 'Background slideshow (images / videos)',
+  withIndicators = true,
+}: {
+  section?: SectionBox;
+  onSection: (next: SectionBox) => void;
+  background?: LegacyBgMedia;
+  onBackground: (next: LegacyBgMedia) => void;
+  backgroundTitle?: string;
+  withIndicators?: boolean;
+}) {
+  return (
+    <>
+      <SectionBoxGroup value={section as SectionBox} onChange={onSection} />
+      <BgMediaGroup
+        value={background || { items: [] }}
+        onChange={onBackground}
+        title={backgroundTitle}
+        withIndicators={withIndicators}
+      />
+    </>
+  );
+}
+
+export function FamilyHeroLayoutGroup({
+  title = 'Layout, height & motion',
+  description,
+  height,
+  onHeight,
+  heightFallback,
+  scrim,
+  onScrim,
+  placement,
+  onPlacement,
+  placementSlots,
+  entrance,
+  onEntrance,
+  scrollBar,
+  onScrollBar,
+  scrollBarOnWhenMissing = false,
+  children,
+  after,
+}: {
+  title?: string;
+  description?: string;
+  height?: HeroHeight;
+  onHeight?: (next: HeroHeight) => void;
+  heightFallback?: HeroHeight;
+  scrim?: unknown;
+  onScrim?: (next: number | undefined) => void;
+  placement?: HeroPlacement;
+  onPlacement?: (next: HeroPlacement | undefined) => void;
+  placementSlots?: HeroPlacementSlotOption[];
+  entrance?: boolean;
+  onEntrance?: (next: boolean) => void;
+  scrollBar?: HeroScrollBar;
+  onScrollBar?: (next: HeroScrollBar) => void;
+  /** Blog / QS / Legacy treat a missing scroll bar as shown. */
+  scrollBarOnWhenMissing?: boolean;
+  children?: ReactNode;
+  after?: ReactNode;
+}) {
+  const resolvedScroll = scrollBarOnWhenMissing ? scrollBar || { hidden: false } : scrollBar;
+  return (
+    <HeroChromeGroup
+      title={title}
+      description={description}
+      entrance={entrance}
+      onEntrance={onEntrance}
+      scrollBar={resolvedScroll}
+      onScrollBar={onScrollBar}
+      after={after}
+    >
+      <HeroChromeFields
+        height={height}
+        onHeight={onHeight}
+        heightFallback={heightFallback}
+        scrim={scrim}
+        onScrim={onScrim}
+        placement={placement}
+        onPlacement={onPlacement}
+        placementSlots={placementSlots}
+      >
+        {children}
+      </HeroChromeFields>
+    </HeroChromeGroup>
+  );
+}
+
+export function FamilyPillsGroup({
+  title = 'Pills',
+  description,
+  label,
+  value,
+  onChange,
+}: {
+  title?: string;
+  description?: string;
+  label?: string;
+  value?: PillsEl;
+  onChange: (next: PillsEl) => void;
+}) {
+  return (
+    <Group title={title} description={description}>
+      <PillsEditor label={label} value={value || { items: [] }} onChange={onChange} />
+    </Group>
+  );
+}
+
+export function FamilyAccentHeadingGroup({
+  title = 'Section heading',
+  description,
+  open,
+  value,
+  onChange,
+}: {
+  title?: string;
+  description?: string;
+  open?: boolean;
+  value?: LegacySectionHeader;
+  onChange: (next: LegacySectionHeader) => void;
+}) {
+  return (
+    <Group title={title} description={description} open={open}>
+      <AccentHeaderEditor
+        value={value || { eyebrow: { text: '' }, title: { text: '' }, subtitle: { text: '' } }}
+        onChange={onChange}
+      />
+    </Group>
+  );
+}
+
+export function FamilySectionHeaderGroup<H extends LifeSectionHeader>({
+  title = 'Section header',
+  description,
+  open,
+  value,
+  onChange,
+  highlight,
+  eyebrowScale,
+  multilineTitle,
+  emptyHidden,
+  defaultsPlaceholder,
+}: {
+  title?: string;
+  description?: string;
+  open?: boolean;
+  value: H;
+  onChange: (next: H) => void;
+  highlight?: boolean;
+  eyebrowScale?: EyebrowScale;
+  multilineTitle?: boolean;
+  emptyHidden?: boolean;
+  defaultsPlaceholder?: string;
+}) {
+  return (
+    <Group title={title} description={description} open={open}>
+      <SectionHeaderEditor
+        value={value}
+        onChange={onChange}
+        highlight={highlight}
+        eyebrowScale={eyebrowScale}
+        multilineTitle={multilineTitle}
+        emptyHidden={emptyHidden}
+        defaultsPlaceholder={defaultsPlaceholder}
+      />
+    </Group>
+  );
+}
+
+export function FamilyCountStatsLayoutGroup({
+  title = 'Layout & motion',
+  columns,
+  onColumns,
+  columnDefaults,
+  columnsSlot,
+  gap,
+  onGap,
+  gapPlaceholder,
+  align,
+  onAlign,
+  alignLabel = 'Align',
+  beforeBehaviour,
+  behaviourLabel = 'Behaviour',
+  animateCount,
+  onAnimateCount,
+  animateDefaultOn = true,
+  animateLabel = 'Animate numbers',
+  hoverLift,
+  onHoverLift,
+  hoverDefaultOn = true,
+  hoverLabel = 'Lift on hover',
+  dividers,
+  onDividers,
+  dividersDefaultOn = false,
+  dividersLabel = 'Divider lines between stats',
+  countDurationMs,
+  onCountDurationMs,
+  durationPlaceholder = '1400',
+  dividerColor,
+  onDividerColor,
+  dividerFallback = '',
+  dividerHeight,
+  onDividerHeight,
+  dividerHeightPlaceholder,
+  after,
+}: {
+  title?: string;
+  columns?: LifeColumns;
+  onColumns?: (next: LifeColumns) => void;
+  columnDefaults?: Required<LifeColumns>;
+  columnsSlot?: ReactNode;
+  gap?: string;
+  onGap?: (next: string) => void;
+  gapPlaceholder?: string;
+  align?: string;
+  onAlign?: (next: string) => void;
+  alignLabel?: string;
+  beforeBehaviour?: ReactNode;
+  behaviourLabel?: string;
+  animateCount?: boolean;
+  onAnimateCount?: (next: boolean) => void;
+  animateDefaultOn?: boolean;
+  animateLabel?: string;
+  hoverLift?: boolean;
+  onHoverLift?: (next: boolean) => void;
+  hoverDefaultOn?: boolean;
+  hoverLabel?: string;
+  dividers?: boolean;
+  onDividers?: (next: boolean) => void;
+  dividersDefaultOn?: boolean;
+  dividersLabel?: string;
+  countDurationMs?: number;
+  onCountDurationMs?: (next: number | undefined) => void;
+  durationPlaceholder?: string;
+  dividerColor?: string;
+  onDividerColor?: (next: string) => void;
+  dividerFallback?: string;
+  dividerHeight?: string;
+  onDividerHeight?: (next: string) => void;
+  dividerHeightPlaceholder?: string;
+  after?: ReactNode;
+}) {
+  const animateOn = animateDefaultOn ? animateCount !== false : animateCount === true;
+  const hoverOn = hoverDefaultOn ? hoverLift !== false : Boolean(hoverLift);
+  const dividersOn = dividersDefaultOn ? dividers !== false : Boolean(dividers);
+  const showBehaviour = Boolean(onAnimateCount || onHoverLift || onDividers);
+  return (
+    <Group title={title}>
+      <div className="admin-form-grid">
+        {columnsSlot
+          ? columnsSlot
+          : columnDefaults && onColumns
+            ? <ColumnsEditor value={columns} onChange={onColumns} defaults={columnDefaults} />
+            : null}
+        {onGap ? <TextInput label="Gap" value={gap} onChange={onGap} placeholder={gapPlaceholder} /> : null}
+        {beforeBehaviour}
+        {onAlign ? <AlignButtons label={alignLabel} value={align} onChange={(next) => onAlign(next || '')} /> : null}
+        {showBehaviour ? (
+          <Field label={behaviourLabel}>
+            {onAnimateCount ? <Toggle label={animateLabel} checked={animateOn} onChange={onAnimateCount} /> : null}
+            {onHoverLift ? <Toggle label={hoverLabel} checked={hoverOn} onChange={onHoverLift} /> : null}
+            {onDividers ? <Toggle label={dividersLabel} checked={dividersOn} onChange={onDividers} /> : null}
+          </Field>
+        ) : null}
+        {onCountDurationMs ? (
+          <NumberInput
+            label="Count-up duration (ms)"
+            value={countDurationMs}
+            min={200}
+            step={100}
+            placeholder={durationPlaceholder}
+            onChange={onCountDurationMs}
+          />
+        ) : null}
+        {onDividerColor ? (
+          <ColorInput label="Divider color" value={dividerColor} onChange={onDividerColor} fallback={dividerFallback} />
+        ) : null}
+        {onDividerHeight ? (
+          <TextInput
+            label="Divider height"
+            value={dividerHeight}
+            onChange={onDividerHeight}
+            placeholder={dividerHeightPlaceholder}
+          />
+        ) : null}
+      </div>
+      {after}
+    </Group>
+  );
+}
+
+export function FamilyCountStatsStyleGroup({
+  title = 'Number, label & icon style',
+  description,
+  suffixColor,
+  onSuffixColor,
+  suffixFallback = 'var(--orange)',
+  suffixHint,
+  extraColors,
+  iconFirst = false,
+  iconMode,
+  iconTitle = 'Stat icon style',
+  iconValue,
+  onIconStyle,
+  iconPlaceholders,
+  iconFieldPlaceholders,
+  numberStyle,
+  onNumberStyle,
+  numberPlaceholder = '1.3rem (mono)',
+  labelStyle,
+  onLabelStyle,
+  labelPlaceholder,
+}: {
+  title?: string;
+  description?: string;
+  suffixColor?: string;
+  onSuffixColor?: (next: string) => void;
+  suffixFallback?: string;
+  suffixHint?: string;
+  extraColors?: ReactNode;
+  iconFirst?: boolean;
+  iconMode?: 'fields' | 'button';
+  iconTitle?: string;
+  iconValue?: object;
+  onIconStyle?: (next: object) => void;
+  iconPlaceholders?: Record<string, string>;
+  iconFieldPlaceholders?: { box?: string; size?: string; radius?: string; background?: string; color?: string; strokeWidth?: string };
+  numberStyle?: ElementStyle;
+  onNumberStyle?: (next: ElementStyle) => void;
+  numberPlaceholder?: string;
+  labelStyle?: ElementStyle;
+  onLabelStyle?: (next: ElementStyle) => void;
+  labelPlaceholder?: string;
+}) {
+  const icon =
+    iconMode && onIconStyle ? (
+      iconMode === 'fields' ? (
+        <IconStyleFields
+          title={iconTitle}
+          value={iconValue}
+          onChange={onIconStyle}
+          placeholders={iconFieldPlaceholders}
+        />
+      ) : (
+        <EditControlButton
+          title={iconTitle}
+          profile="iconStyle"
+          value={iconValue || {}}
+          onChange={onIconStyle}
+          placeholders={iconPlaceholders}
+        />
+      )
+    ) : null;
+  return (
+    <Group title={title} description={description}>
+      {onSuffixColor || extraColors ? (
+        <div className={extraColors ? 'admin-form-grid' : undefined}>
+          {extraColors}
+          {onSuffixColor ? (
+            <ColorInput
+              label="Prefix / suffix color"
+              value={suffixColor}
+              onChange={onSuffixColor}
+              fallback={suffixFallback}
+              hint={suffixHint}
+            />
+          ) : null}
+        </div>
+      ) : null}
+      {iconFirst ? icon : null}
+      {onNumberStyle ? (
+        <StyleEditor
+          title="Number style"
+          value={numberStyle}
+          onChange={onNumberStyle}
+          allowHide={false}
+          fontSizePlaceholder={numberPlaceholder}
+        />
+      ) : null}
+      {onLabelStyle ? (
+        <StyleEditor
+          title="Label style"
+          value={labelStyle}
+          onChange={onLabelStyle}
+          allowHide={false}
+          fontSizePlaceholder={labelPlaceholder}
+        />
+      ) : null}
+      {iconFirst ? null : icon}
+    </Group>
+  );
+}
+
+export function ProductPhotoOpacityGroup({
+  title = 'Background photos',
+  description,
+  photoOpacity,
+  onPhotoOpacity,
+  opacityStep = 0.05,
+  opacityPlaceholder = '0.62',
+  overlayLabel = 'Scrim override (CSS background)',
+  overlay,
+  onOverlay,
+  overlayPlaceholder,
+}: {
+  title?: string;
+  description?: string;
+  photoOpacity?: number;
+  onPhotoOpacity: (next: number | undefined) => void;
+  opacityStep?: number;
+  opacityPlaceholder?: string;
+  overlayLabel?: string;
+  overlay?: string;
+  onOverlay: (next: string) => void;
+  overlayPlaceholder?: string;
+}) {
+  return (
+    <Group title={title} description={description}>
+      <div className="admin-form-grid">
+        <NumberInput
+          label="Photo opacity (0–1)"
+          value={photoOpacity}
+          onChange={onPhotoOpacity}
+          min={0}
+          max={1}
+          step={opacityStep}
+          placeholder={opacityPlaceholder}
+        />
+      </div>
+      <TextArea
+        label={overlayLabel}
+        value={overlay || ''}
+        onChange={onOverlay}
+        rows={2}
+        placeholder={overlayPlaceholder}
       />
     </Group>
   );

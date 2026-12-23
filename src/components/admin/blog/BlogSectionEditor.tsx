@@ -2,23 +2,24 @@
 
 import Link from 'next/link';
 import {
-  AccentHeaderEditor,
   AlignButtons,
   BgMediaGroup,
   CardStyleFields,
   ColumnsEditor,
   createSectionFamilyEditor,
   ProductButtonsGroup,
+  FamilyAccentHeadingGroup,
   FamilyBreadcrumbGroup,
   FamilyCtaLayoutGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   FamilySectionCopyGroups,
   Field,
   Group,
-  HeroChromeFields,
   NapHint,
   NumberInput,
-  PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StringListEditor,
@@ -94,49 +95,36 @@ function CardOptionsGroup<T extends BlogCardOptions>({ value, onChange }: { valu
 function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) {
   const set = (patch: Partial<BlogHeroContent>) => onChange({ ...c, ...patch });
   const bc = c.breadcrumb || { items: [], separator: '/' };
-  const scroll = c.scrollBar || {};
   const ro = c.readout;
   const setRo = (patch: Partial<BlogHeroContent['readout']>) => set({ readout: { ...ro, ...patch } });
   return (
     <>
       <DesignGroup value={c.variant} onChange={(variant) => set({ variant })} />
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
-      <Group title="Layout, height & motion">
-        <HeroChromeFields
-          height={c.heroHeight}
-          heightFallback="auto"
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-        >
-          <AlignButtons label="Text align" value={c.align} options={['left', 'center']} onChange={(v) => set({ align: (v || undefined) as BlogHeroContent['align'] })} />
-          <SelectInput label="Vertical position (full / custom height)" value={c.vAlign || ''} options={HERO_VALIGN_CHOICES} onChange={(v) => set({ vAlign: v || undefined })} />
-          <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="760px" />
-          <Field label="Behaviour">
-            <Toggle label="Fade-up entrance animation" checked={c.entrance !== false} onChange={(entrance) => set({ entrance })} />
-            <Toggle label="Scroll progress bar at the top of the page" checked={!scroll.hidden} onChange={(v) => set({ scrollBar: { ...scroll, hidden: !v } })} />
-          </Field>
-          <TextInput
-            label="Scroll bar color / gradient"
-            value={scroll.gradient}
-            onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
-            placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
-          />
-        </HeroChromeFields>
-      </Group>
-      <FamilyBreadcrumbGroup
-        value={bc}
-        onChange={(breadcrumb) => set({ breadcrumb })}
-        showCurrentColor
-        currentColorFallback=""
-        currentColorHint="Empty = same as the links"
-        hoverColorFallback="var(--cyan)"
-        styleTitle="Breadcrumb style (color, font, size…)"
-        fontSizePlaceholder="0.78rem"
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
       />
+      <FamilyHeroLayoutGroup
+        height={c.heroHeight}
+        heightFallback="auto"
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
+        entrance={c.entrance !== false}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={c.scrollBar}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+        scrollBarOnWhenMissing
+      >
+        <AlignButtons label="Text align" value={c.align} options={['left', 'center']} onChange={(v) => set({ align: (v || undefined) as BlogHeroContent['align'] })} />
+        <SelectInput label="Vertical position (full / custom height)" value={c.vAlign || ''} options={HERO_VALIGN_CHOICES} onChange={(v) => set({ vAlign: v || undefined })} />
+        <TextInput label="Content max width" value={c.contentMaxWidth} onChange={(contentMaxWidth) => set({ contentMaxWidth })} placeholder="760px" />
+      </FamilyHeroLayoutGroup>
+      <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} preset="light" />
       <FamilyPageHeroCopyGroups
         eyebrow={c.eyebrow}
         title={c.title}
@@ -147,9 +135,7 @@ function BlogHeroEditor({ content: c, onChange }: EditorProps<BlogHeroContent>) 
         onHighlight={(highlight) => set({ highlight })}
         onLead={(lead) => set({ lead })}
       />
-      <Group title="Chips" description="Short topic chips under the lead">
-        <PillsEditor label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup title="Chips" description="Short topic chips under the lead" label="Chips" value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup
         title="Buttons"
         description=""
@@ -181,9 +167,7 @@ function BlogFeaturedEditor({ content: c, onChange }: EditorProps<BlogFeaturedCo
     <>
       <DesignGroup value={c.variant} onChange={(variant) => set({ variant })} />
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Which articles" open>
         <PostsHint />
         <div className="admin-form-grid">
@@ -236,9 +220,7 @@ function BlogTopicsEditor({ content: c, onChange }: EditorProps<BlogTopicsConten
     <>
       <DesignGroup value={c.variant} onChange={(variant) => set({ variant })} />
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Hidden by default; the bar works well on its own">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Hidden by default; the bar works well on its own" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Topics" open>
         <StringListEditor label="Topics, in order (must match post tags exactly)" items={c.topics} onChange={(topics) => set({ topics })} />
         <p className="az-admin-hint">Leave empty to list every tag used by published posts, most used first.</p>
@@ -265,9 +247,7 @@ function BlogFeedEditor({ content: c, onChange }: EditorProps<BlogFeedContent>) 
     <>
       <DesignGroup value={c.variant} onChange={(variant) => set({ variant })} />
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Listing" open>
         <PostsHint />
         <div className="admin-form-grid">

@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import MediaPicker from '@/components/admin/MediaPicker';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
-import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import {
   AlignButtons,
   BG_MOTION_OPTIONS,
@@ -11,10 +10,14 @@ import {
   CardStyleFields,
   ColorInput,
   createSectionFamilyEditor,
+  FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
+  FamilyCountStatsStyleGroup,
   FamilySectionCopyGroups,
+  FamilySectionHeaderGroup,
   Field,
   Group,
+  HeroChromeFields,
   HighlightEditor,
   IconEditor,
   ImageEditor,
@@ -26,7 +29,6 @@ import {
   NumberInput,
   Panel,
   SectionBoxGroup,
-  SectionHeaderEditor,
   SelectInput,
   SplitLayoutEditor,
   StyleEditor,
@@ -477,7 +479,7 @@ function HomeHeroEditor({ content: c, onChange }: EditorProps<HomeHeroContent>) 
         </div>
       </Group>
       <Group title="Overlay & glow">
-        <HeroScrimStrengthPicker value={c.scrimStrength} onChange={(scrimStrength) => set({ scrimStrength })} />
+        <HeroChromeFields scrim={c.scrimStrength} onScrim={(scrimStrength) => set({ scrimStrength })} />
         <div className="admin-form-grid">
           <TextArea
             label="Scrim gradient (all slides)"
@@ -789,36 +791,33 @@ function HomeStatsEditor({ content: c, onChange }: EditorProps<HomeStatsContent>
         iconPresets={HOME_ICON_PRESETS}
         iconPreviewClassName={ICON_PREVIEW}
       />
-      <Group title="Layout & motion">
-        <div className="admin-form-grid">
-          <HomeColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 6, tablet: 3, mobile: 2 }} />
-          <TextInput label="Gap" value={c.gap} onChange={(gap) => set({ gap })} placeholder="Design default" />
-          <Field label="Motion">
-            <Toggle label="Count up the numbers" checked={c.animateCount !== false} onChange={(animateCount) => set({ animateCount })} />
-            <Toggle label="Lift on hover" checked={c.hoverLift !== false} onChange={(hoverLift) => set({ hoverLift })} />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.countDurationMs}
-            min={200}
-            step={100}
-            placeholder="1400"
-            onChange={(countDurationMs) => set({ countDurationMs })}
-          />
-        </div>
-      </Group>
-      <Group title="Number, label & icon style">
-        <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" />
-        <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} />
-        <EditControlButton
-          title="Stat icon style"
-          profile="iconStyle"
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ size: '26px', color: 'var(--cyan)', hoverColor: 'var(--orange)', strokeWidth: '1.4', opacity: '0.85' }}
-        />
-      </Group>
+      <FamilyCountStatsLayoutGroup
+        columnsSlot={<HomeColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 6, tablet: 3, mobile: 2 }} />}
+        gap={c.gap}
+        onGap={(gap) => set({ gap })}
+        gapPlaceholder="Design default"
+        behaviourLabel="Motion"
+        animateCount={c.animateCount}
+        onAnimateCount={(animateCount) => set({ animateCount })}
+        animateLabel="Count up the numbers"
+        hoverLift={c.hoverLift}
+        onHoverLift={(hoverLift) => set({ hoverLift })}
+        countDurationMs={c.countDurationMs}
+        onCountDurationMs={(countDurationMs) => set({ countDurationMs })}
+        durationPlaceholder="1400"
+      />
+      <FamilyCountStatsStyleGroup
+        suffixColor={c.suffixColor}
+        onSuffixColor={(suffixColor) => set({ suffixColor })}
+        numberStyle={c.numberStyle}
+        onNumberStyle={(numberStyle) => set({ numberStyle })}
+        labelStyle={c.labelStyle}
+        onLabelStyle={(labelStyle) => set({ labelStyle })}
+        iconMode="button"
+        iconValue={is}
+        onIconStyle={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{ size: '26px', color: 'var(--cyan)', hoverColor: 'var(--orange)', strokeWidth: '1.4', opacity: '0.85' }}
+      />
     </>
   );
 }
@@ -836,9 +835,7 @@ function HomeWhyEditor({ content: c, onChange }: EditorProps<HomeWhyContent>) {
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="lg" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="lg" defaultsPlaceholder="Design default" />
       <Group title="Cards" open>
         <ListEditor<HomeWhyCard>
           label="Cards"
@@ -1030,9 +1027,7 @@ function HomeTimelineEditor({ content: c, onChange }: EditorProps<HomeTimelineCo
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
       <Group title="Milestones" open>
         <ListEditor<HomeTimelineItem>
           label="Milestones"
@@ -1098,9 +1093,7 @@ function HomeProjectsEditor({ content: c, onChange }: EditorProps<HomeProjectsCo
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
       <Group title="Project cards" description="Pull from case studies / catalog, or write your own cards" open>
         <div className="admin-form-grid">
           <SelectInput
@@ -1211,9 +1204,7 @@ function HomeIndustriesEditor({ content: c, onChange }: EditorProps<HomeIndustri
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
       <Group title="Header link">
         <Toggle label="Show link next to the header" checked={!link.hidden} onChange={(on) => setLink({ hidden: !on })} />
         <div className="admin-form-grid">
@@ -1315,9 +1306,7 @@ function HomeTestimonialsEditor({ content: c, onChange }: EditorProps<HomeTestim
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="base" defaultsPlaceholder="Design default" />
       <Group title="Testimonials" open>
         <ListEditor<HomeTestimonial>
           label="Testimonials"
@@ -1387,9 +1376,7 @@ function HomePartnersEditor({ content: c, onChange }: EditorProps<HomePartnersCo
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" open>
-        <SectionHeaderEditor value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="md" defaultsPlaceholder="Design default" />
-      </Group>
+      <FamilySectionHeaderGroup open value={c.header} onChange={(header) => set({ header })} highlight multilineTitle emptyHidden eyebrowScale="md" defaultsPlaceholder="Design default" />
       <Group title="Logos" description="Upload or pick many at once; drag order with the arrows" open>
         <LogosEditor items={c.logos || []} onChange={(logos) => set({ logos })} />
       </Group>

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  AccentHeaderEditor,
   AlignButtons,
   BgMediaGroup,
   CardStyleFields,
@@ -9,16 +8,21 @@ import {
   ColumnsEditor,
   createSectionFamilyEditor,
   ProductButtonsGroup,
+  FamilyAccentHeadingGroup,
   FamilyBreadcrumbGroup,
+  FamilyCountStatsLayoutGroup,
   FamilyCountStatsList,
+  FamilyCountStatsStyleGroup,
   FamilyCtaLayoutGroup,
   FamilyEyebrowGroup,
   FamilyHeadingHighlightGroup,
+  FamilyHeroLayoutGroup,
+  FamilyHeroShellGroups,
   FamilyPageHeroCopyGroups,
+  FamilyPillsGroup,
   FamilySectionCopyGroups,
   Field,
   Group,
-  HeroChromeFields,
   IconEditor,
   IconStyleFields,
   ImageEditor,
@@ -28,7 +32,6 @@ import {
   NapHint,
   NumberInput,
   ParagraphsEditor,
-  PillsEditor,
   SectionBoxGroup,
   SelectInput,
   StyleEditor,
@@ -156,65 +159,59 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
   const setLayout = (patch: Partial<LegacyHeroContent['layout']>) => set({ layout: { ...layout, ...patch } });
   const b = c.badge;
   const setBadge = (patch: Partial<LegacyHeroContent['badge']>) => set({ badge: { ...b, ...patch } });
-  const scroll = c.scrollBar || {};
   return (
     <>
-      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Background slideshow (images / videos)" withIndicators />
-      <Group title="Layout, height & motion">
-        <HeroChromeFields
-          height={c.heroHeight}
-          onHeight={(heroHeight) => set({ heroHeight })}
-          scrim={c.scrimStrength}
-          onScrim={(scrimStrength) => set({ scrimStrength })}
-          placement={c.placement}
-          onPlacement={(placement) => set({ placement })}
-          placementSlots={[
-            { name: 'text', label: 'Text block' },
-            { name: 'media', label: 'Badge' },
-          ]}
-        >
-          <AlignButtons
-            label="Badge column (when not pinned)"
-            value={layout.badgeSide}
-            options={['left', 'right']}
-            onChange={(v) => setLayout({ badgeSide: (v || 'right') as 'left' | 'right' })}
+      <FamilyHeroShellGroups
+        section={c.section}
+        onSection={(section) => set({ section })}
+        background={c.background}
+        onBackground={(background) => set({ background })}
+      />
+      <FamilyHeroLayoutGroup
+        height={c.heroHeight}
+        onHeight={(heroHeight) => set({ heroHeight })}
+        scrim={c.scrimStrength}
+        onScrim={(scrimStrength) => set({ scrimStrength })}
+        placement={c.placement}
+        onPlacement={(placement) => set({ placement })}
+        placementSlots={[
+          { name: 'text', label: 'Text block' },
+          { name: 'media', label: 'Badge' },
+        ]}
+        entrance={c.entrance !== false}
+        onEntrance={(entrance) => set({ entrance })}
+        scrollBar={c.scrollBar}
+        onScrollBar={(scrollBar) => set({ scrollBar })}
+        scrollBarOnWhenMissing
+      >
+        <AlignButtons
+          label="Badge column (when not pinned)"
+          value={layout.badgeSide}
+          options={['left', 'right']}
+          onChange={(v) => setLayout({ badgeSide: (v || 'right') as 'left' | 'right' })}
+        />
+        <SelectInput
+          label="Vertical alignment"
+          value={layout.alignItems || ''}
+          options={VALIGN_OPTIONS}
+          onChange={(v) => setLayout({ alignItems: (v || undefined) as LegacyHeroContent['layout']['alignItems'] })}
+        />
+        <TextInput
+          label="Column widths"
+          value={layout.columns}
+          onChange={(columns) => setLayout({ columns })}
+          placeholder="1.35fr 0.65fr"
+          hint="CSS grid columns in on-screen order. Empty = design default."
+        />
+        <TextInput label="Column gap" value={layout.gap} onChange={(gap) => setLayout({ gap })} placeholder="3rem" />
+        <Field label="Badge on small screens">
+          <Toggle
+            label="On tablet / phone, show the badge above the text"
+            checked={Boolean(layout.mobileBadgeFirst)}
+            onChange={(mobileBadgeFirst) => setLayout({ mobileBadgeFirst })}
           />
-          <SelectInput
-            label="Vertical alignment"
-            value={layout.alignItems || ''}
-            options={VALIGN_OPTIONS}
-            onChange={(v) => setLayout({ alignItems: (v || undefined) as LegacyHeroContent['layout']['alignItems'] })}
-          />
-          <TextInput
-            label="Column widths"
-            value={layout.columns}
-            onChange={(columns) => setLayout({ columns })}
-            placeholder="1.35fr 0.65fr"
-            hint="CSS grid columns in on-screen order. Empty = design default."
-          />
-          <TextInput label="Column gap" value={layout.gap} onChange={(gap) => setLayout({ gap })} placeholder="3rem" />
-          <Field label="Behaviour">
-            <Toggle
-              label="On tablet / phone, show the badge above the text"
-              checked={Boolean(layout.mobileBadgeFirst)}
-              onChange={(mobileBadgeFirst) => setLayout({ mobileBadgeFirst })}
-            />
-            <Toggle label="Fade-up entrance animation" checked={c.entrance !== false} onChange={(entrance) => set({ entrance })} />
-            <Toggle
-              label="Scroll progress bar at the top of the page"
-              checked={!scroll.hidden}
-              onChange={(v) => set({ scrollBar: { ...scroll, hidden: !v } })}
-            />
-          </Field>
-          <TextInput
-            label="Scroll bar color / gradient"
-            value={scroll.gradient}
-            onChange={(gradient) => set({ scrollBar: { ...scroll, gradient } })}
-            placeholder="linear-gradient(90deg,var(--orange),var(--yellow))"
-          />
-        </HeroChromeFields>
-      </Group>
+        </Field>
+      </FamilyHeroLayoutGroup>
       <FamilyBreadcrumbGroup value={bc} onChange={(breadcrumb) => set({ breadcrumb })} />
       <FamilyPageHeroCopyGroups
         eyebrow={c.eyebrow}
@@ -226,9 +223,7 @@ function LegacyHeroEditor({ content: c, onChange }: EditorProps<LegacyHeroConten
         onHighlight={(highlight) => set({ highlight })}
         onLead={(lead) => set({ lead })}
       />
-      <Group title="Pills">
-        <PillsEditor value={c.pills} onChange={(pills) => set({ pills })} />
-      </Group>
+      <FamilyPillsGroup value={c.pills} onChange={(pills) => set({ pills })} />
       <ProductButtonsGroup title="Buttons" description="Optional call-to-action buttons under the pills" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
       </ProductButtonsGroup>
@@ -293,40 +288,41 @@ export function LegacyStatsEditor({ content: c, onChange }: EditorProps<LegacySt
         iconPresets={LEGACY_ALL_ICON_PRESETS}
         iconPreviewClassName={ICON_PREVIEW}
       />
-      <Group title="Layout & motion">
-        <div className="admin-form-grid">
-          <ColumnsEditor value={c.columns} onChange={(columns) => set({ columns })} defaults={{ desktop: 4, tablet: 4, mobile: 2 }} />
-          <TextInput label="Gap" value={c.gap} onChange={(gap) => set({ gap })} placeholder="1.5rem" />
-          <AlignButtons label="Align" value={c.align} onChange={(align) => set({ align: (align || undefined) as LegacyStatsContent['align'] })} />
-          <Field label="Count-up">
-            <Toggle label="Animate numbers" checked={c.animateCount !== false} onChange={(animateCount) => set({ animateCount })} />
-          </Field>
-          <NumberInput
-            label="Count-up duration (ms)"
-            value={c.countDurationMs}
-            min={200}
-            step={100}
-            placeholder="1800"
-            onChange={(countDurationMs) => set({ countDurationMs })}
-          />
-          <Field label="Look">
-            <Toggle label="Lift on hover" checked={c.hoverLift !== false} onChange={(hoverLift) => set({ hoverLift })} />
-            <Toggle label="Divider lines between stats" checked={Boolean(c.dividers)} onChange={(dividers) => set({ dividers })} />
-          </Field>
-          <ColorInput label="Divider color" value={c.dividerColor} onChange={(dividerColor) => set({ dividerColor })} fallback="" />
-        </div>
-      </Group>
-      <Group title="Number, label & icon style">
-        <ColorInput label="Prefix / suffix color" value={c.suffixColor} onChange={(suffixColor) => set({ suffixColor })} fallback="var(--orange)" />
-        <StyleEditor title="Number style" value={c.numberStyle} onChange={(numberStyle) => set({ numberStyle })} allowHide={false} fontSizePlaceholder="1.3rem (mono)" />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.82rem" />
-        <IconStyleFields
-          title="Stat icon style"
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ size: '30px', color: 'var(--cyan)' }}
-        />
-      </Group>
+      <FamilyCountStatsLayoutGroup
+        columns={c.columns}
+        onColumns={(columns) => set({ columns })}
+        columnDefaults={{ desktop: 4, tablet: 4, mobile: 2 }}
+        gap={c.gap}
+        onGap={(gap) => set({ gap })}
+        gapPlaceholder="1.5rem"
+        align={c.align}
+        onAlign={(align) => set({ align: (align || undefined) as LegacyStatsContent['align'] })}
+        behaviourLabel="Look"
+        animateCount={c.animateCount}
+        onAnimateCount={(animateCount) => set({ animateCount })}
+        hoverLift={c.hoverLift}
+        onHoverLift={(hoverLift) => set({ hoverLift })}
+        dividers={c.dividers}
+        onDividers={(dividers) => set({ dividers })}
+        countDurationMs={c.countDurationMs}
+        onCountDurationMs={(countDurationMs) => set({ countDurationMs })}
+        durationPlaceholder="1800"
+        dividerColor={c.dividerColor}
+        onDividerColor={(dividerColor) => set({ dividerColor })}
+      />
+      <FamilyCountStatsStyleGroup
+        suffixColor={c.suffixColor}
+        onSuffixColor={(suffixColor) => set({ suffixColor })}
+        iconMode="fields"
+        iconValue={is}
+        onIconStyle={(iconStyle) => set({ iconStyle })}
+        iconFieldPlaceholders={{ size: '30px', color: 'var(--cyan)' }}
+        numberStyle={c.numberStyle}
+        onNumberStyle={(numberStyle) => set({ numberStyle })}
+        labelStyle={c.labelStyle}
+        onLabelStyle={(labelStyle) => set({ labelStyle })}
+        labelPlaceholder="0.82rem"
+      />
     </>
   );
 }
@@ -605,9 +601,7 @@ function LegacyJourneyEditor({ content: c, onChange }: EditorProps<LegacyJourney
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Milestones" description="Shown in order; cards alternate above / below the line" open>
         <ListEditor<LegacyMilestone>
           label="Milestones"
@@ -778,9 +772,7 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
       <BgMediaGroup value={c.background} onChange={(background) => set({ background })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Value cards" open>
         <ListEditor<LegacyValueCard>
           label="Cards"
@@ -866,9 +858,7 @@ function LegacyCapsEditor({ content: c, onChange }: EditorProps<LegacyCapsConten
   return (
     <>
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
-      <Group title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar">
-        <AccentHeaderEditor value={c.header} onChange={(header) => set({ header })} />
-      </Group>
+      <FamilyAccentHeadingGroup title="Section header" description="Eyebrow, heading (site heading level), subtitle, accent bar" value={c.header} onChange={(header) => set({ header })} />
       <Group title="Capability cards" description="A card with a link becomes fully clickable" open>
         <ListEditor<LegacyCapCard>
           label="Cards"

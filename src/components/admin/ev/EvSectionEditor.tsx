@@ -27,6 +27,7 @@ import {
   ProductEyebrowFields,
   ProductHeadGroup,
   ProductHeroHeightGroup,
+  ProductPhotoOpacityGroup,
   ProductSlideshowGroup,
   ProductStatsList,
   ProductStatsLayoutGroup,
@@ -273,26 +274,14 @@ function EvHeroEditor({ content: c, onChange }: EditorProps<EvHeroContent>) {
         ariaLabel
       />
 
-      <Group title="Background photos" description="Opacity of slide photos over the glow grid, and the darkening scrim">
-        <div className="admin-form-grid">
-          <NumberInput
-            label="Photo opacity (0–1)"
-            value={c.photoOpacity}
-            onChange={(photoOpacity) => set({ photoOpacity })}
-            min={0}
-            max={1}
-            step={0.05}
-            placeholder="0.62"
-          />
-        </div>
-        <TextArea
-          label="Scrim override (CSS background)"
-          value={c.photoOverlay || ''}
-          onChange={(photoOverlay) => set({ photoOverlay })}
-          rows={2}
-          placeholder="linear-gradient(90deg, rgba(6,14,33,.93), rgba(6,14,33,.2))"
-        />
-      </Group>
+      <ProductPhotoOpacityGroup
+        description="Opacity of slide photos over the glow grid, and the darkening scrim"
+        photoOpacity={c.photoOpacity}
+        onPhotoOpacity={(photoOpacity) => set({ photoOpacity })}
+        overlay={c.photoOverlay}
+        onOverlay={(photoOverlay) => set({ photoOverlay })}
+        overlayPlaceholder="linear-gradient(90deg, rgba(6,14,33,.93), rgba(6,14,33,.2))"
+      />
 
       <Group title="Hero slides" open>
         <ListEditor<EvHeroSlide>
