@@ -32,6 +32,7 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
@@ -600,9 +601,14 @@ function Ind101CategoryEditor({ content: c, onChange }: EditorProps<Ind101Catego
         <div className="admin-form-grid">
           <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback="" hint="Empty = accent color" />
         </div>
-        <StyleEditor title="Card title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Card text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Card link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} previewFrom={c} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Card title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.04rem', previewFrom: c, previewKey: 'titleStyle' },
+            { title: 'Card text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'bodyStyle' },
+            { title: 'Card link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, previewFrom: c, previewKey: 'linkStyle' },
+          ]}
+        />
       </Group>
     </>
   );

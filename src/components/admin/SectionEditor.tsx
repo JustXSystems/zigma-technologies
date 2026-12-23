@@ -30,7 +30,7 @@ import {
   type EcoGroupColorKey,
 } from '@/lib/eco-section';
 import type { LifeHighlight } from '@/lib/life-sections';
-import { HighlightEditor } from '@/components/admin/section-kit';
+import { Group, GroupProvider, HighlightEditor } from '@/components/admin/section-kit';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
 import HeroMotionFields, { type HeroScrollBar } from '@/components/admin/HeroMotionFields';
@@ -512,7 +512,11 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
             </div>
           ) : (
             <div>
-              {family ? <family.Editor type={section.type} content={content} onChange={setContent} /> : null}
+              {family ? (
+                <family.Editor type={section.type} content={content} onChange={setContent} />
+              ) : (
+                <div className="az-admin lz-admin">
+                  <GroupProvider>
               {(section.type === 'cta' ||
                 section.type === 'eco' ||
                 section.type === 'why' ||
@@ -537,6 +541,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                 section.type === 'internship' ||
                 section.type === 'careers_apply' ||
                 section.type === 'comparison_table') && (
+              <Group title="Heading" description="Eyebrow, heading and body copy" tab="content">
                 <div className="admin-form-grid">
                   {section.type !== 'cta' && section.type !== 'logo_marquee' && section.type !== 'cert_cta' ? (
                     <Field label="Eyebrow">
@@ -585,9 +590,11 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   ) : null}
                 </div>
+              </Group>
               )}
 
               {section.type === 'page_hero' ? (
+              <Group title="Page hero layout, media & buttons" tab="layout">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <Field label="Breadcrumb label">
                     <input className="admin-input" value={String(content.breadcrumb || '')} onChange={(e) => setField('breadcrumb', e.target.value)} />
@@ -652,9 +659,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     />
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'cert_hero' ? (
+              <Group title="Certifications hero layout & media" tab="layout">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <Field label="Tagline">
                     <input className="admin-input" value={String(content.tagline || '')} onChange={(e) => setField('tagline', e.target.value)} />
@@ -686,9 +696,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     />
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'cert_teaser' || section.type === 'cert_cta' ? (
+              <Group title="Call to action" tab="content">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <Field label="CTA label">
                     <input className="admin-input" value={String(content.cta || '')} onChange={(e) => setField('cta', e.target.value)} />
@@ -697,9 +710,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     <input className="admin-input" value={String(content.ctaHref || '')} onChange={(e) => setField('ctaHref', e.target.value)} />
                   </Field>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'cta' ? (
+              <Group title="CTA buttons & layout" tab="content">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <Field label="Layout variant">
                     <select
@@ -727,9 +743,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     <input className="admin-input" value={ctaFields.secondaryHref || ''} onChange={(e) => setField('secondaryHref', e.target.value)} />
                   </Field>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'split' ? (
+              <Group title="Split layout, media & features" tab="layout">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <div className="full">
                     <MediaPicker value={String(content.image || '')} onChange={(path) => setField('image', path)} />
@@ -909,9 +928,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </small>
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'industry_category' ? (
+              <Group title="Category cards & look" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Tone (background preset)">
@@ -1390,9 +1412,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     ))}
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'why' ? (
+              <Group title="Why cards" tab="content">
                 <div
                   style={{
                     marginTop: '0.8rem',
@@ -1523,9 +1548,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   ))}
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'hero' ? (
+              <Group title="Hero slides" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-toolbar" style={{ marginBottom: '0.6rem' }}>
                     <strong>Hero slides</strong>
@@ -1747,9 +1775,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   ))}
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'industries' ? (
+              <Group title="Industries layout & items" tab="layout">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Display layout">
@@ -1822,9 +1853,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </small>
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'industry_hub' ? (
+              <Group title="Hub cards" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Eyebrow class">
@@ -1885,9 +1919,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </small>
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'logo_marquee' ? (
+              <Group title="Logos" tab="content">
                 <div className="admin-field full" style={{ marginTop: '0.8rem' }}>
                   <Field label="Start position">
                     <select
@@ -1935,9 +1972,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     Image URL enables click-to-enlarge lightbox on the public page.
                   </small>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'testimonials' ? (
+              <Group title="Testimonials" tab="content">
                 <div className="admin-field full" style={{ marginTop: '0.8rem' }}>
                   <label>Testimonials (one per line: Quote | Name | Role)</label>
                   <textarea
@@ -1961,9 +2001,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     }
                   />
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'partners' ? (
+              <Group title="Partner logos" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-field full">
                     <label>Partner note</label>
@@ -1997,9 +2040,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     />
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'feature_grid' ? (
+              <Group title="Feature cards" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Tone">
@@ -2190,9 +2236,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     ))}
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'rich_text' ? (
+              <Group title="Rich text" tab="content">
                 <div className="admin-field full" style={{ marginTop: '0.8rem' }}>
                   <label>HTML</label>
                   <textarea
@@ -2202,9 +2251,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     onChange={(e) => setField('html', e.target.value)}
                   />
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'comparison_table' ? (
+              <Group title="Comparison table" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Feature column label">
@@ -2290,9 +2342,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     <small style={{ color: 'var(--admin-muted)' }}>e.g. <code>Delivery | Annual Maintenance | true | true | false | true | true</code></small>
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'projects_teaser' ? (
+              <Group title="Projects teaser" tab="content">
                 <div className="admin-form-grid" style={{ marginTop: '0.8rem' }}>
                   <Field label="Limit">
                     <input
@@ -2319,9 +2374,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     <input className="admin-input" value={String(content.ctaHref || '/projects')} onChange={(e) => setField('ctaHref', e.target.value)} />
                   </Field>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'timeline' ? (
+              <Group title="Timeline" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div
                     style={{
@@ -2466,9 +2524,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     />
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'eco' ? (
+              <Group title="Ecosystem groups" tab="content">
                 <div
                   style={{
                     marginTop: '0.8rem',
@@ -2573,9 +2634,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     );
                   })}
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'quick_contact' || section.type === 'culture_stats' || section.type === 'stats' ? (
+              <Group title="Stats & contact strip" tab="content">
                 <div className="admin-field full" style={{ marginTop: '0.8rem' }}>
                   <label>
                     {section.type === 'quick_contact'
@@ -2651,9 +2715,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     }}
                   />
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'locations' ? (
+              <Group title="Office locations" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div
                     style={{
@@ -3128,9 +3195,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     ))}
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'job_list' ? (
+              <Group title="Job openings" tab="content">
                 <div
                   style={{
                     marginTop: '0.8rem',
@@ -3256,9 +3326,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   ))}
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'internship' ? (
+              <Group title="Internship program" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Card title">
@@ -3310,9 +3383,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   </div>
                 </div>
+              
+              </Group>
               ) : null}
 
               {section.type === 'careers_apply' || section.type === 'enquiry_form' ? (
+              <Group title="Form copy" tab="content">
                 <div style={{ marginTop: '0.8rem' }}>
                   <div className="admin-form-grid">
                     <Field label="Form title">
@@ -3473,7 +3549,12 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
                     </div>
                   )}
                 </div>
+              
+              </Group>
               ) : null}
+                  </GroupProvider>
+                </div>
+              )}
             </div>
           )}
 

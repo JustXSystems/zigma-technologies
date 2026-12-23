@@ -3,7 +3,6 @@
 import {
   AccentBarFields,
   AlignButtons,
-  CardStyleFields,
   ColorInput,
   ColumnsEditor,
   createSectionFamilyEditor,
@@ -18,11 +17,12 @@ import {
   FamilyPageHeroCopyGroups,
   FamilyPillsGroup,
   FamilySectionCopyGroups,
+  FamilyCardLookGroup,
   FamilySectionHeaderGroup,
   Field,
+  FieldStylesGroup,
   Group,
   IconEditor,
-  IconStyleFields,
   ImageEditor,
   ListEditor,
   MediaItemsEditor,
@@ -297,35 +297,38 @@ function LifeCardsEditor({ content: c, onChange }: EditorProps<LifeCardsContent>
           </Field>
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCard}
-          placeholders={{
-            background: 'linear-gradient(160deg,#18335F 0%,#0F1F3D 100%)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            radius: '16px',
-            padding: '1.8rem 1.6rem',
-            shadow: '0 18px 36px -20px rgba(10,22,40,0.55)',
-          }}
-        >
-          <AlignButtons
-            label="Text align"
-            value={cs.textAlign}
-            onChange={(textAlign) => setCard({ textAlign: (textAlign || undefined) as LifeCardsContent['cardStyle']['textAlign'] })}
-          />
-          <Field label="Hover">
-            <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
-            <Toggle label="Accent border on hover" checked={cs.hoverBorder !== false} onChange={(hoverBorder) => setCard({ hoverBorder })} />
-          </Field>
-          <AccentBarFields value={bar} onChange={(accentBar) => setCard({ accentBar })} title="Card accent bar" />
-        </CardStyleFields>
-      </Group>
-      <Group title="Text styles (all cards)" description="Per-card title / body styles override these">
-        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.78rem" previewFrom={c} previewKey="numStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Body style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={c} previewKey="bodyStyle" />
-      </Group>
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCard}
+        cardPlaceholders={{
+          background: 'linear-gradient(160deg,#18335F 0%,#0F1F3D 100%)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          radius: '16px',
+          padding: '1.8rem 1.6rem',
+          shadow: '0 18px 36px -20px rgba(10,22,40,0.55)',
+        }}
+        cardExtra={
+          <>
+            <AlignButtons
+              label="Text align"
+              value={cs.textAlign}
+              onChange={(textAlign) => setCard({ textAlign: (textAlign || undefined) as LifeCardsContent['cardStyle']['textAlign'] })}
+            />
+            <Field label="Hover">
+              <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
+              <Toggle label="Accent border on hover" checked={cs.hoverBorder !== false} onChange={(hoverBorder) => setCard({ hoverBorder })} />
+            </Field>
+            <AccentBarFields value={bar} onChange={(accentBar) => setCard({ accentBar })} title="Card accent bar" />
+          </>
+        }
+        textTitle="Text styles (all cards)"
+        textDescription="Per-card title / body styles override these"
+        textFields={[
+          { title: 'Number style', value: c.numStyle, onChange: (numStyle) => set({ numStyle }), allowHide: false, fontSizePlaceholder: '0.78rem', previewFrom: c, previewKey: 'numStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.15rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Body style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.92rem', previewFrom: c, previewKey: 'bodyStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -383,35 +386,33 @@ function LifeRolesEditor({ content: c, onChange }: EditorProps<LifeRolesContent>
           </Field>
         </div>
       </Group>
-      <Group title="Card style">
-        <CardStyleFields
-          value={cs}
-          onChange={setCard}
-          placeholders={{
-            background: 'Default: frosted white on light, glass on dark',
-            border: '1px solid rgba(60,110,170,0.18)',
-            radius: '14px',
-            padding: '1.5rem',
-            shadow: '0 14px 30px -22px rgba(30,70,120,0.35)',
-          }}
-        >
+      <FamilyCardLookGroup
+        card={cs}
+        onCard={setCard}
+        cardPlaceholders={{
+          background: 'Default: frosted white on light, glass on dark',
+          border: '1px solid rgba(60,110,170,0.18)',
+          radius: '14px',
+          padding: '1.5rem',
+          shadow: '0 14px 30px -22px rgba(30,70,120,0.35)',
+        }}
+        cardExtra={
           <Field label="Hover">
             <Toggle label="Lift on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
             <Toggle label="Accent line on hover" checked={cs.topBar !== false} onChange={(topBar) => setCard({ topBar })} />
           </Field>
-        </CardStyleFields>
-      </Group>
-      <Group title="Icon box style (all roles)" description="Per-role icon settings override these">
-        <IconStyleFields
-          value={is}
-          onChange={(iconStyle) => set({ iconStyle })}
-          placeholders={{ box: '64px', size: '40px', radius: '16px', background: '#FFFFFF', strokeWidth: '2.2' }}
-        />
-      </Group>
-      <Group title="Text styles (all roles)">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
-      </Group>
+        }
+        iconTitle="Icon box style (all roles)"
+        iconDescription="Per-role icon settings override these"
+        icon={is}
+        onIcon={(iconStyle) => set({ iconStyle })}
+        iconPlaceholders={{ box: '64px', size: '40px', radius: '16px', background: '#FFFFFF', strokeWidth: '2.2' }}
+        textTitle="Text styles (all roles)"
+        textFields={[
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.05rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -580,11 +581,14 @@ function LifeEventsEditor({ content: c, onChange }: EditorProps<LifeEventsConten
         </div>
         <StyleEditor title="Caption style (tiles & album names)" value={c.captionStyle} onChange={(captionStyle) => set({ captionStyle })} allowHide={false} previewFrom={c} previewKey="captionStyle" />
       </Group>
-      <Group title="Group heading styles">
-        <StyleEditor title="Group title style" value={c.groupTitleStyle} onChange={(groupTitleStyle) => set({ groupTitleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.4rem,2.4vw,1.9rem)" previewFrom={c} previewKey="groupTitleStyle" />
-        <StyleEditor title="Group number style" value={c.groupNumStyle} onChange={(groupNumStyle) => set({ groupNumStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={c} previewKey="groupNumStyle" />
-        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} previewFrom={c} previewKey="tagStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Group heading styles"
+        rows={[
+          { title: 'Group title style', value: c.groupTitleStyle, onChange: (groupTitleStyle) => set({ groupTitleStyle }), allowHide: false, fontSizePlaceholder: 'clamp(1.4rem,2.4vw,1.9rem)', previewFrom: c, previewKey: 'groupTitleStyle' },
+          { title: 'Group number style', value: c.groupNumStyle, onChange: (groupNumStyle) => set({ groupNumStyle }), allowHide: false, fontSizePlaceholder: '0.8rem', previewFrom: c, previewKey: 'groupNumStyle' },
+          { title: 'Tag chip style', value: c.tagStyle, onChange: (tagStyle) => set({ tagStyle }), allowHide: false, previewFrom: c, previewKey: 'tagStyle' },
+        ]}
+      />
       <Group title="Footnote">
         <TextElementEditor label="Note" value={c.note} onChange={(note) => set({ note })} />
       </Group>

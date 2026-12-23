@@ -23,11 +23,13 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
+  IconStyleFields,
   type EditorProps,
 } from '@/components/admin/section-kit';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
@@ -42,7 +44,6 @@ import {
   type ContactHelpVariant,
   type ContactHeroContent,
   type ContactHoursRow,
-  type ContactIconStyle,
   type ContactLocation,
   type ContactLocationsContent,
   type ContactOffice,
@@ -63,31 +64,7 @@ function embedSrc(v: string) {
 }
 
 
-export function IconStyleFields({
-  value,
-  onChange,
-  placeholders,
-}: {
-  value?: ContactIconStyle;
-  onChange: (next: ContactIconStyle) => void;
-  placeholders: { box: string; size: string; radius: string; background: string; color: string };
-}) {
-  return (
-    <EditControlButton
-      title="Icon style"
-      profile="iconStyle"
-      value={value || {}}
-      onChange={onChange}
-      placeholders={{
-        boxSize: placeholders.box,
-        size: placeholders.size,
-        radius: placeholders.radius,
-        background: placeholders.background,
-        color: placeholders.color,
-      }}
-    />
-  );
-}
+export { IconStyleFields };
 
 export function ActionFields<T extends { href?: string; subject?: string; role?: string; newTab?: boolean }>({
   value,
@@ -264,8 +241,13 @@ function ContactQuickEditor({ content: c, onChange }: EditorProps<ContactQuickCo
           <ColorInput label="Value hover color" value={c.hoverColor} onChange={(hoverColor) => set({ hoverColor })} fallback="var(--cyan)" />
           <ColorInput label="Emergency value color" value={em.color} onChange={(color) => setEm({ color })} fallback="var(--orange)" />
         </div>
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.66rem" previewFrom={c} previewKey="labelStyle" />
-        <StyleEditor title="Value style" value={c.valueStyle} onChange={(valueStyle) => set({ valueStyle })} allowHide={false} fontSizePlaceholder="0.98rem" previewFrom={c} previewKey="valueStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Label style', value: c.labelStyle, onChange: (labelStyle) => set({ labelStyle }), allowHide: false, fontSizePlaceholder: '0.66rem', previewFrom: c, previewKey: 'labelStyle' },
+            { title: 'Value style', value: c.valueStyle, onChange: (valueStyle) => set({ valueStyle }), allowHide: false, fontSizePlaceholder: '0.98rem', previewFrom: c, previewKey: 'valueStyle' },
+          ]}
+        />
       </Group>
     </>
   );
@@ -414,12 +396,16 @@ export function ContactHelpEditor({
           placeholders={{ box: '46px', size: '24px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
         />
       </Group>
-      <Group title="Card text style">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.12rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.98rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={c} previewKey="linkStyle" />
+      <FieldStylesGroup
+        title="Card text style"
+        rows={[
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.12rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.98rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      >
         <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
-      </Group>
+      </FieldStylesGroup>
     </>
   );
 }
@@ -617,10 +603,15 @@ function ContactLocationsEditor({ content: c, onChange }: EditorProps<ContactLoc
       </Group>
       <Group title="Office card text">
         <TextInput label="Default directions label" value={c.directionsLabel} onChange={(directionsLabel) => set({ directionsLabel })} placeholder="Get Directions →" />
-        <StyleEditor title="Tag style (color, border…)" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} fontSizePlaceholder="0.62rem" previewFrom={c} previewKey="tagStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.02rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Address style" value={c.addressStyle} onChange={(addressStyle) => set({ addressStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="addressStyle" />
-        <StyleEditor title="Phone / email / directions link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={c} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Tag style (color, border…)', value: c.tagStyle, onChange: (tagStyle) => set({ tagStyle }), allowHide: false, fontSizePlaceholder: '0.62rem', previewFrom: c, previewKey: 'tagStyle' },
+            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'titleStyle' },
+            { title: 'Address style', value: c.addressStyle, onChange: (addressStyle) => set({ addressStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'addressStyle' },
+            { title: 'Phone / email / directions link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
+          ]}
+        />
         <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
       </Group>
     </>
@@ -752,7 +743,7 @@ function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormCont
           <ColorInput label="Divider color" value={side.dividerColor} onChange={(dividerColor) => setSide({ dividerColor })} fallback="rgba(255,255,255,0.1)" />
           <ColorInput label="Link hover color" value={side.linkHoverColor} onChange={(linkHoverColor) => setSide({ linkHoverColor })} fallback="var(--cyan)" />
         </div>
-        <StyleEditor title="Block heading style (Direct Contact, Business Hours…)" value={side.headingStyle} onChange={(headingStyle) => setSide({ headingStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={side} previewKey="headingStyle" />
+        <StyleEditor title="Block heading style (Direct Contact, Business Hours…)" value={side.headingStyle} onChange={(headingStyle) => setSide({ headingStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={side} previewKey="headingStyle" previewText={side.title?.text} />
       </Group>
       <Group title="Direct contact items">
         <NapHint />
@@ -784,8 +775,13 @@ function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormCont
           onChange={(iconStyle) => setSide({ iconStyle })}
           placeholders={{ box: '36px', size: '18px', radius: '8px', background: 'rgba(255,255,255,0.08)', color: 'var(--cyan)' }}
         />
-        <StyleEditor title="Item label style" value={side.labelStyle} onChange={(labelStyle) => setSide({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" previewFrom={side} previewKey="labelStyle" />
-        <StyleEditor title="Item value style" value={side.valueStyle} onChange={(valueStyle) => setSide({ valueStyle })} allowHide={false} fontSizePlaceholder="0.95rem" previewFrom={side} previewKey="valueStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Item label style', value: side.labelStyle, onChange: (labelStyle) => setSide({ labelStyle }), allowHide: false, fontSizePlaceholder: '0.7rem', previewFrom: side, previewKey: 'labelStyle', previewText: side.items?.[0]?.label },
+            { title: 'Item value style', value: side.valueStyle, onChange: (valueStyle) => setSide({ valueStyle }), allowHide: false, fontSizePlaceholder: '0.95rem', previewFrom: side, previewKey: 'valueStyle', previewText: side.items?.[0]?.value },
+          ]}
+        />
       </Group>
       <Group title="Business hours">
         <TextElementEditor label="Block title" value={side.hoursTitle} onChange={(hoursTitle) => setSide({ hoursTitle })} />
@@ -803,8 +799,13 @@ function ContactFormEditor({ content: c, onChange }: EditorProps<ContactFormCont
             </div>
           )}
         />
-        <StyleEditor title="Row label style" value={side.hoursLabelStyle} onChange={(hoursLabelStyle) => setSide({ hoursLabelStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={side} previewKey="hoursLabelStyle" />
-        <StyleEditor title="Row time style" value={side.hoursValueStyle} onChange={(hoursValueStyle) => setSide({ hoursValueStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={side} previewKey="hoursValueStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Row label style', value: side.hoursLabelStyle, onChange: (hoursLabelStyle) => setSide({ hoursLabelStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: side, previewKey: 'hoursLabelStyle', previewText: side.hours?.[0]?.label },
+            { title: 'Row time style', value: side.hoursValueStyle, onChange: (hoursValueStyle) => setSide({ hoursValueStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: side, previewKey: 'hoursValueStyle', previewText: side.hours?.[0]?.value },
+          ]}
+        />
       </Group>
       <Group title="Offices list" description="Optional list of offices inside the contact panel">
         <TextElementEditor label="Block title" value={side.officesTitle} onChange={(officesTitle) => setSide({ officesTitle })} />

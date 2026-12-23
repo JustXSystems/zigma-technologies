@@ -15,14 +15,16 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
+  IconStyleFields,
   type EditorProps,
 } from '@/components/admin/section-kit';
-import { ContactHeroEditor, IconStyleFields } from '@/components/admin/contact/ContactSectionEditor';
+import { ContactHeroEditor } from '@/components/admin/contact/ContactSectionEditor';
 import { CertsCtaEditor } from '@/components/admin/certifications/CertificationsSectionEditor';
 import {
   PRIVACY_ALL_ICON_PRESETS,
@@ -148,10 +150,15 @@ export function PrivacyPolicyEditor({ content: c, onChange }: EditorProps<Privac
           <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange)" />
           <ColorInput label="List bullet color" value={c.markerColor} onChange={(markerColor) => set({ markerColor })} fallback="var(--orange)" />
         </div>
-        <StyleEditor title="Policy text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="var(--text-base)" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Block title style" value={c.blockTitleStyle} onChange={(blockTitleStyle) => set({ blockTitleStyle })} allowHide={false} fontSizePlaceholder="1.35rem" previewFrom={c} previewKey="blockTitleStyle" />
-        <StyleEditor title="Last updated style" value={c.updatedStyle} onChange={(updatedStyle) => set({ updatedStyle })} allowHide={false} fontSizePlaceholder="0.76rem" previewFrom={c} previewKey="updatedStyle" />
-        <StyleEditor title="Intro style" value={c.introStyle} onChange={(introStyle) => set({ introStyle })} allowHide={false} fontSizePlaceholder="var(--text-lead)" previewFrom={c} previewKey="introStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Policy text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: 'var(--text-base)', previewFrom: c, previewKey: 'bodyStyle' },
+            { title: 'Block title style', value: c.blockTitleStyle, onChange: (blockTitleStyle) => set({ blockTitleStyle }), allowHide: false, fontSizePlaceholder: '1.35rem', previewFrom: c, previewKey: 'blockTitleStyle' },
+            { title: 'Last updated style', value: c.updatedStyle, onChange: (updatedStyle) => set({ updatedStyle }), allowHide: false, fontSizePlaceholder: '0.76rem', previewFrom: c, previewKey: 'updatedStyle' },
+            { title: 'Intro style', value: c.introStyle, onChange: (introStyle) => set({ introStyle }), allowHide: false, fontSizePlaceholder: 'var(--text-lead)', previewFrom: c, previewKey: 'introStyle' },
+          ]}
+        />
       </Group>
       <Group title="Content panel" description="Optional card around the policy text (empty = no card)">
         <CardStyleFields

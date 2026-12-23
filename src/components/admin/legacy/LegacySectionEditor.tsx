@@ -34,6 +34,7 @@ import {
   ParagraphsEditor,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
@@ -572,8 +573,13 @@ function LegacyStoryEditor({ content: c, onChange }: EditorProps<LegacyStoryCont
           <TextInput label="Border" value={k.border} onChange={(border) => setKeep({ border })} />
           <TextInput label="Radius" value={k.radius} onChange={(radius) => setKeep({ radius })} placeholder="12px" />
         </div>
-        <StyleEditor title="Point title style" value={k.titleStyle} onChange={(titleStyle) => setKeep({ titleStyle })} allowHide={false} previewFrom={k} previewKey="titleStyle" />
-        <StyleEditor title="Point text style" value={k.bodyStyle} onChange={(bodyStyle) => setKeep({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.94rem" previewFrom={k} previewKey="bodyStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Point title style', value: k.titleStyle, onChange: (titleStyle) => setKeep({ titleStyle }), allowHide: false, previewFrom: k, previewKey: 'titleStyle' },
+            { title: 'Point text style', value: k.bodyStyle, onChange: (bodyStyle) => setKeep({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.94rem', previewFrom: k, previewKey: 'bodyStyle' },
+          ]}
+        />
       </Group>
       <ProductButtonsGroup title="Buttons" description="Optional" ctas={c.ctas} onChange={(ctas) => set({ ctas })}>
         <NapHint />
@@ -737,12 +743,15 @@ function LegacyJourneyEditor({ content: c, onChange }: EditorProps<LegacyJourney
           <TextInput label="Card media height" value={card.mediaHeight} onChange={(mediaHeight) => setCard({ mediaHeight })} placeholder="120px" />
         </div>
       </Group>
-      <Group title="Card text styles">
-        <StyleEditor title="Year style" value={c.yearStyle} onChange={(yearStyle) => set({ yearStyle })} allowHide={false} fontSizePlaceholder="0.78rem" previewFrom={c} previewKey="yearStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.4rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Tag chip style" value={c.tagStyle} onChange={(tagStyle) => set({ tagStyle })} allowHide={false} fontSizePlaceholder="0.72rem" previewFrom={c} previewKey="tagStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Card text styles"
+        rows={[
+          { title: 'Year style', value: c.yearStyle, onChange: (yearStyle) => set({ yearStyle }), allowHide: false, fontSizePlaceholder: '0.78rem', previewFrom: c, previewKey: 'yearStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.4rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Tag chip style', value: c.tagStyle, onChange: (tagStyle) => set({ tagStyle }), allowHide: false, fontSizePlaceholder: '0.72rem', previewFrom: c, previewKey: 'tagStyle' },
+        ]}
+      />
       <Group title="Controls (prev / play / next)">
         <div className="admin-form-grid">
           <Field label="Show">
@@ -837,11 +846,15 @@ function LegacyValuesEditor({ content: c, onChange }: EditorProps<LegacyValuesCo
           placeholders={{ box: '52px', size: '26px', radius: '14px', strokeWidth: '1.8' }}
         />
       </Group>
-      <Group title="Text styles (all cards)" description="Per-card title / text styles override these">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.12rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="linkStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all cards)"
+        description="Per-card title / text styles override these"
+        rows={[
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.12rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -920,12 +933,16 @@ function LegacyCapsEditor({ content: c, onChange }: EditorProps<LegacyCapsConten
           </Field>
         </CardStyleFields>
       </Group>
-      <Group title="Text styles (all cards)" description="Per-card title / text styles override these">
-        <StyleEditor title="Number style" value={c.numStyle} onChange={(numStyle) => set({ numStyle })} allowHide={false} fontSizePlaceholder="0.74rem" previewFrom={c} previewKey="numStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.15rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="linkStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all cards)"
+        description="Per-card title / text styles override these"
+        rows={[
+          { title: 'Number style', value: c.numStyle, onChange: (numStyle) => set({ numStyle }), allowHide: false, fontSizePlaceholder: '0.74rem', previewFrom: c, previewKey: 'numStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.15rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -1031,10 +1048,13 @@ function LegacyNextEditor({ content: c, onChange }: EditorProps<LegacyNextConten
           </Field>
         </div>
       </Group>
-      <Group title="Item text styles">
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.05rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={c} previewKey="bodyStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Item text styles"
+        rows={[
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.05rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.9rem', previewFrom: c, previewKey: 'bodyStyle' },
+        ]}
+      />
     </>
   );
 }

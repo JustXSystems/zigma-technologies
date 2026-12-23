@@ -11,7 +11,6 @@ import {
   NumberInput,
   SelectInput,
   StringListEditor,
-  StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
@@ -20,6 +19,7 @@ import {
   ShowToggle,
   ImageField,
   VideoField,
+  StylesGroup,
   ProductIconStyleFields,
   ProductBoxGroup,
   ProductEyebrowFields,
@@ -393,67 +393,29 @@ function PowerHeroEditor({ content: c, onChange }: EditorProps<PowerHeroContent>
         onChange={(panelStyle) => set({ panelStyle })}
       />
 
-      <Group
+      <StylesGroup
         title="Hero element typography & styling"
         description="Font, desktop/mobile size, weight, color, spacing & box overrides for every hero element"
-      >
-        <StyleEditor
-          title="Slide pill / badge"
-          value={c.styles?.pill}
-          onChange={(pill) => set({ styles: { ...c.styles, pill } })} previewFrom={c} previewKey="pill" />
-        <StyleEditor
-          title="Hero headline (H1)"
-          value={c.styles?.title}
-          onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor
-          title="Headline accent word"
-          value={c.styles?.titleAccent}
-          onChange={(titleAccent) => set({ styles: { ...c.styles, titleAccent } })} previewFrom={c} previewKey="titleAccent" />
-        <StyleEditor
-          title="Feature chips"
-          value={c.styles?.chip}
-          onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-        <StyleEditor
-          title="Slide description"
-          value={c.styles?.description}
-          onChange={(description) => set({ styles: { ...c.styles, description } })} previewFrom={c} previewKey="description" />
-        <StyleEditor
-          title="Primary button"
-          value={c.styles?.primaryBtn}
-          onChange={(primaryBtn) => set({ styles: { ...c.styles, primaryBtn } })} previewFrom={c} previewKey="primaryBtn" />
-        <StyleEditor
-          title="Secondary / sizing button"
-          value={c.styles?.sizingBtn}
-          onChange={(sizingBtn) => set({ styles: { ...c.styles, sizingBtn } })} previewFrom={c} previewKey="sizingBtn" />
-        <StyleEditor
-          title="Text link"
-          value={c.styles?.textLink}
-          onChange={(textLink) => set({ styles: { ...c.styles, textLink } })} previewFrom={c} previewKey="textLink" />
-        <StyleEditor
-          title="Stat numbers"
-          value={c.styles?.statValue}
-          onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
-        <StyleEditor
-          title="Stat labels"
-          value={c.styles?.statLabel}
-          onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
-        <StyleEditor
-          title="Panel badge"
-          value={c.styles?.panelTitle}
-          onChange={(panelTitle) => set({ styles: { ...c.styles, panelTitle } })} previewFrom={c} previewKey="panelTitle" />
-        <StyleEditor
-          title="Panel live label"
-          value={c.styles?.panelLive}
-          onChange={(panelLive) => set({ styles: { ...c.styles, panelLive } })} previewFrom={c} previewKey="panelLive" />
-        <StyleEditor
-          title="Panel reading labels"
-          value={c.styles?.readingLabel}
-          onChange={(readingLabel) => set({ styles: { ...c.styles, readingLabel } })} previewFrom={c} previewKey="readingLabel" />
-        <StyleEditor
-          title="Panel reading values"
-          value={c.styles?.readingValue}
-          onChange={(readingValue) => set({ styles: { ...c.styles, readingValue } })} previewFrom={c} previewKey="readingValue" />
-      </Group>
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['pill', 'Slide pill / badge'],
+          ['title', 'Hero headline (H1)'],
+          ['titleAccent', 'Headline accent word'],
+          ['chip', 'Feature chips'],
+          ['description', 'Slide description'],
+          ['primaryBtn', 'Primary button'],
+          ['sizingBtn', 'Secondary / sizing button'],
+          ['textLink', 'Text link'],
+          ['statValue', 'Stat numbers'],
+          ['statLabel', 'Stat labels'],
+          ['panelTitle', 'Panel badge'],
+          ['panelLive', 'Panel live label'],
+          ['readingLabel', 'Panel reading labels'],
+          ['readingValue', 'Panel reading values'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -474,11 +436,17 @@ function PowerStatsEditor({ content: c, onChange }: EditorProps<PowerStatsConten
         suffixPlaceholder="+ or ×7"
       />
       <ProductStatsLayoutGroup value={c} onChange={onChange} durationPlaceholder="1400" showDivider={false} />
-      <Group title="Stat typography & styling">
-        <StyleEditor title="Number" value={c.styles?.value} onChange={(value) => set({ styles: { ...c.styles, value } })} previewFrom={c} previewKey="value" />
-        <StyleEditor title="Suffix" value={c.styles?.suffix} onChange={(suffix) => set({ styles: { ...c.styles, suffix } })} previewFrom={c} previewKey="suffix" />
-        <StyleEditor title="Label" value={c.styles?.label} onChange={(label) => set({ styles: { ...c.styles, label } })} previewFrom={c} previewKey="label" />
-      </Group>
+      <StylesGroup
+        title="Stat typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['value', 'Number'],
+          ['suffix', 'Suffix'],
+          ['label', 'Label'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -584,32 +552,20 @@ function PowerLanesEditor({ content: c, onChange }: EditorProps<PowerLanesConten
         value={c.cardStyle}
         onChange={(cardStyle) => set({ cardStyle })}
       />
-      <Group title="Lane element typography & styling">
-        <StyleEditor
-          title="Lane number"
-          value={c.styles?.num}
-          onChange={(num) => set({ styles: { ...c.styles, num } })} previewFrom={c} previewKey="num" />
-        <StyleEditor
-          title="Lane title"
-          value={c.styles?.title}
-          onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor
-          title="Lane subtitle"
-          value={c.styles?.subtitle}
-          onChange={(subtitle) => set({ styles: { ...c.styles, subtitle } })} previewFrom={c} previewKey="subtitle" />
-        <StyleEditor
-          title="Bullet items"
-          value={c.styles?.bullet}
-          onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} previewFrom={c} previewKey="bullet" />
-        <StyleEditor
-          title="Card link"
-          value={c.styles?.link}
-          onChange={(link) => set({ styles: { ...c.styles, link } })} previewFrom={c} previewKey="link" />
-        <StyleEditor
-          title="Helper note text"
-          value={c.styles?.note}
-          onChange={(note) => set({ styles: { ...c.styles, note } })} previewFrom={c} previewKey="note" />
-      </Group>
+      <StylesGroup
+        title="Lane element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['num', 'Lane number'],
+          ['title', 'Lane title'],
+          ['subtitle', 'Lane subtitle'],
+          ['bullet', 'Bullet items'],
+          ['link', 'Card link'],
+          ['note', 'Helper note text'],
+        ]}
+        content={c}
+      />
       <Group title="Bottom helper note">
         <ShowToggle
           hidden={c.noteHidden}
@@ -816,40 +772,22 @@ function PowerE2eEditor({ content: c, onChange }: EditorProps<PowerE2eContent>) 
         value={c.promiseStyle}
         onChange={(promiseStyle) => set({ promiseStyle })}
       />
-      <Group title="Step & promise typography & styling">
-        <StyleEditor
-          title="Stat pill value"
-          value={c.styles?.statValue}
-          onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
-        <StyleEditor
-          title="Stat pill label"
-          value={c.styles?.statLabel}
-          onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
-        <StyleEditor
-          title="Step title"
-          value={c.styles?.stepTitle}
-          onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })} previewFrom={c} previewKey="stepTitle" />
-        <StyleEditor
-          title="Step description"
-          value={c.styles?.stepDesc}
-          onChange={(stepDesc) => set({ styles: { ...c.styles, stepDesc } })} previewFrom={c} previewKey="stepDesc" />
-        <StyleEditor
-          title="Dial detail chips"
-          value={c.styles?.chip}
-          onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-        <StyleEditor
-          title="Stepper outcome callout"
-          value={c.styles?.getText}
-          onChange={(getText) => set({ styles: { ...c.styles, getText } })} previewFrom={c} previewKey="getText" />
-        <StyleEditor
-          title="Promise heading"
-          value={c.styles?.promiseHeading}
-          onChange={(promiseHeading) => set({ styles: { ...c.styles, promiseHeading } })} previewFrom={c} previewKey="promiseHeading" />
-        <StyleEditor
-          title="Promise items"
-          value={c.styles?.promiseItem}
-          onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })} previewFrom={c} previewKey="promiseItem" />
-      </Group>
+      <StylesGroup
+        title="Step & promise typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['statValue', 'Stat pill value'],
+          ['statLabel', 'Stat pill label'],
+          ['stepTitle', 'Step title'],
+          ['stepDesc', 'Step description'],
+          ['chip', 'Dial detail chips'],
+          ['getText', 'Stepper outcome callout'],
+          ['promiseHeading', 'Promise heading'],
+          ['promiseItem', 'Promise items'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -1095,64 +1033,28 @@ function PowerGuideEditor({ content: c, onChange }: EditorProps<PowerGuideConten
         value={c.modalStyle}
         onChange={(modalStyle) => set({ modalStyle })}
       />
-      <Group title="Guide & sizer element typography & styling">
-        <StyleEditor
-          title="Sidebar tab title"
-          value={c.styles?.tabTitle}
-          onChange={(tabTitle) => set({ styles: { ...c.styles, tabTitle } })} previewFrom={c} previewKey="tabTitle" />
-        <StyleEditor
-          title="Sidebar tab subtitle"
-          value={c.styles?.tabSubtitle}
-          onChange={(tabSubtitle) => set({ styles: { ...c.styles, tabSubtitle } })} previewFrom={c} previewKey="tabSubtitle" />
-        <StyleEditor
-          title="Art badge"
-          value={c.styles?.badge}
-          onChange={(badge) => set({ styles: { ...c.styles, badge } })} previewFrom={c} previewKey="badge" />
-        <StyleEditor
-          title="Detail kicker"
-          value={c.styles?.kicker}
-          onChange={(kicker) => set({ styles: { ...c.styles, kicker } })} previewFrom={c} previewKey="kicker" />
-        <StyleEditor
-          title="Detail title"
-          value={c.styles?.title}
-          onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor
-          title="Detail description"
-          value={c.styles?.description}
-          onChange={(description) => set({ styles: { ...c.styles, description } })} previewFrom={c} previewKey="description" />
-        <StyleEditor
-          title="Spec labels"
-          value={c.styles?.specLabel}
-          onChange={(specLabel) => set({ styles: { ...c.styles, specLabel } })} previewFrom={c} previewKey="specLabel" />
-        <StyleEditor
-          title="Spec values"
-          value={c.styles?.specValue}
-          onChange={(specValue) => set({ styles: { ...c.styles, specValue } })} previewFrom={c} previewKey="specValue" />
-        <StyleEditor
-          title="Footer tags"
-          value={c.styles?.tag}
-          onChange={(tag) => set({ styles: { ...c.styles, tag } })} previewFrom={c} previewKey="tag" />
-        <StyleEditor
-          title="Item CTA button"
-          value={c.styles?.itemCta}
-          onChange={(itemCta) => set({ styles: { ...c.styles, itemCta } })} previewFrom={c} previewKey="itemCta" />
-        <StyleEditor
-          title="Sizer banner heading"
-          value={c.styles?.bannerTitle}
-          onChange={(bannerTitle) => set({ styles: { ...c.styles, bannerTitle } })} previewFrom={c} previewKey="bannerTitle" />
-        <StyleEditor
-          title="Sizer banner description"
-          value={c.styles?.bannerDesc}
-          onChange={(bannerDesc) => set({ styles: { ...c.styles, bannerDesc } })} previewFrom={c} previewKey="bannerDesc" />
-        <StyleEditor
-          title="Sizer banner highlight chips"
-          value={c.styles?.bannerPoint}
-          onChange={(bannerPoint) => set({ styles: { ...c.styles, bannerPoint } })} previewFrom={c} previewKey="bannerPoint" />
-        <StyleEditor
-          title="Sizer banner button"
-          value={c.styles?.bannerBtn}
-          onChange={(bannerBtn) => set({ styles: { ...c.styles, bannerBtn } })} previewFrom={c} previewKey="bannerBtn" />
-      </Group>
+      <StylesGroup
+        title="Guide & sizer element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['tabTitle', 'Sidebar tab title'],
+          ['tabSubtitle', 'Sidebar tab subtitle'],
+          ['badge', 'Art badge'],
+          ['kicker', 'Detail kicker'],
+          ['title', 'Detail title'],
+          ['description', 'Detail description'],
+          ['specLabel', 'Spec labels'],
+          ['specValue', 'Spec values'],
+          ['tag', 'Footer tags'],
+          ['itemCta', 'Item CTA button'],
+          ['bannerTitle', 'Sizer banner heading'],
+          ['bannerDesc', 'Sizer banner description'],
+          ['bannerPoint', 'Sizer banner highlight chips'],
+          ['bannerBtn', 'Sizer banner button'],
+        ]}
+        content={c}
+      />
 
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
@@ -1249,18 +1151,17 @@ function PowerAmcTableEditor({ content: c, onChange }: EditorProps<PowerAmcTable
             placeholder="e.g. rgba(10,22,40,0.08)"
           />
         </div>
-        <StyleEditor
-          title="Column header text"
-          value={c.styles?.headerText}
-          onChange={(headerText) => set({ styles: { ...c.styles, headerText } })} previewFrom={c} previewKey="headerText" />
-        <StyleEditor
-          title="Feature column text"
-          value={c.styles?.featureText}
-          onChange={(featureText) => set({ styles: { ...c.styles, featureText } })} previewFrom={c} previewKey="featureText" />
-        <StyleEditor
-          title="Value cell text"
-          value={c.styles?.cellText}
-          onChange={(cellText) => set({ styles: { ...c.styles, cellText } })} previewFrom={c} previewKey="cellText" />
+        <StylesGroup
+          bare
+          styles={c.styles}
+          onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+          keys={[
+            ['headerText', 'Column header text'],
+            ['featureText', 'Feature column text'],
+            ['cellText', 'Value cell text'],
+          ]}
+          content={c}
+        />
       </Group>
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
@@ -1346,20 +1247,17 @@ function PowerSolutionsEditor({ content: c, onChange }: EditorProps<PowerSolutio
         value={c.cardStyle}
         onChange={(cardStyle) => set({ cardStyle })}
       />
-      <Group title="Solution card typography & styling">
-        <StyleEditor
-          title="Card number"
-          value={c.styles?.num}
-          onChange={(num) => set({ styles: { ...c.styles, num } })} previewFrom={c} previewKey="num" />
-        <StyleEditor
-          title="Card title"
-          value={c.styles?.title}
-          onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor
-          title="Bullet items"
-          value={c.styles?.bullet}
-          onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} previewFrom={c} previewKey="bullet" />
-      </Group>
+      <StylesGroup
+        title="Solution card typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['num', 'Card number'],
+          ['title', 'Card title'],
+          ['bullet', 'Bullet items'],
+        ]}
+        content={c}
+      />
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -1508,28 +1406,19 @@ function PowerExpertiseEditor({ content: c, onChange }: EditorProps<PowerExperti
         value={c.cardStyle}
         onChange={(cardStyle) => set({ cardStyle })}
       />
-      <Group title="Expertise element typography & styling">
-        <StyleEditor
-          title="Photo caption"
-          value={c.styles?.caption}
-          onChange={(caption) => set({ styles: { ...c.styles, caption } })} previewFrom={c} previewKey="caption" />
-        <StyleEditor
-          title="Card number"
-          value={c.styles?.cardNum}
-          onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })} previewFrom={c} previewKey="cardNum" />
-        <StyleEditor
-          title="Card title"
-          value={c.styles?.cardTitle}
-          onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} previewFrom={c} previewKey="cardTitle" />
-        <StyleEditor
-          title="Card description"
-          value={c.styles?.cardDesc}
-          onChange={(cardDesc) => set({ styles: { ...c.styles, cardDesc } })} previewFrom={c} previewKey="cardDesc" />
-        <StyleEditor
-          title="Technology strip chips"
-          value={c.styles?.chip}
-          onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-      </Group>
+      <StylesGroup
+        title="Expertise element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['caption', 'Photo caption'],
+          ['cardNum', 'Card number'],
+          ['cardTitle', 'Card title'],
+          ['cardDesc', 'Card description'],
+          ['chip', 'Technology strip chips'],
+        ]}
+        content={c}
+      />
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>
   );
@@ -1577,10 +1466,13 @@ function PowerIndustriesEditor({ content: c, onChange }: EditorProps<PowerIndust
           onChange={(pillShadow) => set({ styles: { ...c.styles, pillShadow } })}
           placeholder="e.g. 0 8px 24px rgba(10,22,40,0.08)"
         />
-        <StyleEditor
-          title="Pill font, colors, border & padding"
-          value={c.styles?.pill}
-          onChange={(pill) => set({ styles: { ...c.styles, pill } })} previewFrom={c} previewKey="pill" />
+        <StylesGroup
+          bare
+          styles={c.styles}
+          onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+          keys={[['pill', 'Pill font, colors, border & padding']]}
+          content={c}
+        />
       </Group>
       <ProductCtaGroup title="Bottom CTA button" value={c.cta} onChange={(cta) => set({ cta })} />
     </>

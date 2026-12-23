@@ -15,6 +15,7 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
@@ -318,12 +319,17 @@ function Pj101ProjectsEditor({ content: c, onChange }: EditorProps<Pj101Projects
             <Toggle label="Zoom photo on hover" checked={card.mediaZoom !== false} onChange={(mediaZoom) => setCard({ mediaZoom })} />
           </Field>
         </CardStyleFields>
-        <StyleEditor title="Category tag style" value={card.tagStyle} onChange={(tagStyle) => setCard({ tagStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" previewFrom={card} previewKey="tagStyle" />
-        <StyleEditor title="Capacity style" value={card.capacityStyle} onChange={(capacityStyle) => setCard({ capacityStyle })} allowHide={false} fontSizePlaceholder="2.1rem" previewFrom={card} previewKey="capacityStyle" />
-        <StyleEditor title="Title style" value={card.titleStyle} onChange={(titleStyle) => setCard({ titleStyle })} allowHide={false} fontSizePlaceholder="1.28rem" previewFrom={card} previewKey="titleStyle" />
-        <StyleEditor title="Location / date chip style" value={card.chipStyle} onChange={(chipStyle) => setCard({ chipStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={card} previewKey="chipStyle" />
-        <StyleEditor title="Scope line style" value={card.scopeStyle} onChange={(scopeStyle) => setCard({ scopeStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={card} previewKey="scopeStyle" />
-        <StyleEditor title="Details link style" value={card.linkStyle} onChange={(linkStyle) => setCard({ linkStyle })} allowHide={false} fontSizePlaceholder="0.76rem (mono)" previewFrom={card} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Category tag style', value: card.tagStyle, onChange: (tagStyle) => setCard({ tagStyle }), allowHide: false, fontSizePlaceholder: '0.68rem (mono)', previewFrom: card, previewKey: 'tagStyle' },
+            { title: 'Capacity style', value: card.capacityStyle, onChange: (capacityStyle) => setCard({ capacityStyle }), allowHide: false, fontSizePlaceholder: '2.1rem', previewFrom: card, previewKey: 'capacityStyle' },
+            { title: 'Title style', value: card.titleStyle, onChange: (titleStyle) => setCard({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.28rem', previewFrom: card, previewKey: 'titleStyle' },
+            { title: 'Location / date chip style', value: card.chipStyle, onChange: (chipStyle) => setCard({ chipStyle }), allowHide: false, fontSizePlaceholder: '0.8rem', previewFrom: card, previewKey: 'chipStyle' },
+            { title: 'Scope line style', value: card.scopeStyle, onChange: (scopeStyle) => setCard({ scopeStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: card, previewKey: 'scopeStyle' },
+            { title: 'Details link style', value: card.linkStyle, onChange: (linkStyle) => setCard({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.76rem (mono)', previewFrom: card, previewKey: 'linkStyle' },
+          ]}
+        />
       </Group>
       <Group title="Project popup" description="Opens when a card or strip thumbnail is clicked">
         <div className="admin-form-grid">
@@ -512,11 +518,16 @@ function Pj101OngoingEditor({ content: c, onChange }: EditorProps<Pj101OngoingCo
             <Toggle label="Lift card on hover" checked={card.hoverLift !== false} onChange={(hoverLift) => setCard({ hoverLift })} />
           </Field>
         </CardStyleFields>
-        <StyleEditor title="Status pill style" value={card.statusStyle} onChange={(statusStyle) => setCard({ statusStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" previewFrom={card} previewKey="statusStyle" />
-        <StyleEditor title="Category pill style" value={card.categoryStyle} onChange={(categoryStyle) => setCard({ categoryStyle })} allowHide={false} fontSizePlaceholder="0.68rem (mono)" previewFrom={card} previewKey="categoryStyle" />
-        <StyleEditor title="Title style" value={card.titleStyle} onChange={(titleStyle) => setCard({ titleStyle })} allowHide={false} fontSizePlaceholder="1.35rem" previewFrom={card} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={card.bodyStyle} onChange={(bodyStyle) => setCard({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={card} previewKey="bodyStyle" />
-        <StyleEditor title="Stage label style" value={card.stepStyle} onChange={(stepStyle) => setCard({ stepStyle })} allowHide={false} fontSizePlaceholder="0.62rem (mono)" previewFrom={card} previewKey="stepStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Status pill style', value: card.statusStyle, onChange: (statusStyle) => setCard({ statusStyle }), allowHide: false, fontSizePlaceholder: '0.68rem (mono)', previewFrom: card, previewKey: 'statusStyle' },
+            { title: 'Category pill style', value: card.categoryStyle, onChange: (categoryStyle) => setCard({ categoryStyle }), allowHide: false, fontSizePlaceholder: '0.68rem (mono)', previewFrom: card, previewKey: 'categoryStyle' },
+            { title: 'Title style', value: card.titleStyle, onChange: (titleStyle) => setCard({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.35rem', previewFrom: card, previewKey: 'titleStyle' },
+            { title: 'Description style', value: card.bodyStyle, onChange: (bodyStyle) => setCard({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.92rem', previewFrom: card, previewKey: 'bodyStyle' },
+            { title: 'Stage label style', value: card.stepStyle, onChange: (stepStyle) => setCard({ stepStyle }), allowHide: false, fontSizePlaceholder: '0.62rem (mono)', previewFrom: card, previewKey: 'stepStyle' },
+          ]}
+        />
       </Group>
     </>
   );

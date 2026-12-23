@@ -17,17 +17,19 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
   Toggle,
+  IconStyleFields,
   type EditorProps,
 } from '@/components/admin/section-kit';
 import CareersHiringJobsPanel from '@/components/admin/careers/CareersHiringJobsPanel';
 import '@/components/admin/hiring/Hiring.css';
 import { LegacyStatsEditor } from '@/components/admin/legacy/LegacySectionEditor';
-import { ActionFields, ContactHelpEditor, ContactHeroEditor, IconStyleFields } from '@/components/admin/contact/ContactSectionEditor';
+import { ActionFields, ContactHelpEditor, ContactHeroEditor } from '@/components/admin/contact/ContactSectionEditor';
 import type { ContactSideItem } from '@/lib/contact-sections';
 import {
   CAREERS_ALL_ICON_PRESETS,
@@ -205,12 +207,22 @@ function CareersWhyEditor({ content: c, onChange }: EditorProps<CareersWhyConten
           placeholders={{ box: '44px', size: '22px', radius: '9px', background: 'var(--navy-950)', color: 'var(--cyan)' }}
         />
       </Group>
-      <Group title="Card text style">
-        <StyleEditor title="Number style" value={c.indexStyle} onChange={(indexStyle) => set({ indexStyle })} allowHide={false} fontSizePlaceholder="1.5rem" previewFrom={c} previewKey="indexStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.28rem" previewFrom={c} previewKey="titleStyle" />
+      <Group title="Card text style" tab="style">
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Number style', value: c.indexStyle, onChange: (indexStyle) => set({ indexStyle }), allowHide: false, fontSizePlaceholder: '1.5rem', previewFrom: c, previewKey: 'indexStyle' },
+            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.28rem', previewFrom: c, previewKey: 'titleStyle' },
+          ]}
+        />
         <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback="var(--green-dim)" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1.02rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={c} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
+            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
+          ]}
+        />
         <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="var(--orange-dim)" />
       </Group>
     </>
@@ -293,8 +305,13 @@ function CareersJobsEditor({ content: c, onChange }: EditorProps<CareersJobsCont
         <IconEditor label="Job type icon" value={ci?.type || {}} onChange={(type) => setCi({ type })} presets={CAREERS_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
         <IconEditor label="Experience icon" value={ci?.experience || {}} onChange={(experience) => setCi({ experience })} presets={CAREERS_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
         <IconEditor label="Education icon" value={ci?.education || {}} onChange={(education) => setCi({ education })} presets={CAREERS_ALL_ICON_PRESETS} previewClassName={ICON_PREVIEW} />
-        <StyleEditor title="Tag pill style" value={c.chipStyle} onChange={(chipStyle) => set({ chipStyle })} allowHide={false} fontSizePlaceholder="0.82rem" previewFrom={c} previewKey="chipStyle" />
-        <StyleEditor title="Badge style" value={c.badgeStyle} onChange={(badgeStyle) => set({ badgeStyle })} allowHide={false} fontSizePlaceholder="0.62rem" previewFrom={c} previewKey="badgeStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Tag pill style', value: c.chipStyle, onChange: (chipStyle) => set({ chipStyle }), allowHide: false, fontSizePlaceholder: '0.82rem', previewFrom: c, previewKey: 'chipStyle' },
+            { title: 'Badge style', value: c.badgeStyle, onChange: (badgeStyle) => set({ badgeStyle }), allowHide: false, fontSizePlaceholder: '0.62rem', previewFrom: c, previewKey: 'badgeStyle' },
+          ]}
+        />
       </Group>
       <Group title="Job card style">
         <CardStyleFields
@@ -303,11 +320,14 @@ function CareersJobsEditor({ content: c, onChange }: EditorProps<CareersJobsCont
           placeholders={{ background: '#FFFFFF', border: '1px solid #E3E8EF', radius: '14px', padding: '1.6rem 1.9rem', shadow: '0 1px 2px rgba(10,22,40,0.04)' }}
         />
       </Group>
-      <Group title="Job card text">
-        <StyleEditor title="Job title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.3rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Summary / about text style" value={c.descriptionStyle} onChange={(descriptionStyle) => set({ descriptionStyle })} allowHide={false} fontSizePlaceholder="0.96rem" previewFrom={c} previewKey="descriptionStyle" />
-        <StyleEditor title="Details link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.85rem" previewFrom={c} previewKey="linkStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Job card text"
+        rows={[
+          { title: 'Job title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.3rem', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Summary / about text style', value: c.descriptionStyle, onChange: (descriptionStyle) => set({ descriptionStyle }), allowHide: false, fontSizePlaceholder: '0.96rem', previewFrom: c, previewKey: 'descriptionStyle' },
+          { title: 'Details link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.85rem', previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
       <Group title="No openings message">
         <TextElementEditor label="Shown when every job is hidden" multiline value={c.emptyText} onChange={(emptyText) => set({ emptyText })} />
       </Group>
@@ -433,8 +453,13 @@ function CareersInternshipEditor({ content: c, onChange }: EditorProps<CareersIn
           onChange={(iconStyle) => set({ iconStyle })}
           placeholders={{ box: '34px', size: '17px', radius: '8px', background: 'var(--gray-100)', color: 'var(--orange-dim)' }}
         />
-        <StyleEditor title="Label style" value={c.labelStyle} onChange={(labelStyle) => set({ labelStyle })} allowHide={false} fontSizePlaceholder="0.66rem" previewFrom={c} previewKey="labelStyle" />
-        <StyleEditor title="Value style" value={c.valueStyle} onChange={(valueStyle) => set({ valueStyle })} allowHide={false} fontSizePlaceholder="0.92rem" previewFrom={c} previewKey="valueStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Label style', value: c.labelStyle, onChange: (labelStyle) => set({ labelStyle }), allowHide: false, fontSizePlaceholder: '0.66rem', previewFrom: c, previewKey: 'labelStyle' },
+            { title: 'Value style', value: c.valueStyle, onChange: (valueStyle) => set({ valueStyle }), allowHide: false, fontSizePlaceholder: '0.92rem', previewFrom: c, previewKey: 'valueStyle' },
+          ]}
+        />
       </Group>
     </>
   );
@@ -565,7 +590,7 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
           <TextInput label="Input font size" value={fc.inputFontSize} onChange={(inputFontSize) => setFields({ inputFontSize })} placeholder="0.92rem (16px min on phones)" />
           <TextInput label="Gap between fields" value={fc.rowGap} onChange={(rowGap) => setFields({ rowGap })} placeholder="1.1rem" />
         </div>
-        <StyleEditor title="Field label style" value={fc.labelStyle} onChange={(labelStyle) => setFields({ labelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={fc} previewKey="labelStyle" />
+        <StyleEditor title="Field label style" value={fc.labelStyle} onChange={(labelStyle) => setFields({ labelStyle })} allowHide={false} fontSizePlaceholder="0.8rem" previewFrom={c} previewKey="labelStyle" previewText={L.name?.label} />
       </Group>
       <Group title="Layout">
         <div className="admin-form-grid">
@@ -592,7 +617,7 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
           <ColorInput label="Divider color" value={side.dividerColor} onChange={(dividerColor) => setSide({ dividerColor })} fallback="rgba(255,255,255,0.1)" />
           <ColorInput label="Link hover color" value={side.linkHoverColor} onChange={(linkHoverColor) => setSide({ linkHoverColor })} fallback="var(--cyan)" />
         </div>
-        <StyleEditor title="Block heading style" value={side.headingStyle} onChange={(headingStyle) => setSide({ headingStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={side} previewKey="headingStyle" />
+        <StyleEditor title="Block heading style" value={side.headingStyle} onChange={(headingStyle) => setSide({ headingStyle })} allowHide={false} fontSizePlaceholder="0.9rem" previewFrom={side} previewKey="headingStyle" previewText={side.title?.text} />
       </Group>
       <Group title="Next steps">
         <TextElementEditor label="Block title" value={side.stepsTitle} onChange={(stepsTitle) => setSide({ stepsTitle })} />
@@ -644,8 +669,13 @@ function CareersApplicationEditor({ content: c, onChange }: EditorProps<CareersA
           onChange={(iconStyle) => setSide({ iconStyle })}
           placeholders={{ box: '36px', size: '18px', radius: '8px', background: 'rgba(255,255,255,0.08)', color: 'var(--cyan)' }}
         />
-        <StyleEditor title="Item label style" value={side.labelStyle} onChange={(labelStyle) => setSide({ labelStyle })} allowHide={false} fontSizePlaceholder="0.7rem" previewFrom={side} previewKey="labelStyle" />
-        <StyleEditor title="Item value style" value={side.valueStyle} onChange={(valueStyle) => setSide({ valueStyle })} allowHide={false} fontSizePlaceholder="0.95rem" previewFrom={side} previewKey="valueStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Item label style', value: side.labelStyle, onChange: (labelStyle) => setSide({ labelStyle }), allowHide: false, fontSizePlaceholder: '0.7rem', previewFrom: side, previewKey: 'labelStyle', previewText: side.items?.[0]?.label },
+            { title: 'Item value style', value: side.valueStyle, onChange: (valueStyle) => setSide({ valueStyle }), allowHide: false, fontSizePlaceholder: '0.95rem', previewFrom: side, previewKey: 'valueStyle', previewText: side.items?.[0]?.value },
+          ]}
+        />
       </Group>
       <Group title="Side panel images / videos">
         <MediaItemsEditor

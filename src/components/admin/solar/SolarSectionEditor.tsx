@@ -11,7 +11,6 @@ import {
   NumberInput,
   SelectInput,
   StringListEditor,
-  StyleEditor,
   TextArea,
   TextElementEditor,
   TextInput,
@@ -20,11 +19,13 @@ import {
   ShowToggle,
   ImageField,
   VideoField,
+  StylesGroup,
   ProductBoxGroup,
   ProductEyebrowFields,
   ProductHeadGroup,
   SolarOrbFields,
   ProductButtonsGroup,
+  ProductStatsList,
   ReverseMarqueeFields,
   ProductHeroHeightGroup,
   createProductIconField,
@@ -238,31 +239,32 @@ function SolarHeroEditor({ content: c, onChange }: EditorProps<SolarHeroContent>
           checked={stats.hidden === false}
           onChange={(v) => set({ stats: { ...stats, hidden: !v } })}
         />
-        <ListEditor<SolarHeroStat>
-          label="Stats"
+        <ProductStatsList<SolarHeroStat>
+          bare
           items={stats.items || []}
           onChange={(items) => set({ stats: { ...stats, items } })}
           addLabel="Stat"
           create={defaultSolarStatItem}
-          itemTitle={(s) => `${s.hidden ? '(hidden) ' : ''}${s.value} ${s.label}`.replace(/\n/g, ' ')}
-          renderItem={(s, patch) => (
-            <>
-              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} label="Show this stat" />
-              <div className="admin-form-grid">
-                <TextInput label="Value" value={s.value} onChange={(value) => patch({ ...s, value })} />
-                <TextArea label="Label (new line = line break)" value={s.label} rows={2} onChange={(label) => patch({ ...s, label })} />
-              </div>
-              <SvgIconField value={s.icon} onChange={(icon) => patch({ ...s, icon })} />
-            </>
-          )}
+          valueKind="text"
+          showPrefix={false}
+          showSuffix={false}
+          labelMultiline
+          showToggleLabel="Show this stat"
+          renderIcon={(s, patch) => <SvgIconField value={s.icon} onChange={(icon) => patch({ ...s, icon })} />}
         />
       </Group>
-      <Group title="Hero element typography & styling">
-        <StyleEditor title="Slide eyebrow" value={c.styles?.eyebrow} onChange={(eyebrow) => set({ styles: { ...c.styles, eyebrow } })} previewFrom={c} previewKey="eyebrow" />
-        <StyleEditor title="Key words row" value={c.styles?.words} onChange={(words) => set({ styles: { ...c.styles, words } })} previewFrom={c} previewKey="words" />
-        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
-        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
-      </Group>
+      <StylesGroup
+        title="Hero element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['eyebrow', 'Slide eyebrow'],
+          ['words', 'Key words row'],
+          ['statValue', 'Stat numbers'],
+          ['statLabel', 'Stat labels'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -276,36 +278,34 @@ function SolarStatsEditor({ content: c, onChange }: EditorProps<SolarStatsConten
   return (
     <>
       <BoxGroup value={c.section || {}} onChange={(section) => set({ section })} />
-      <Group title="Statistics" open>
-        <ListEditor<SolarStatItem>
-          label="Stats"
-          items={c.items || []}
-          onChange={(items) => set({ items })}
-          addLabel="Stat"
-          create={defaultSolarStatItem}
-          itemTitle={(s, i) => `${s.hidden ? '(hidden) ' : ''}${i + 1}. ${s.value} ${s.label}`.replace(/\n/g, ' ')}
-          renderItem={(s, patch) => (
-            <>
-              <ShowToggle hidden={s.hidden} onChange={(hidden) => patch({ ...s, hidden })} label="Show this stat" />
-              <div className="admin-form-grid">
-                <TextInput label="Value" value={s.value} onChange={(value) => patch({ ...s, value })} />
-                <TextArea label="Label (new line = line break)" value={s.label} rows={2} onChange={(label) => patch({ ...s, label })} />
-              </div>
-              <SvgIconField value={s.icon} onChange={(icon) => patch({ ...s, icon })} />
-            </>
-          )}
-        />
-      </Group>
-      <Group title="Layout">
+      <ProductStatsList<SolarStatItem>
+        items={c.items || []}
+        onChange={(items) => set({ items })}
+        addLabel="Stat"
+        create={defaultSolarStatItem}
+        valueKind="text"
+        showPrefix={false}
+        showSuffix={false}
+        labelMultiline
+        showToggleLabel="Show this stat"
+        renderIcon={(s, patch) => <SvgIconField value={s.icon} onChange={(icon) => patch({ ...s, icon })} />}
+      />
+      <Group title="Layout" tab="layout">
         <div className="admin-form-grid">
           <NumberInput label="Columns" value={c.columns} min={1} max={6} placeholder="4" onChange={(columns) => set({ columns })} />
           <TextInput label="Gap" value={c.gap || ''} onChange={(gap) => set({ gap })} placeholder="e.g. 1.2rem" />
         </div>
       </Group>
-      <Group title="Stat typography & styling">
-        <StyleEditor title="Stat numbers" value={c.styles?.statValue} onChange={(statValue) => set({ styles: { ...c.styles, statValue } })} previewFrom={c} previewKey="statValue" />
-        <StyleEditor title="Stat labels" value={c.styles?.statLabel} onChange={(statLabel) => set({ styles: { ...c.styles, statLabel } })} previewFrom={c} previewKey="statLabel" />
-      </Group>
+      <StylesGroup
+        title="Stat typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['statValue', 'Stat numbers'],
+          ['statLabel', 'Stat labels'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -364,14 +364,20 @@ function SolarDeliveryEditor({ content: c, onChange }: EditorProps<SolarDelivery
         </div>
       </Group>
       <SurfaceGroup title="Service card surface (bg, gradient, video, blur, hover)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Card & note typography & styling">
-        <StyleEditor title="Card tag" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} previewFrom={c} previewKey="tag" />
-        <StyleEditor title="Card title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor title="Card subtitle" value={c.styles?.sub} onChange={(sub) => set({ styles: { ...c.styles, sub } })} previewFrom={c} previewKey="sub" />
-        <StyleEditor title="Checklist bullets" value={c.styles?.bullet} onChange={(bullet) => set({ styles: { ...c.styles, bullet } })} previewFrom={c} previewKey="bullet" />
-        <StyleEditor title="Card link" value={c.styles?.link} onChange={(link) => set({ styles: { ...c.styles, link } })} previewFrom={c} previewKey="link" />
-        <StyleEditor title="Note text" value={c.styles?.note} onChange={(note) => set({ styles: { ...c.styles, note } })} previewFrom={c} previewKey="note" />
-      </Group>
+      <StylesGroup
+        title="Card & note typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['tag', 'Card tag'],
+          ['title', 'Card title'],
+          ['sub', 'Card subtitle'],
+          ['bullet', 'Checklist bullets'],
+          ['link', 'Card link'],
+          ['note', 'Note text'],
+        ]}
+        content={c}
+      />
       <Group title="Note under the cards">
         <Toggle label="Show the note" checked={!note.hidden} onChange={(v) => set({ note: { ...note, hidden: !v } })} />
         <div className="admin-form-grid">
@@ -431,10 +437,16 @@ function SolarBannerEditor({ content: c, onChange }: EditorProps<SolarBannerCont
         <StringListEditor label="Chips" items={c.chips || []} onChange={(chips) => set({ chips })} />
       </Group>
       <SurfaceGroup title="Banner inner container surface (optional glass card)" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Banner element typography & styling">
-        <StyleEditor title="Big part number" value={c.styles?.num} onChange={(num) => set({ styles: { ...c.styles, num } })} previewFrom={c} previewKey="num" />
-        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-      </Group>
+      <StylesGroup
+        title="Banner element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['num', 'Big part number'],
+          ['chip', 'Chips'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -539,10 +551,16 @@ function SolarE2eEditor({ content: c, onChange }: EditorProps<SolarE2eContent>) 
         <StringListEditor label="Points" items={promise.items || []} onChange={(items) => set({ promise: { ...promise, items } })} />
       </Group>
       <SurfaceGroup title="Promise bar surface" value={c.promiseStyle} onChange={(promiseStyle) => set({ promiseStyle })} />
-      <Group title="Promise typography & styling">
-        <StyleEditor title="Promise heading" value={c.styles?.promiseTitle} onChange={(promiseTitle) => set({ styles: { ...c.styles, promiseTitle } })} previewFrom={c} previewKey="promiseTitle" />
-        <StyleEditor title="Promise items" value={c.styles?.promiseItem} onChange={(promiseItem) => set({ styles: { ...c.styles, promiseItem } })} previewFrom={c} previewKey="promiseItem" />
-      </Group>
+      <StylesGroup
+        title="Promise typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['promiseTitle', 'Promise heading'],
+          ['promiseItem', 'Promise items'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -601,13 +619,19 @@ function SolarTypesEditor({ content: c, onChange }: EditorProps<SolarTypesConten
         />
       </Group>
       <SurfaceGroup title="Visual stage surface" value={c.stageStyle} onChange={(stageStyle) => set({ stageStyle })} />
-      <Group title="Accordion element typography & styling">
-        <StyleEditor title="Item title" value={c.styles?.itemTitle} onChange={(itemTitle) => set({ styles: { ...c.styles, itemTitle } })} previewFrom={c} previewKey="itemTitle" />
-        <StyleEditor title="Item description" value={c.styles?.itemBody} onChange={(itemBody) => set({ styles: { ...c.styles, itemBody } })} previewFrom={c} previewKey="itemBody" />
-        <StyleEditor title="Best-for callout" value={c.styles?.bestFor} onChange={(bestFor) => set({ styles: { ...c.styles, bestFor } })} previewFrom={c} previewKey="bestFor" />
-        <StyleEditor title="Chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-        <StyleEditor title="Item CTA button" value={c.styles?.cta} onChange={(cta) => set({ styles: { ...c.styles, cta } })} previewFrom={c} previewKey="cta" />
-      </Group>
+      <StylesGroup
+        title="Accordion element typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['itemTitle', 'Item title'],
+          ['itemBody', 'Item description'],
+          ['bestFor', 'Best-for callout'],
+          ['chip', 'Chips'],
+          ['cta', 'Item CTA button'],
+        ]}
+        content={c}
+      />
     </>
   );
 }
@@ -651,11 +675,17 @@ function SolarProcessEditor({ content: c, onChange }: EditorProps<SolarProcessCo
         />
       </Group>
       <SurfaceGroup title="Step card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Step typography & styling">
-        <StyleEditor title="Step tag (STEP 01)" value={c.styles?.stepNum} onChange={(stepNum) => set({ styles: { ...c.styles, stepNum } })} previewFrom={c} previewKey="stepNum" />
-        <StyleEditor title="Step title" value={c.styles?.stepTitle} onChange={(stepTitle) => set({ styles: { ...c.styles, stepTitle } })} previewFrom={c} previewKey="stepTitle" />
-        <StyleEditor title="Step description" value={c.styles?.stepBody} onChange={(stepBody) => set({ styles: { ...c.styles, stepBody } })} previewFrom={c} previewKey="stepBody" />
-      </Group>
+      <StylesGroup
+        title="Step typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['stepNum', 'Step tag (STEP 01)'],
+          ['stepTitle', 'Step title'],
+          ['stepBody', 'Step description'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -899,15 +929,21 @@ function SolarPerformanceEditor({ content: c, onChange }: EditorProps<SolarPerfo
       <SurfaceGroup title="ROI banner surface (bg, gradient, video, blur)" value={c.roiStyle} onChange={(roiStyle) => set({ roiStyle })} />
       <SurfaceGroup title="ROI calculator modal surface" value={c.modalStyle} onChange={(modalStyle) => set({ modalStyle })} />
       <SurfaceGroup title="Intro & O&M service cards surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Performance & ROI typography & styling">
-        <StyleEditor title="Intro paragraphs" value={c.styles?.introParagraph} onChange={(introParagraph) => set({ styles: { ...c.styles, introParagraph } })} previewFrom={c} previewKey="introParagraph" />
-        <StyleEditor title="ROI banner heading" value={c.styles?.roiTitle} onChange={(roiTitle) => set({ styles: { ...c.styles, roiTitle } })} previewFrom={c} previewKey="roiTitle" />
-        <StyleEditor title="ROI banner body" value={c.styles?.roiBody} onChange={(roiBody) => set({ styles: { ...c.styles, roiBody } })} previewFrom={c} previewKey="roiBody" />
-        <StyleEditor title="ROI highlight chips" value={c.styles?.roiPoint} onChange={(roiPoint) => set({ styles: { ...c.styles, roiPoint } })} previewFrom={c} previewKey="roiPoint" />
-        <StyleEditor title="ROI CTA button" value={c.styles?.roiBtn} onChange={(roiBtn) => set({ styles: { ...c.styles, roiBtn } })} previewFrom={c} previewKey="roiBtn" />
-        <StyleEditor title="O&M service title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} previewFrom={c} previewKey="serviceTitle" />
-        <StyleEditor title="O&M service description" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} previewFrom={c} previewKey="serviceBody" />
-      </Group>
+      <StylesGroup
+        title="Performance & ROI typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['introParagraph', 'Intro paragraphs'],
+          ['roiTitle', 'ROI banner heading'],
+          ['roiBody', 'ROI banner body'],
+          ['roiPoint', 'ROI highlight chips'],
+          ['roiBtn', 'ROI CTA button'],
+          ['serviceTitle', 'O&M service title'],
+          ['serviceBody', 'O&M service description'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -956,12 +992,18 @@ function SolarExpertiseEditor({ content: c, onChange }: EditorProps<SolarExperti
         <StringListEditor label="Chips" items={c.strip || []} onChange={(strip) => set({ strip })} />
       </Group>
       <SurfaceGroup title="Expertise card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Expertise typography & styling">
-        <StyleEditor title="Card number" value={c.styles?.cardNum} onChange={(cardNum) => set({ styles: { ...c.styles, cardNum } })} previewFrom={c} previewKey="cardNum" />
-        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} previewFrom={c} previewKey="cardTitle" />
-        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} previewFrom={c} previewKey="cardBody" />
-        <StyleEditor title="Tech strip chips" value={c.styles?.chip} onChange={(chip) => set({ styles: { ...c.styles, chip } })} previewFrom={c} previewKey="chip" />
-      </Group>
+      <StylesGroup
+        title="Expertise typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['cardNum', 'Card number'],
+          ['cardTitle', 'Card title'],
+          ['cardBody', 'Card description'],
+          ['chip', 'Tech strip chips'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -1035,14 +1077,20 @@ function SolarInvertersEditor({ content: c, onChange }: EditorProps<SolarInverte
         />
       </Group>
       <SurfaceGroup title="Inverter card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Inverter typography & styling">
-        <StyleEditor title="Card title" value={c.styles?.cardTitle} onChange={(cardTitle) => set({ styles: { ...c.styles, cardTitle } })} previewFrom={c} previewKey="cardTitle" />
-        <StyleEditor title="Card description" value={c.styles?.cardBody} onChange={(cardBody) => set({ styles: { ...c.styles, cardBody } })} previewFrom={c} previewKey="cardBody" />
-        <StyleEditor title="Best-for badge" value={c.styles?.bestLabel} onChange={(bestLabel) => set({ styles: { ...c.styles, bestLabel } })} previewFrom={c} previewKey="bestLabel" />
-        <StyleEditor title="Services block title" value={c.styles?.servicesTitle} onChange={(servicesTitle) => set({ styles: { ...c.styles, servicesTitle } })} previewFrom={c} previewKey="servicesTitle" />
-        <StyleEditor title="Service item title" value={c.styles?.serviceTitle} onChange={(serviceTitle) => set({ styles: { ...c.styles, serviceTitle } })} previewFrom={c} previewKey="serviceTitle" />
-        <StyleEditor title="Service item body" value={c.styles?.serviceBody} onChange={(serviceBody) => set({ styles: { ...c.styles, serviceBody } })} previewFrom={c} previewKey="serviceBody" />
-      </Group>
+      <StylesGroup
+        title="Inverter typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['cardTitle', 'Card title'],
+          ['cardBody', 'Card description'],
+          ['bestLabel', 'Best-for badge'],
+          ['servicesTitle', 'Services block title'],
+          ['serviceTitle', 'Service item title'],
+          ['serviceBody', 'Service item body'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );
@@ -1130,7 +1178,13 @@ function SolarIndustriesEditor({ content: c, onChange }: EditorProps<SolarIndust
           onChange={(pillShadow) => set({ styles: { ...c.styles, pillShadow } })}
           placeholder="e.g. 0 8px 24px rgba(10,22,40,0.08)"
         />
-        <StyleEditor title="Pill font, colors, border & padding" value={c.styles?.pill} onChange={(pill) => set({ styles: { ...c.styles, pill } })} previewFrom={c} previewKey="pill" />
+        <StylesGroup
+          bare
+          styles={c.styles}
+          onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+          keys={[['pill', 'Pill font, colors, border & padding']]}
+          content={c}
+        />
       </Group>
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
@@ -1180,11 +1234,17 @@ function SolarProjectsEditor({ content: c, onChange }: EditorProps<SolarProjects
         />
       </Group>
       <SurfaceGroup title="Project card surface" value={c.cardStyle} onChange={(cardStyle) => set({ cardStyle })} />
-      <Group title="Project card typography & styling">
-        <StyleEditor title="Tag pill" value={c.styles?.tag} onChange={(tag) => set({ styles: { ...c.styles, tag } })} previewFrom={c} previewKey="tag" />
-        <StyleEditor title="Project title" value={c.styles?.title} onChange={(title) => set({ styles: { ...c.styles, title } })} previewFrom={c} previewKey="title" />
-        <StyleEditor title="Project description" value={c.styles?.body} onChange={(body) => set({ styles: { ...c.styles, body } })} previewFrom={c} previewKey="body" />
-      </Group>
+      <StylesGroup
+        title="Project card typography & styling"
+        styles={c.styles}
+        onChange={(styles) => set({ styles: { ...c.styles, ...styles } })}
+        keys={[
+          ['tag', 'Tag pill'],
+          ['title', 'Project title'],
+          ['body', 'Project description'],
+        ]}
+        content={c}
+      />
       <ButtonsGroup ctas={c.ctas} onChange={(ctas) => set({ ctas })} />
     </>
   );

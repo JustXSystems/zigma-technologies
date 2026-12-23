@@ -33,6 +33,7 @@ import {
   ProductCtaCopyGroup,
   ProductStickyCtaGroup,
   ProductPairLinksGroup,
+  ProductLabelList,
   createProductIconField,
 } from '@/components/admin/section-kit';
 import { type TextEl } from '@/lib/about-sections';
@@ -137,24 +138,7 @@ function LabelListEditor({
   onChange: (v: ExpertiseLabel[]) => void;
   addLabel?: string;
 }) {
-  return (
-    <ListEditor<ExpertiseLabel>
-      label={label}
-      items={value || []}
-      onChange={onChange}
-      addLabel={addLabel}
-      create={() => ({ label: 'New item' })}
-      itemTitle={(it) => `${it.label || 'Item'}${it.hidden ? ' (hidden)' : ''}`}
-      renderItem={(it, patch) => (
-        <div className="admin-form-grid">
-          <TextInput label="Text" value={it.label || ''} onChange={(next) => patch({ ...it, label: next })} />
-          <Field label="Visibility">
-            <Toggle label="Show" checked={!it.hidden} onChange={(v) => patch({ ...it, hidden: !v })} />
-          </Field>
-        </div>
-      )}
-    />
-  );
+  return <ProductLabelList<ExpertiseLabel> label={label} value={value} onChange={onChange} addLabel={addLabel} />;
 }
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */

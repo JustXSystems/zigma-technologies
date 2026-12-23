@@ -19,7 +19,7 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
-  StyleEditor,
+  FieldStylesGroup,
   TextElementEditor,
   TextInput,
   Toggle,
@@ -193,10 +193,13 @@ function CertsGalleryEditor({ content: c, onChange }: EditorProps<CertsGalleryCo
           <TextInput label="Box radius" value={cs.imageRadius} onChange={(imageRadius) => setCs({ imageRadius })} placeholder="6px" />
         </div>
       </Group>
-      <Group title="Certificate text">
-        <StyleEditor title="Name style" value={c.nameStyle} onChange={(nameStyle) => set({ nameStyle })} allowHide={false} fontSizePlaceholder="0.66rem" previewFrom={c} previewKey="nameStyle" />
-        <StyleEditor title="Issuer / detail style" value={c.metaStyle} onChange={(metaStyle) => set({ metaStyle })} allowHide={false} fontSizePlaceholder="0.72rem" previewFrom={c} previewKey="metaStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Certificate text"
+        rows={[
+          { title: 'Name style', value: c.nameStyle, onChange: (nameStyle) => set({ nameStyle }), allowHide: false, fontSizePlaceholder: '0.66rem', previewFrom: c, previewKey: 'nameStyle' },
+          { title: 'Issuer / detail style', value: c.metaStyle, onChange: (metaStyle) => set({ metaStyle }), allowHide: false, fontSizePlaceholder: '0.72rem', previewFrom: c, previewKey: 'metaStyle' },
+        ]}
+      />
       <Group title="Corner badge icon" description="Optional icon in the top-right corner of every card (e.g. a verified shield)">
         <Toggle
           label="Show corner badge"

@@ -19,7 +19,7 @@ const SHEET_TABS = [
   { id: 'background', label: 'Background' },
 ] as const;
 
-type SheetTabId = (typeof SHEET_TABS)[number]['id'];
+export type SheetTabId = (typeof SHEET_TABS)[number]['id'];
 
 type GroupMeta = {
   id: string;
@@ -68,7 +68,12 @@ function tabForTitle(title: string): SheetTabId {
 
 function pageHasSavedValue(node: HTMLElement | null): boolean {
   if (!node) return false;
-  if ([...node.querySelectorAll('.es-trigger-copy span')].some((el) => /\d+\s+override/.test(el.textContent || ''))) {
+  if (
+    [...node.querySelectorAll('.es-trigger-copy span')].some((el) => {
+      const text = (el.textContent || '').trim();
+      return Boolean(text) && text !== 'Design default';
+    })
+  ) {
     return true;
   }
   for (const el of node.querySelectorAll('input, textarea, select')) {
@@ -178,17 +183,19 @@ export function GroupProvider({ children }: { children: ReactNode }) {
 export function Group({
   title,
   description,
+  tab: tabProp,
   children,
 }: {
   title: string;
   description?: string;
+  tab?: SheetTabId;
   open?: boolean;
   children: ReactNode;
 }) {
   const actions = useContext(GroupSheetActionsContext);
   const view = useContext(GroupSheetViewContext);
   const id = useId();
-  const tab = tabForTitle(title);
+  const tab = tabProp || tabForTitle(title);
   const nodeRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {

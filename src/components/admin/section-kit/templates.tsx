@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroMotionFields, { type HeroScrollBar } from '@/components/admin/HeroMotionFields';
@@ -10,12 +10,12 @@ import type { CtaButton, ElementStyle, EyebrowEl, EyebrowScale, IconEl, LinkItem
 import { normalizeLinkItems } from '@/lib/about-sections';
 import type { HeroHeight } from '@/lib/hero-height';
 import type { HeroPlacement } from '@/lib/hero-placement';
-import type { LegacyBgMedia, LegacySectionHeader } from '@/lib/legacy-sections';
+import type { LegacyBgMedia, LegacyCardStyle, LegacySectionHeader } from '@/lib/legacy-sections';
 import type { LifeColumns, LifeHighlight, LifeSectionHeader } from '@/lib/life-sections';
 import { AlignButtons, ColorInput, ColumnsEditor, CtaListEditor, Field, HighlightEditor, IconEditor, LinkListEditor, ListEditor, NumberInput, PillsEditor, SectionHeaderEditor, SelectInput, StyleEditor, TextArea, TextElementEditor, TextInput, Toggle, stylePreviewFrom, stylePreviewText } from './controls';
 import { Group } from './groups';
-import { AccentHeaderEditor, BgMediaGroup, SectionBoxGroup } from './blocks';
-import { GridFields, IconStyleFields, ImageField, ProductCtaFields, ShowToggle, SvgIconField } from './fields';
+import { AccentHeaderEditor, BgMediaGroup, CardStyleFields, SectionBoxGroup } from './blocks';
+import { FieldStylesGroup, GridFields, IconStyleFields, ImageField, ProductCtaFields, ShowToggle, StylesGroup, SvgIconField, type FieldStyleRow } from './fields';
 
 export type ProductEyebrow = TextEl & { tone?: string };
 
@@ -791,9 +791,10 @@ export function ProductSlideshowGroup<T extends ProductSlideshowValue>({
 export type ProductStatItem = {
   hidden?: boolean;
   prefix?: string;
-  value?: number;
+  value?: number | string;
   suffix?: string;
   label?: string;
+  icon?: string;
 };
 
 export function ProductStatsList<T extends ProductStatItem>({
@@ -802,40 +803,275 @@ export function ProductStatsList<T extends ProductStatItem>({
   create,
   addLabel = '+ Add statistic',
   suffixPlaceholder = '+',
+  valueKind = 'number',
+  showPrefix = true,
+  showSuffix = true,
+  labelMultiline = false,
+  showToggleLabel,
+  renderIcon,
+  bare = false,
+  title = 'Statistics',
 }: {
   items?: T[];
   onChange: (next: T[]) => void;
   create: () => T;
   addLabel?: string;
   suffixPlaceholder?: string;
+  /** `text` keeps typed values such as `10+` or `24/7`; `number` is the count-up target. */
+  valueKind?: 'number' | 'text';
+  showPrefix?: boolean;
+  showSuffix?: boolean;
+  labelMultiline?: boolean;
+  showToggleLabel?: string;
+  renderIcon?: (item: T, patch: (next: T) => void) => ReactNode;
+  bare?: boolean;
+  title?: string;
 }) {
-  return (
-    <Group title="Statistics" open>
-      <ListEditor<T>
-        label=""
-        items={items || []}
-        onChange={onChange}
-        addLabel={addLabel}
-        create={create}
-        itemTitle={(it, i) => `${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${it.label || 'Stat'}`}
-        renderItem={(it, patch) => (
-          <>
-            <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-            <div className="admin-form-grid">
+  const list = (
+    <ListEditor<T>
+      label=""
+      items={items || []}
+      onChange={onChange}
+      addLabel={addLabel}
+      create={create}
+      itemTitle={(it, i) =>
+        `${it.hidden ? '(hidden) ' : ''}${i + 1}. ${it.prefix || ''}${it.value ?? ''}${it.suffix || ''} — ${String(it.label || 'Stat').replace(/\n/g, ' ')}`
+      }
+      renderItem={(it, patch) => (
+        <>
+          <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} label={showToggleLabel} />
+          <div className="admin-form-grid">
+            {showPrefix ? (
               <TextInput label="Prefix (before number)" value={it.prefix || ''} onChange={(prefix) => patch({ ...it, prefix })} />
-              <NumberInput label="Number (counter target)" value={it.value} onChange={(value) => patch({ ...it, value })} min={0} />
+            ) : null}
+            {valueKind === 'text' ? (
+              <TextInput label="Value" value={String(it.value ?? '')} onChange={(value) => patch({ ...it, value })} />
+            ) : (
+              <NumberInput
+                label="Number (counter target)"
+                value={typeof it.value === 'number' ? it.value : it.value ? Number(it.value) : undefined}
+                onChange={(value) => patch({ ...it, value })}
+                min={0}
+              />
+            )}
+            {showSuffix ? (
               <TextInput
                 label="Suffix (after number)"
                 value={it.suffix || ''}
                 onChange={(suffix) => patch({ ...it, suffix })}
                 placeholder={suffixPlaceholder}
               />
+            ) : null}
+            {labelMultiline ? (
+              <TextArea
+                label="Label (new line = line break)"
+                value={it.label || ''}
+                rows={2}
+                onChange={(label) => patch({ ...it, label })}
+              />
+            ) : (
               <TextInput label="Label" value={it.label || ''} onChange={(label) => patch({ ...it, label })} />
-            </div>
-          </>
-        )}
-      />
+            )}
+          </div>
+          {renderIcon ? renderIcon(it, patch) : null}
+        </>
+      )}
+    />
+  );
+  if (bare) return list;
+  return (
+    <Group title={title} open>
+      {list}
     </Group>
+  );
+}
+
+/** Title + body rows used by scope boxes, deliverables and similar cards. */
+export function ProductTitleBodyList<T extends { title?: string; body?: string; hidden?: boolean }>({
+  items,
+  onChange,
+  create,
+  addLabel,
+  fallback,
+}: {
+  items?: T[];
+  onChange: (next: T[]) => void;
+  create: () => T;
+  addLabel: string;
+  fallback: string;
+}) {
+  return (
+    <ListEditor<T>
+      label=""
+      items={items || []}
+      onChange={onChange}
+      addLabel={addLabel}
+      create={create}
+      itemTitle={(it, i) => it.title || `${fallback} ${i + 1}`}
+      renderItem={(it, patch) => (
+        <>
+          <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
+          <TextInput label="Title" value={it.title || ''} onChange={(title) => patch({ ...it, title })} full />
+          <TextArea label="Text" value={it.body || ''} onChange={(body) => patch({ ...it, body })} rows={2} />
+        </>
+      )}
+    />
+  );
+}
+
+export function ProductLabelList<T extends { label?: string; hidden?: boolean }>({
+  label,
+  value,
+  onChange,
+  addLabel = 'Add item',
+}: {
+  label: string;
+  value?: T[];
+  onChange: (v: T[]) => void;
+  addLabel?: string;
+}) {
+  return (
+    <ListEditor<T>
+      label={label}
+      items={value || []}
+      onChange={onChange}
+      addLabel={addLabel}
+      create={() => ({ label: 'New item' }) as T}
+      itemTitle={(it) => `${it.label || 'Item'}${it.hidden ? ' (hidden)' : ''}`}
+      renderItem={(it, patch) => (
+        <div className="admin-form-grid">
+          <TextInput label="Text" value={it.label || ''} onChange={(next) => patch({ ...it, label: next })} />
+          <Field label="Visibility">
+            <Toggle label="Show" checked={!it.hidden} onChange={(v) => patch({ ...it, hidden: !v })} />
+          </Field>
+        </div>
+      )}
+    />
+  );
+}
+
+function useRawNumberList(nums: number[], parse: (raw: string) => number[]): [string, (v: string) => void] {
+  const [typed, setTyped] = useState<string | null>(null);
+  const same = (a: number[], b: number[]) => a.length === b.length && a.every((n, i) => n === b[i]);
+  const text = typed !== null && same(parse(typed), nums) ? typed : nums.join(', ');
+  return [text, setTyped];
+}
+
+/** Comma / space / newline separated numbers (e.g. 24 hourly load values). */
+export function NumberListField({
+  label,
+  value,
+  onChange,
+  hint,
+  rows = 3,
+}: {
+  label: string;
+  value?: number[];
+  onChange: (v: number[]) => void;
+  hint?: string;
+  rows?: number;
+}) {
+  const parse = (raw: string) =>
+    raw
+      .split(/[\s,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map(Number)
+      .filter((n) => Number.isFinite(n));
+  const nums = value || [];
+  const [raw, setRaw] = useRawNumberList(nums, parse);
+  return (
+    <TextArea
+      label={label}
+      value={raw}
+      rows={rows}
+      hint={hint}
+      onChange={(next) => {
+        setRaw(next);
+        onChange(parse(next));
+      }}
+    />
+  );
+}
+
+/** Card box, optional icon look, and shared card text styles. Extra fields stay on each page. */
+export function FamilyCardLookGroup<TCard extends LegacyCardStyle>({
+  cardTitle = 'Card style',
+  card,
+  onCard,
+  cardPlaceholders,
+  cardExtra,
+  iconTitle = 'Card icon style',
+  iconDescription,
+  icon,
+  onIcon,
+  iconPlaceholders,
+  textTitle = 'Card text style',
+  textDescription,
+  textStyles,
+  onTextStyles,
+  textKeys,
+  textContent,
+  textAllowHide = false,
+  textFields,
+  textChildren,
+  children,
+}: {
+  cardTitle?: string;
+  card?: TCard;
+  onCard?: (patch: Partial<TCard>) => void;
+  cardPlaceholders?: { background: string; border: string; radius: string; padding: string; shadow?: string };
+  cardExtra?: ReactNode;
+  iconTitle?: string;
+  iconDescription?: string;
+  icon?: object;
+  onIcon?: (next: object) => void;
+  iconPlaceholders?: { box?: string; size?: string; radius?: string; background?: string; color?: string; strokeWidth?: string };
+  textTitle?: string;
+  textDescription?: string;
+  textStyles?: Record<string, ElementStyle | undefined>;
+  onTextStyles?: (next: Record<string, ElementStyle | undefined>) => void;
+  textKeys?: ReadonlyArray<readonly [string, string] | { key: string; label: string; allowHide?: boolean; fontSizePlaceholder?: string }>;
+  textContent?: unknown;
+  textAllowHide?: boolean;
+  textFields?: FieldStyleRow[];
+  textChildren?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      {onCard && cardPlaceholders ? (
+        <Group title={cardTitle} tab="style">
+          <CardStyleFields value={(card || {}) as TCard} onChange={onCard} placeholders={cardPlaceholders}>
+            {cardExtra}
+          </CardStyleFields>
+        </Group>
+      ) : null}
+      {onIcon ? (
+        <Group title={iconTitle} description={iconDescription} tab="style">
+          <IconStyleFields value={icon} onChange={onIcon} placeholders={iconPlaceholders} />
+        </Group>
+      ) : null}
+      {textKeys && onTextStyles ? (
+        <StylesGroup
+          title={textTitle}
+          description={textDescription}
+          styles={textStyles}
+          onChange={onTextStyles}
+          keys={textKeys}
+          content={textContent}
+          allowHide={textAllowHide}
+        />
+      ) : null}
+      {textFields?.length ? (
+        <FieldStylesGroup title={textTitle} description={textDescription} rows={textFields}>
+          {textChildren}
+        </FieldStylesGroup>
+      ) : (
+        textChildren
+      )}
+      {children}
+    </>
   );
 }
 

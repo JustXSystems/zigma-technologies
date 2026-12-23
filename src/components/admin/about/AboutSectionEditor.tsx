@@ -22,6 +22,7 @@ import {
   SectionBoxEditor,
   SelectInput,
   SplitLayoutEditor,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
@@ -447,8 +448,13 @@ function FounderTeamEditor({ value: t, onChange }: { value: FounderTeam; onChang
           <Toggle label="Lift card on hover" checked={cs.hoverLift !== false} onChange={(hoverLift) => set('cardStyle', { ...cs, hoverLift })} />
         </div>
       </CardStyleFields>
-      <StyleEditor title="Name style" value={t.nameStyle} onChange={(nameStyle) => set('nameStyle', nameStyle)} allowHide={false} previewFrom={t} previewKey="nameStyle" />
-      <StyleEditor title="Designation style" value={t.roleStyle} onChange={(roleStyle) => set('roleStyle', roleStyle)} allowHide={false} previewFrom={t} previewKey="roleStyle" />
+      <FieldStylesGroup
+        bare
+        rows={[
+          { title: 'Name style', value: t.nameStyle, onChange: (nameStyle) => set('nameStyle', nameStyle), allowHide: false, previewFrom: t, previewKey: 'nameStyle' },
+          { title: 'Designation style', value: t.roleStyle, onChange: (roleStyle) => set('roleStyle', roleStyle), allowHide: false, previewFrom: t, previewKey: 'roleStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -580,8 +586,13 @@ function FounderNoteEditor({ content: c, onChange }: EditorProps<FounderNoteCont
             </div>
           )}
         />
-        <StyleEditor title="Stat label style" value={st.labelStyle} onChange={(labelStyle) => set('stats', { ...st, labelStyle })} allowHide={false} previewFrom={st} previewKey="labelStyle" />
-        <StyleEditor title="Stat text style" value={st.textStyle} onChange={(textStyle) => set('stats', { ...st, textStyle })} allowHide={false} previewFrom={st} previewKey="textStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Stat label style', value: st.labelStyle, onChange: (labelStyle) => set('stats', { ...st, labelStyle }), allowHide: false, previewFrom: st, previewKey: 'labelStyle' },
+            { title: 'Stat text style', value: st.textStyle, onChange: (textStyle) => set('stats', { ...st, textStyle }), allowHide: false, previewFrom: st, previewKey: 'textStyle' },
+          ]}
+        />
       </Group>
       <Group title="Background & spacing">
         <SectionBoxEditor value={c.section} onChange={(v) => set('section', v)} />
@@ -651,9 +662,14 @@ function FacilitiesEditor({ content: c, onChange }: EditorProps<FacilitiesConten
         >
           <TextInput label="Max width" value={cs.maxWidth} onChange={(maxWidth) => set('cardStyle', { ...cs, maxWidth })} placeholder="520px" />
         </CardStyleFields>
-        <StyleEditor title="Step tag style" value={c.tagStyle} onChange={(v) => set('tagStyle', v)} allowHide={false} previewFrom={c} previewKey="tagStyle" />
-        <StyleEditor title="Step title style" value={c.titleStyle} onChange={(v) => set('titleStyle', v)} allowHide={false} previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Step body style" value={c.bodyStyle} onChange={(v) => set('bodyStyle', v)} allowHide={false} previewFrom={c} previewKey="bodyStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Step tag style', value: c.tagStyle, onChange: (v) => set('tagStyle', v), allowHide: false, previewFrom: c, previewKey: 'tagStyle' },
+            { title: 'Step title style', value: c.titleStyle, onChange: (v) => set('titleStyle', v), allowHide: false, previewFrom: c, previewKey: 'titleStyle' },
+            { title: 'Step body style', value: c.bodyStyle, onChange: (v) => set('bodyStyle', v), allowHide: false, previewFrom: c, previewKey: 'bodyStyle' },
+          ]}
+        />
       </Group>
       <Group title="Icon box style (all steps)">
         <EditControlButton

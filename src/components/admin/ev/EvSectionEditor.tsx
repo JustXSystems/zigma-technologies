@@ -35,6 +35,7 @@ import {
   ProductProcessLayoutGroup,
   ProductCtaCopyGroup,
   ProductButtonsGroup,
+  ProductTitleBodyList,
   createProductIconField,
 } from '@/components/admin/section-kit';
 import { type CtaButton, type TextEl } from '@/lib/about-sections';
@@ -141,39 +142,6 @@ function HeadGroup({ value, onChange }: { value?: EvHead; onChange: (v: EvHead) 
 
 /** One `StyleEditor` per element key, writing back into the section `styles` map. */
 
-
-/** Title + body rows (scope boxes, deliverables, energy pillars). */
-function TitleBodyList<T extends { title?: string; body?: string; hidden?: boolean }>({
-  items,
-  onChange,
-  create,
-  addLabel,
-  fallback,
-}: {
-  items?: T[];
-  onChange: (next: T[]) => void;
-  create: () => T;
-  addLabel: string;
-  fallback: string;
-}) {
-  return (
-    <ListEditor<T>
-      label=""
-      items={items || []}
-      onChange={onChange}
-      addLabel={addLabel}
-      create={create}
-      itemTitle={(it, i) => it.title || `${fallback} ${i + 1}`}
-      renderItem={(it, patch) => (
-        <>
-          <ShowToggle hidden={it.hidden} onChange={(hidden) => patch({ ...it, hidden })} />
-          <TextInput label="Title" value={it.title || ''} onChange={(title) => patch({ ...it, title })} full />
-          <TextArea label="Text" value={it.body || ''} onChange={(body) => patch({ ...it, body })} rows={2} />
-        </>
-      )}
-    />
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* 1. ev_hero                                                          */
@@ -657,7 +625,7 @@ function EvStationEditor({ content: c, onChange }: EditorProps<EvStationContent>
       </Group>
       <SurfaceGroup title="Chip surface" value={c.chipStyle} onChange={(chipStyle) => set({ chipStyle })} />
       <Group title="Scope of work boxes" open>
-        <TitleBodyList<EvScopeItem>
+        <ProductTitleBodyList<EvScopeItem>
           items={c.scope}
           onChange={(scope) => set({ scope })}
           create={() => ({ title: 'New scope item', body: 'Describe what is included.' })}
@@ -817,7 +785,7 @@ function EvPlannerEditor({ content: c, onChange }: EditorProps<EvPlannerContent>
         </div>
       </Group>
       <Group title="Design deliverables" open>
-        <TitleBodyList<EvDeliverable>
+        <ProductTitleBodyList<EvDeliverable>
           items={c.deliverables}
           onChange={(deliverables) => set({ deliverables })}
           create={defaultEvDeliverable}
@@ -988,7 +956,7 @@ function EvEnergyEditor({ content: c, onChange }: EditorProps<EvEnergyContent>) 
       <BoxGroup value={c.box} onChange={(box) => set({ box })} />
       <HeadGroup value={c.head} onChange={(head) => set({ head })} />
       <Group title="Expertise pillars" open>
-        <TitleBodyList<EvPillar>
+        <ProductTitleBodyList<EvPillar>
           items={c.pillars}
           onChange={(pillars) => set({ pillars })}
           create={() => ({ title: 'Pillar', body: 'Short description' })}

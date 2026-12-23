@@ -17,14 +17,15 @@ import {
   NumberInput,
   SectionBoxGroup,
   SelectInput,
-  StyleEditor,
+  FieldStylesGroup,
   TextElementEditor,
   TextInput,
   Toggle,
+  IconStyleFields,
   type EditorProps,
 } from '@/components/admin/section-kit';
 import { LegacyStatsEditor } from '@/components/admin/legacy/LegacySectionEditor';
-import { ActionFields, ContactHeroEditor, IconStyleFields } from '@/components/admin/contact/ContactSectionEditor';
+import { ActionFields, ContactHeroEditor } from '@/components/admin/contact/ContactSectionEditor';
 import { CertsCtaEditor } from '@/components/admin/certifications/CertificationsSectionEditor';
 import {
   INDUSTRIES_ACCENT_PRESETS,
@@ -166,10 +167,15 @@ function IndustriesHubEditor({ content: c, onChange }: EditorProps<IndustriesHub
           />
           <ColorInput label="Link hover color" value={c.linkHoverColor} onChange={(linkHoverColor) => set({ linkHoverColor })} fallback="#FFFFFF" />
         </div>
-        <StyleEditor title="Eyebrow style" value={c.eyebrowStyle} onChange={(eyebrowStyle) => set({ eyebrowStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="eyebrowStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="clamp(1.3rem,2vw,1.55rem)" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="1.02rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.95rem" previewFrom={c} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Eyebrow style', value: c.eyebrowStyle, onChange: (eyebrowStyle) => set({ eyebrowStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'eyebrowStyle' },
+            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: 'clamp(1.3rem,2vw,1.55rem)', previewFrom: c, previewKey: 'titleStyle' },
+            { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '1.02rem', previewFrom: c, previewKey: 'bodyStyle' },
+            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.95rem', previewFrom: c, previewKey: 'linkStyle' },
+          ]}
+        />
       </Group>
     </>
   );
@@ -296,9 +302,14 @@ function IndustriesCategoryEditor({ content: c, onChange }: EditorProps<Industri
         <div className="admin-form-grid">
           <ColorInput label="Title hover color" value={c.titleHoverColor} onChange={(titleHoverColor) => set({ titleHoverColor })} fallback={c.accent || '#00D4FF'} />
         </div>
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="1.04rem" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Text style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} fontSizePlaceholder="0.86rem" previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} fontSizePlaceholder="0.88rem" previewFrom={c} previewKey="linkStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: '1.04rem', previewFrom: c, previewKey: 'titleStyle' },
+            { title: 'Text style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, fontSizePlaceholder: '0.86rem', previewFrom: c, previewKey: 'bodyStyle' },
+            { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, fontSizePlaceholder: '0.88rem', previewFrom: c, previewKey: 'linkStyle' },
+          ]}
+        />
       </Group>
     </>
   );

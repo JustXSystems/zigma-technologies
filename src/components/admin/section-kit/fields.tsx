@@ -1,10 +1,11 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import MediaPicker from '@/components/admin/MediaPicker';
 import EditControlButton from '@/components/admin/edit-control/EditControlButton';
 import { svgMarkup, type ElementStyle } from '@/lib/about-sections';
 import { Field, NumberInput, SelectInput, StyleEditor, TextArea, TextInput, Toggle, stylePreviewFrom } from './controls';
-import { Group } from './groups';
+import { Group, type SheetTabId } from './groups';
 
 export function ShowToggle({
   hidden,
@@ -109,15 +110,21 @@ export function SvgIconField({
   );
 }
 
-type StyleKey<K extends string> = readonly [K, string] | { key: K; label: string };
+type StyleKey<K extends string> =
+  | readonly [K, string]
+  | { key: K; label: string; allowHide?: boolean; fontSizePlaceholder?: string };
 
-function styleKeyPair<K extends string>(item: StyleKey<K>): [K, string] {
+function styleKeyMeta<K extends string>(item: StyleKey<K>): {
+  key: K;
+  label: string;
+  allowHide?: boolean;
+  fontSizePlaceholder?: string;
+} {
   if (Array.isArray(item)) {
     const pair = item as readonly [K, string];
-    return [pair[0], pair[1]];
+    return { key: pair[0], label: pair[1] };
   }
-  const obj = item as { key: K; label: string };
-  return [obj.key, obj.label];
+  return item as { key: K; label: string; allowHide?: boolean; fontSizePlaceholder?: string };
 }
 
 export function StylesGroup<K extends string>({
@@ -129,6 +136,10 @@ export function StylesGroup<K extends string>({
   keys,
   content,
   previews,
+  allowHide,
+  fontSizePlaceholder,
+  tab = 'style',
+  bare = false,
 }: {
   title?: string;
   description?: string;
@@ -138,24 +149,89 @@ export function StylesGroup<K extends string>({
   keys: ReadonlyArray<StyleKey<K>>;
   content?: unknown;
   previews?: Partial<Record<K, unknown>>;
+  allowHide?: boolean;
+  fontSizePlaceholder?: string;
+  tab?: SheetTabId;
+  /** Render the style rows without wrapping them in their own Group. */
+  bare?: boolean;
 }) {
   const current = styles || value;
+  const rows = keys.map((item) => {
+    const meta = styleKeyMeta(item);
+    return (
+      <StyleEditor
+        key={meta.key}
+        title={meta.label}
+        value={current?.[meta.key]}
+        onChange={(next) => onChange({ ...(current || {}), [meta.key]: next } as Partial<Record<K, ElementStyle>>)}
+        allowHide={meta.allowHide ?? allowHide}
+        fontSizePlaceholder={meta.fontSizePlaceholder ?? fontSizePlaceholder}
+        previewFrom={content}
+        previewKey={meta.key}
+        previewText={stylePreviewFrom(previews?.[meta.key] ?? content, meta.key, meta.label)}
+      />
+    );
+  });
+  if (bare) return <>{rows}</>;
   return (
-    <Group title={title} description={description}>
-      {keys.map((item) => {
-        const [key, label] = styleKeyPair(item);
-        return (
-          <StyleEditor
-            key={key}
-            title={label}
-            value={current?.[key]}
-            onChange={(next) => onChange({ ...(current || {}), [key]: next } as Partial<Record<K, ElementStyle>>)}
-            previewFrom={content}
-            previewKey={key}
-            previewText={stylePreviewFrom(previews?.[key] ?? content, key, label)}
-          />
-        );
-      })}
+    <Group title={title} description={description} tab={tab}>
+      {rows}
+    </Group>
+  );
+}
+
+export type FieldStyleRow = {
+  title: string;
+  value?: ElementStyle;
+  onChange: (next: ElementStyle) => void;
+  allowHide?: boolean;
+  fontSizePlaceholder?: string;
+  previewFrom?: unknown;
+  previewKey?: string;
+  previewText?: string;
+};
+
+/** Style rows stored as separate content fields (`titleStyle`, `bodyStyle`, …) rather than a styles map. */
+export function FieldStylesGroup({
+  title = 'Text styles',
+  description,
+  rows,
+  children,
+  tab = 'style',
+  bare = false,
+}: {
+  title?: string;
+  description?: string;
+  rows: FieldStyleRow[];
+  children?: ReactNode;
+  tab?: SheetTabId;
+  bare?: boolean;
+}) {
+  const editors = rows.map((row) => (
+    <StyleEditor
+      key={row.title}
+      title={row.title}
+      value={row.value}
+      onChange={row.onChange}
+      allowHide={row.allowHide}
+      fontSizePlaceholder={row.fontSizePlaceholder}
+      previewFrom={row.previewFrom}
+      previewKey={row.previewKey}
+      previewText={row.previewText ?? stylePreviewFrom(row.previewFrom, row.previewKey, row.title)}
+    />
+  ));
+  if (bare) {
+    return (
+      <>
+        {editors}
+        {children}
+      </>
+    );
+  }
+  return (
+    <Group title={title} description={description} tab={tab}>
+      {editors}
+      {children}
     </Group>
   );
 }

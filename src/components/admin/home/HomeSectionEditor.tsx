@@ -31,6 +31,7 @@ import {
   SectionBoxGroup,
   SelectInput,
   SplitLayoutEditor,
+  FieldStylesGroup,
   StyleEditor,
   TextArea,
   TextElementEditor,
@@ -542,12 +543,16 @@ function HomeHeroEditor({ content: c, onChange }: EditorProps<HomeHeroContent>) 
           />
         </div>
       </Group>
-      <Group title="Text styles (all slides)" description="Per-slide styles in each slide override these">
-        <StyleEditor title="Eyebrow style" value={c.eyebrowStyle} onChange={(eyebrowStyle) => set({ eyebrowStyle })} allowHide={false} previewFrom={c} previewKey="eyebrowStyle" />
-        <StyleEditor title="Heading style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} fontSizePlaceholder="Site Settings heading size" previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Lead style" value={c.leadStyle} onChange={(leadStyle) => set({ leadStyle })} allowHide={false} previewFrom={c} previewKey="leadStyle" />
-        <StyleEditor title="Big numeral style" value={c.numeralStyle} onChange={(numeralStyle) => set({ numeralStyle })} previewFrom={c} previewKey="numeralStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all slides)"
+        description="Per-slide styles in each slide override these"
+        rows={[
+          { title: 'Eyebrow style', value: c.eyebrowStyle, onChange: (eyebrowStyle) => set({ eyebrowStyle }), allowHide: false, previewFrom: c, previewKey: 'eyebrowStyle' },
+          { title: 'Heading style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, fontSizePlaceholder: 'Site Settings heading size', previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Lead style', value: c.leadStyle, onChange: (leadStyle) => set({ leadStyle }), allowHide: false, previewFrom: c, previewKey: 'leadStyle' },
+          { title: 'Big numeral style', value: c.numeralStyle, onChange: (numeralStyle) => set({ numeralStyle }), previewFrom: c, previewKey: 'numeralStyle' },
+        ]}
+      />
       <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
     </>
   );
@@ -895,11 +900,14 @@ function HomeWhyEditor({ content: c, onChange }: EditorProps<HomeWhyContent>) {
           <NumberInput label="Loop speed (seconds)" value={ol.speedSeconds} min={1} step={0.5} placeholder="5.5" onChange={(speedSeconds) => setOl({ speedSeconds })} />
         </div>
       </Group>
-      <Group title="Text styles (all cards)">
-        <StyleEditor title="Index style" value={c.indexStyle} onChange={(indexStyle) => set({ indexStyle })} previewFrom={c} previewKey="indexStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Body style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} previewFrom={c} previewKey="bodyStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all cards)"
+        rows={[
+          { title: 'Index style', value: c.indexStyle, onChange: (indexStyle) => set({ indexStyle }), previewFrom: c, previewKey: 'indexStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Body style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, previewFrom: c, previewKey: 'bodyStyle' },
+        ]}
+      />
     </>
   );
 }
@@ -1002,8 +1010,13 @@ function HomeSplitEditor({ content: c, onChange }: EditorProps<HomeSplitContent>
         <div style={{ marginTop: '0.6rem' }}>
           <EditControlButton title="Feature icon style" profile="iconStyle" value={fi} onChange={setFi} />
         </div>
-        <StyleEditor title="Feature title style" value={c.featTitleStyle} onChange={(featTitleStyle) => set({ featTitleStyle })} allowHide={false} previewFrom={c} previewKey="featTitleStyle" />
-        <StyleEditor title="Feature body style" value={c.featBodyStyle} onChange={(featBodyStyle) => set({ featBodyStyle })} allowHide={false} previewFrom={c} previewKey="featBodyStyle" />
+        <FieldStylesGroup
+          bare
+          rows={[
+            { title: 'Feature title style', value: c.featTitleStyle, onChange: (featTitleStyle) => set({ featTitleStyle }), allowHide: false, previewFrom: c, previewKey: 'featTitleStyle' },
+            { title: 'Feature body style', value: c.featBodyStyle, onChange: (featBodyStyle) => set({ featBodyStyle }), allowHide: false, previewFrom: c, previewKey: 'featBodyStyle' },
+          ]}
+        />
       </Group>
       <Group title="Buttons">
         <HomeCtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} slots />
@@ -1068,11 +1081,14 @@ function HomeTimelineEditor({ content: c, onChange }: EditorProps<HomeTimelineCo
           <TextInput label="Item min width (phone)" value={c.itemMinWidthMobile} onChange={(itemMinWidthMobile) => set({ itemMinWidthMobile })} placeholder="min(240px, 78vw)" />
         </div>
       </Group>
-      <Group title="Text styles (all milestones)">
-        <StyleEditor title="Year style" value={c.yearStyle} onChange={(yearStyle) => set({ yearStyle })} allowHide={false} previewFrom={c} previewKey="yearStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Description style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} allowHide={false} previewFrom={c} previewKey="bodyStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all milestones)"
+        rows={[
+          { title: 'Year style', value: c.yearStyle, onChange: (yearStyle) => set({ yearStyle }), allowHide: false, previewFrom: c, previewKey: 'yearStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Description style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), allowHide: false, previewFrom: c, previewKey: 'bodyStyle' },
+        ]}
+      />
       <Group title="Buttons">
         <HomeCtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} slots defaultVariant="ghost" />
       </Group>
@@ -1174,13 +1190,16 @@ function HomeProjectsEditor({ content: c, onChange }: EditorProps<HomeProjectsCo
           />
         </div>
       </Group>
-      <Group title="Text styles (all cards)">
-        <StyleEditor title="Eyebrow style" value={c.eyebrowStyle} onChange={(eyebrowStyle) => set({ eyebrowStyle })} previewFrom={c} previewKey="eyebrowStyle" />
-        <StyleEditor title="Title style" value={c.titleStyle} onChange={(titleStyle) => set({ titleStyle })} allowHide={false} previewFrom={c} previewKey="titleStyle" />
-        <StyleEditor title="Stat style" value={c.statStyle} onChange={(statStyle) => set({ statStyle })} previewFrom={c} previewKey="statStyle" />
-        <StyleEditor title="Summary style" value={c.bodyStyle} onChange={(bodyStyle) => set({ bodyStyle })} previewFrom={c} previewKey="bodyStyle" />
-        <StyleEditor title="Link style" value={c.linkStyle} onChange={(linkStyle) => set({ linkStyle })} allowHide={false} previewFrom={c} previewKey="linkStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles (all cards)"
+        rows={[
+          { title: 'Eyebrow style', value: c.eyebrowStyle, onChange: (eyebrowStyle) => set({ eyebrowStyle }), previewFrom: c, previewKey: 'eyebrowStyle' },
+          { title: 'Title style', value: c.titleStyle, onChange: (titleStyle) => set({ titleStyle }), allowHide: false, previewFrom: c, previewKey: 'titleStyle' },
+          { title: 'Stat style', value: c.statStyle, onChange: (statStyle) => set({ statStyle }), previewFrom: c, previewKey: 'statStyle' },
+          { title: 'Summary style', value: c.bodyStyle, onChange: (bodyStyle) => set({ bodyStyle }), previewFrom: c, previewKey: 'bodyStyle' },
+          { title: 'Link style', value: c.linkStyle, onChange: (linkStyle) => set({ linkStyle }), allowHide: false, previewFrom: c, previewKey: 'linkStyle' },
+        ]}
+      />
       <Group title="Buttons">
         <HomeCtaListEditor value={c.ctas} onChange={(ctas) => set({ ctas })} defaultVariant="ghost-dark" />
       </Group>
@@ -1354,11 +1373,14 @@ function HomeTestimonialsEditor({ content: c, onChange }: EditorProps<HomeTestim
           <ColorInput label="Active dot color" value={dots.activeColor} onChange={(activeColor) => setDots({ activeColor })} fallback="var(--orange)" />
         </div>
       </Group>
-      <Group title="Text styles">
-        <StyleEditor title="Quote style" value={c.quoteStyle} onChange={(quoteStyle) => set({ quoteStyle })} allowHide={false} previewFrom={c} previewKey="quoteStyle" />
-        <StyleEditor title="Name style" value={c.nameStyle} onChange={(nameStyle) => set({ nameStyle })} allowHide={false} previewFrom={c} previewKey="nameStyle" />
-        <StyleEditor title="Role style" value={c.roleStyle} onChange={(roleStyle) => set({ roleStyle })} previewFrom={c} previewKey="roleStyle" />
-      </Group>
+      <FieldStylesGroup
+        title="Text styles"
+        rows={[
+          { title: 'Quote style', value: c.quoteStyle, onChange: (quoteStyle) => set({ quoteStyle }), allowHide: false, previewFrom: c, previewKey: 'quoteStyle' },
+          { title: 'Name style', value: c.nameStyle, onChange: (nameStyle) => set({ nameStyle }), allowHide: false, previewFrom: c, previewKey: 'nameStyle' },
+          { title: 'Role style', value: c.roleStyle, onChange: (roleStyle) => set({ roleStyle }), previewFrom: c, previewKey: 'roleStyle' },
+        ]}
+      />
     </>
   );
 }

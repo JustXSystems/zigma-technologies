@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import {
   SurfaceGroup,
   ColorInput,
@@ -9,6 +8,7 @@ import {
   Group,
   ListEditor,
   NumberInput,
+  NumberListField,
   SelectInput,
   StringListEditor,
   TextArea,
@@ -109,51 +109,6 @@ type BessCtaEditorContent = BessCtaContent & {
 };
 
 const SvgIconField = createProductIconField(BESS_ICON_PRESETS);
-
-/** Comma / space / newline separated numbers (e.g. 24 hourly load values). */
-function NumberListField({
-  label,
-  value,
-  onChange,
-  hint,
-  rows = 3,
-}: {
-  label: string;
-  value?: number[];
-  onChange: (v: number[]) => void;
-  hint?: string;
-  rows?: number;
-}) {
-  const parse = (raw: string) =>
-    raw
-      .split(/[\s,;]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map(Number)
-      .filter((n) => Number.isFinite(n));
-  const nums = value || [];
-  // Keep the raw text while typing; fall back to the stored list if it was changed elsewhere.
-  const [raw, setRaw] = useRawText(nums, parse);
-  return (
-    <TextArea
-      label={label}
-      value={raw}
-      rows={rows}
-      hint={hint}
-      onChange={(next) => {
-        setRaw(next);
-        onChange(parse(next));
-      }}
-    />
-  );
-}
-
-function useRawText(nums: number[], parse: (raw: string) => number[]): [string, (v: string) => void] {
-  const [typed, setTyped] = useState<string | null>(null);
-  const same = (a: number[], b: number[]) => a.length === b.length && a.every((n, i) => n === b[i]);
-  const text = typed !== null && same(parse(typed), nums) ? typed : nums.join(', ');
-  return [text, setTyped];
-}
 
 function BoxGroup({ value, onChange }: { value?: BessBox; onChange: (v: BessBox) => void }) {
   return <ProductBoxGroup value={value} onChange={onChange} />;
