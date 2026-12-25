@@ -76,14 +76,34 @@ function pageHasSavedValue(node: HTMLElement | null): boolean {
   ) {
     return true;
   }
+  if (node.querySelector('img[src], video[src], .az-admin-icon-preview svg, .az-admin-thumb img')) return true;
+  if (
+    [...node.querySelectorAll('.az-admin-panel-toggle')].some((el) => {
+      const text = (el.textContent || '').replace(/[▾▸]/g, '').replace(/\s+/g, ' ').trim();
+      return Boolean(text) && !/#\d+\s·\s*Untitled$/i.test(text);
+    })
+  ) {
+    return true;
+  }
   for (const el of node.querySelectorAll('input, textarea, select')) {
     if (el instanceof HTMLInputElement) {
-      if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'button' || el.type === 'submit') {
+      if (
+        el.type === 'hidden' ||
+        el.type === 'checkbox' ||
+        el.type === 'radio' ||
+        el.type === 'button' ||
+        el.type === 'submit' ||
+        el.type === 'color' ||
+        el.type === 'file'
+      ) {
         continue;
       }
       if (el.value.trim()) return true;
-    } else if ((el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) && String(el.value || '').trim()) {
+    } else if (el instanceof HTMLTextAreaElement && el.value.trim()) {
       return true;
+    } else if (el instanceof HTMLSelectElement && String(el.value || '').trim()) {
+      const label = (el.selectedOptions[0]?.textContent || '').trim();
+      if (!/^(default|site default|site setting)\b/i.test(label)) return true;
     }
   }
   return false;
@@ -144,7 +164,7 @@ export function GroupProvider({ children }: { children: ReactNode }) {
                     type="button"
                     role="tab"
                     aria-selected={tab === item.id}
-                    className={tab === item.id ? 'is-on' : ''}
+                    className={`${tab === item.id ? 'is-on' : ''}${groups.some((g) => g.tab === item.id && g.filled) ? ' has-value' : ''}`}
                     onClick={() => pickTab(item.id)}
                   >
                     {item.label}
@@ -207,7 +227,7 @@ export function Group({
       tab,
       filled: pageHasSavedValue(nodeRef.current),
     });
-  }, [actions, id, title, description, tab]);
+  });
 
   useLayoutEffect(() => {
     if (!actions) return;

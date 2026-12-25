@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import MediaPicker from '@/components/admin/MediaPicker';
 import { ColorInput, Field, SelectInput, TextArea, TextInput, ThemeColorDatalist, Toggle } from '@/components/admin/form/controls';
 import { ABOUT_ICON_PRESETS, svgMarkup, type Orb } from '@/lib/about-sections';
+import { publicMediaUrl } from '@/lib/media-url';
+import { previewStageBackground, previewStageColor } from '@/components/admin/preview-contrast';
 import {
   compactControlValue,
   controlPageHasValue,
@@ -268,16 +270,29 @@ function str(value: unknown) {
   return typeof value === 'string' && value.trim() ? value : undefined;
 }
 
+function mediaSrc(value: unknown) {
+  const raw = str(value);
+  return raw ? publicMediaUrl(raw) || raw : '';
+}
+
 function ControlPreview({ profile, draft, title }: { profile: EditControlProfile; draft: EditControlValue; title: string }) {
   if (profile.id === 'icon') {
+    const svg = svgMarkup(typeof draft.svg === 'string' ? draft.svg : '');
+    const src = mediaSrc(draft.src);
+    if (src && !svg) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ec-preview-img" src={src} alt={title} />
+      );
+    }
     return (
       <span
         className="az-admin-icon-preview"
         style={{
           color: str(draft.color) || '#FF6B1A',
-          background: str(draft.background),
+          background: str(draft.background) || '#0a1628',
         }}
-        dangerouslySetInnerHTML={{ __html: svgMarkup(typeof draft.svg === 'string' ? draft.svg : '') }}
+        {...(svg ? { dangerouslySetInnerHTML: { __html: svg } } : { children: '◆' })}
       />
     );
   }
@@ -299,23 +314,31 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
       </span>
     );
   }
-  if ((profile.id === 'image' || profile.id === 'mediaItem') && typeof draft.src === 'string' && draft.src) {
-    const video = profile.id === 'mediaItem' && (draft.type === 'video' || /\.(mp4|webm|ogg)$/i.test(draft.src));
-    if (video) {
-      return <video className="ec-preview-img" src={draft.src} muted playsInline />;
+  if (profile.id === 'image' || profile.id === 'mediaItem') {
+    const src = mediaSrc(draft.src);
+    const caption = str(draft.alt) || str(draft.title) || str(draft.label) || title;
+    if (src) {
+      const video = profile.id === 'mediaItem' && (draft.type === 'video' || /\.(mp4|webm|ogg)$/i.test(src));
+      if (video) {
+        return <video className="ec-preview-img" src={src} muted playsInline />;
+      }
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ec-preview-img" src={src} alt={caption} />
+      );
     }
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className="ec-preview-img" src={draft.src} alt={str(draft.alt) || str(draft.title) || ''} />
-    );
+    return <span>{caption}</span>;
   }
   if (profile.id === 'button' || profile.id === 'productButton' || profile.id === 'homeButton') {
+    const ghost = draft.variant === 'ghost' || draft.variant === 'ghost-dark' || draft.variant === 'line';
+    const color = str(draft.color) || (ghost ? '#0F1F3D' : '#fff');
+    const background = str(draft.background) || (draft.variant === 'primary' || !draft.variant ? '#FF6B1A' : 'transparent');
     return (
       <span
         className="ec-preview-btn"
         style={{
-          color: str(draft.color) || (draft.variant === 'ghost' || draft.variant === 'ghost-dark' ? '#0F1F3D' : '#fff'),
-          background: str(draft.background) || (draft.variant === 'primary' || !draft.variant ? '#FF6B1A' : 'transparent'),
+          color: previewStageColor(color, background === 'transparent' ? undefined : background) || color,
+          background: background === 'transparent' ? previewStageBackground(color) || 'transparent' : background,
           border: str(draft.border) || (draft.variant === 'primary' || !draft.variant ? '0' : '1px solid currentColor'),
           borderRadius: str(draft.borderRadius) || '8px',
           padding: str(draft.padding) || '0.45rem 0.9rem',
@@ -323,31 +346,46 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
           fontWeight: str(draft.fontWeight) || 600,
         }}
       >
-        {str(draft.label) || title}
+        {draft.hidden ? `Hidden · ${str(draft.label) || title}` : str(draft.label) || title}
       </span>
     );
   }
   if (profile.id === 'card' || profile.id === 'surface') {
+    const image = mediaSrc(draft.bgImage);
+    const video = mediaSrc(draft.bgVideo);
+    const background = str(draft.background) || str(draft.bgGradient) || '#fff';
+    const color = str(draft.textColor) || previewStageColor(undefined, background) || '#0F1F3D';
+    const copy = str(draft.title) || str(draft.label) || str(draft.text) || str(draft.background) || title;
     return (
       <span
         className="ec-preview-card"
         style={{
-          background: str(draft.background) || str(draft.bgGradient) || '#fff',
-          color: str(draft.textColor) || '#0F1F3D',
+          position: 'relative',
+          overflow: 'hidden',
+          background,
+          color,
           border: str(draft.border) || '1px solid rgba(15,31,61,0.12)',
           borderRadius: str(draft.radius) || '14px',
           padding: str(draft.padding) || '0.7rem 0.9rem',
           boxShadow: str(draft.shadow),
+          minWidth: image || video ? '12rem' : undefined,
+          minHeight: image || video ? '3.4rem' : undefined,
         }}
       >
-        {str(draft.title) || str(draft.label) || str(draft.text) || str(draft.background) || title}
+        {video ? (
+          <video src={video} muted playsInline autoPlay loop style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : null}
+        <span style={{ position: 'relative' }}>{copy}</span>
       </span>
     );
   }
   if (profile.id === 'box') {
-    const image = str(draft.bgImage);
-    const video = str(draft.bgVideo);
-    const caption = str(draft.bgColor) || str(draft.bgGradient) || (image || video ? '' : 'Design default');
+    const image = mediaSrc(draft.bgImage);
+    const video = mediaSrc(draft.bgVideo);
+    const caption = str(draft.bgColor) || str(draft.bgGradient) || title;
     return (
       <span
         className="ec-preview-card"
@@ -355,7 +393,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
           position: 'relative',
           overflow: 'hidden',
           background: str(draft.bgColor) || str(draft.bgGradient) || '#0F1F3D',
-          color: str(draft.textColor) || '#fff',
+          color: previewStageColor(str(draft.textColor), str(draft.bgColor) || '#0F1F3D') || str(draft.textColor) || '#fff',
           padding: '0.7rem 0.9rem',
           minWidth: '12rem',
           minHeight: '3.4rem',
@@ -378,7 +416,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
           />
         ) : null}
-        {caption ? <span style={{ position: 'relative' }}>{caption}</span> : null}
+        <span style={{ position: 'relative' }}>{caption}</span>
       </span>
     );
   }
@@ -417,11 +455,12 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
       <span
         className="ec-preview-bar"
         style={{
-          display: draft.hidden ? 'none' : 'block',
+          display: 'block',
           width: str(draft.width) || '56px',
           height: str(draft.height) || '4px',
           background: str(draft.color) || '#FF6B1A',
           borderRadius: 999,
+          opacity: draft.hidden ? 0.35 : 1,
         }}
       />
     );
@@ -564,10 +603,11 @@ export default function EditControlPanel({
               type="button"
               role="tab"
               aria-selected={tab === item.id}
-              className={tab === item.id ? 'is-on' : ''}
+              className={`${tab === item.id ? 'is-on' : ''}${pagesForTab(profile, item.id).some((entry) => controlPageHasValue(profile, entry, draft)) ? ' has-value' : ''}`}
               onClick={() => {
                 setTab(item.id);
-                setPage(pagesForTab(profile, item.id)[0]?.id || 'main');
+                const ofTab = pagesForTab(profile, item.id);
+                setPage(ofTab.find((entry) => controlPageHasValue(profile, entry, draft))?.id || ofTab[0]?.id || 'main');
               }}
             >
               {item.label}

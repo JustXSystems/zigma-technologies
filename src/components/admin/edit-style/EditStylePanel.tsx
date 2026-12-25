@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { ColorInput, Field, SelectInput, TextArea, TextInput, ThemeColorDatalist, Toggle } from '@/components/admin/form/controls';
 import { fontFamilyCss } from '@/lib/about-sections';
 import { resolveLogoFontCss } from '@/lib/logo-fonts';
+import { previewStageBackground, previewStageColor } from '@/components/admin/preview-contrast';
 import FontStylePicker from './FontStylePicker';
 import {
   compactStyleValue,
@@ -215,9 +216,17 @@ export default function EditStylePanel({
     setDraft({ ...next });
   };
 
+  const savedColor = typeof draft.color === 'string' ? draft.color : typeof draft.textColor === 'string' ? draft.textColor : undefined;
+  const savedBackground =
+    typeof draft.background === 'string'
+      ? draft.background
+      : typeof draft.bgGradient === 'string'
+        ? draft.bgGradient
+        : undefined;
+  const previewCopy = previewText?.trim() || title;
   const previewStyle = {
-    color: typeof draft.color === 'string' ? draft.color : typeof draft.textColor === 'string' ? draft.textColor : undefined,
-    background: typeof draft.background === 'string' ? draft.background : undefined,
+    color: previewStageColor(savedColor, savedBackground) || savedColor,
+    background: savedBackground || previewStageBackground(savedColor, savedBackground),
     fontFamily: profile.fontKeys
       ? resolveLogoFontCss(fontFamilyCss(String(draft[profile.fontKeys.family] || '')) || String(draft[profile.fontKeys.family] || ''), 'var(--font-body)')
       : undefined,
@@ -231,8 +240,9 @@ export default function EditStylePanel({
     padding: typeof draft.padding === 'string' ? draft.padding : undefined,
     border: typeof draft.border === 'string' ? draft.border : undefined,
     borderRadius: typeof draft.borderRadius === 'string' ? draft.borderRadius : typeof draft.radius === 'string' ? draft.radius : undefined,
-    opacity: typeof draft.opacity === 'string' ? draft.opacity : undefined,
+    opacity: typeof draft.opacity === 'string' && Number(draft.opacity) > 0 ? draft.opacity : undefined,
     maxWidth: typeof draft.maxWidth === 'string' ? draft.maxWidth : undefined,
+    boxShadow: typeof draft.shadow === 'string' ? draft.shadow : undefined,
   };
 
   const pageFields = profile.fields.filter((field) => field.tab === tab && field.page === activePage && (allowHide || field.key !== 'hidden'));
@@ -281,10 +291,11 @@ export default function EditStylePanel({
               type="button"
               role="tab"
               aria-selected={tab === item.id}
-              className={tab === item.id ? 'is-on' : ''}
+              className={`${tab === item.id ? 'is-on' : ''}${pagesForTab(profile, item.id, allowHide).some((entry) => stylePageHasValue(profile, entry.id, draft)) ? ' has-value' : ''}`}
               onClick={() => {
                 setTab(item.id);
-                setPage(pagesForTab(profile, item.id, allowHide)[0]?.id || 'font');
+                const ofTab = pagesForTab(profile, item.id, allowHide);
+                setPage(ofTab.find((entry) => stylePageHasValue(profile, entry.id, draft))?.id || ofTab[0]?.id || 'font');
               }}
             >
               {item.label}
@@ -331,7 +342,7 @@ export default function EditStylePanel({
         <fieldset className="ec-preview-wrap">
           <legend>Preview</legend>
           <div className="es-preview ec-preview" style={previewStyle}>
-            {previewText?.trim() || title}
+            {draft.hidden ? `Hidden · ${previewCopy}` : previewCopy}
           </div>
         </fieldset>
 

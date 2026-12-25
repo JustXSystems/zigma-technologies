@@ -251,8 +251,6 @@ function findPreviewCopy(node: unknown, aliases: string[], depth: number, seen: 
         if (text) return text;
         continue;
       }
-      const direct = stylePreviewText(item);
-      if (direct && aliases.length === 0) return direct;
       for (const alias of aliases) {
         if (item && typeof item === 'object' && alias in (item as Record<string, unknown>)) {
           const text = stylePreviewText((item as Record<string, unknown>)[alias]);
@@ -261,16 +259,12 @@ function findPreviewCopy(node: unknown, aliases: string[], depth: number, seen: 
       }
       const nested = findPreviewCopy(item, aliases, depth + 1, seen);
       if (nested) return nested;
+      const direct = stylePreviewText(item);
+      if (direct && aliases.length === 0) return direct;
     }
     return '';
   }
   const rec = node as Record<string, unknown>;
-  for (const listKey of PREVIEW_LIST_KEYS) {
-    if (listKey in rec) {
-      const text = findPreviewCopy(rec[listKey], aliases, depth + 1, seen);
-      if (text) return text;
-    }
-  }
   for (const alias of aliases) {
     if (alias in rec && !isStyleBucket(alias)) {
       const text = stylePreviewText(rec[alias]);
@@ -280,6 +274,12 @@ function findPreviewCopy(node: unknown, aliases: string[], depth: number, seen: 
   if (rec.header) {
     const text = findPreviewCopy(rec.header, aliases, depth + 1, seen);
     if (text) return text;
+  }
+  for (const listKey of PREVIEW_LIST_KEYS) {
+    if (listKey in rec) {
+      const text = findPreviewCopy(rec[listKey], aliases, depth + 1, seen);
+      if (text) return text;
+    }
   }
   for (const [key, value] of Object.entries(rec)) {
     if (isStyleBucket(key) || PREVIEW_LIST_KEYS.includes(key) || key === 'header') continue;
@@ -310,7 +310,7 @@ export function stylePreviewFrom(content: unknown, key = '', title = '', fallbac
       if (direct) return direct;
     }
   }
-  return fromKey || fallback;
+  return fromKey || stylePreviewText(content) || fallback;
 }
 
 /** Every typography / box property for one element. Empty = design default. Opens the master Edit Style panel. */

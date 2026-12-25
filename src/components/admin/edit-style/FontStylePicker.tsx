@@ -91,15 +91,13 @@ export default function FontStylePicker({ keys, value, onChange, fontStorage, fo
               className="es-list"
               size={9}
               disabled={loading}
-              value={matched?.css || ''}
+              value={matched?.css || (family.trim() ? pickerCss || family : '')}
               onChange={(e) => setFamily(e.target.value)}
             >
               <option value="">Default</option>
               {loading ? <option disabled>Loading fonts…</option> : null}
               {!loading && !matched && family.trim() ? (
-                <option value="" disabled>
-                  Current: {family}
-                </option>
+                <option value={pickerCss || family}>Current: {family}</option>
               ) : null}
               {fonts.map((font) => (
                 <option
