@@ -87,15 +87,9 @@ function pageHasSavedValue(node: HTMLElement | null): boolean {
   }
   for (const el of node.querySelectorAll('input, textarea, select')) {
     if (el instanceof HTMLInputElement) {
-      if (
-        el.type === 'hidden' ||
-        el.type === 'checkbox' ||
-        el.type === 'radio' ||
-        el.type === 'button' ||
-        el.type === 'submit' ||
-        el.type === 'color' ||
-        el.type === 'file'
-      ) {
+      if (el.type === 'hidden' || el.type === 'button' || el.type === 'submit' || el.type === 'file') continue;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        if (el.checked) return true;
         continue;
       }
       if (el.value.trim()) return true;

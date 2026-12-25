@@ -178,7 +178,7 @@ export function CardStyleFields<T extends LegacyCardStyle>({
   return (
     <div>
       <EditControlButton
-        title="Card"
+        title={cs.background || 'Card style'}
         profile="card"
         value={cs}
         placeholders={placeholders}

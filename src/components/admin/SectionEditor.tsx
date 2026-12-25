@@ -31,18 +31,23 @@ import {
 } from '@/lib/eco-section';
 import type { LifeHighlight } from '@/lib/life-sections';
 import { Group, GroupProvider, HighlightEditor } from '@/components/admin/section-kit';
+import { upgradeClassicSection } from '@/lib/section-upgrade';
 import HeroHeightPicker from '@/components/admin/HeroHeightPicker';
 import HeroPlacementEditor from '@/components/admin/HeroPlacementEditor';
 import HeroMotionFields, { type HeroScrollBar } from '@/components/admin/HeroMotionFields';
 import HeroScrimStrengthPicker from '@/components/admin/HeroScrimStrengthPicker';
 import { HERO_VALIGN_CHOICES, isHeroVAlign } from '@/lib/hero-height';
 
-export type SectionEditorPatch = Pick<CmsSection, 'title' | 'section_key' | 'content_json' | 'style_json'>;
+export type SectionEditorPatch = Pick<CmsSection, 'title' | 'section_key' | 'content_json' | 'style_json'> & {
+  type?: string;
+};
 
 type Props = {
   section: CmsSection;
   onClose: () => void;
   onSaved: () => void;
+  /** Page slug, used to open classic sections in the matching configurable template. */
+  pageSlug?: string;
   /** Hand the edits back instead of PATCHing /api/admin/sections (for sections stored outside page_sections). */
   onApply?: (patch: SectionEditorPatch) => void;
 };
@@ -193,6 +198,12 @@ function migrateSplitContent(raw: Record<string, unknown>): Record<string, unkno
   return { ...rest, ctas: [] };
 }
 
+function editorSectionOf(section: CmsSection, pageSlug?: string): CmsSection {
+  const upgraded = upgradeClassicSection(pageSlug, section.type, section.content_json || {}, section.section_key);
+  if (!upgraded) return section;
+  return { ...section, type: upgraded.type, content_json: upgraded.content };
+}
+
 function initialContent(section: CmsSection): Record<string, unknown> {
   const raw = { ...(section.content_json || {}) };
   if (section.type === 'timeline') return migrateTimelineContent(raw);
@@ -220,12 +231,14 @@ function nestedDialogOpen() {
   return document.querySelectorAll('.admin-modal-backdrop').length > 1;
 }
 
-export default function SectionEditor({ section, onClose, onSaved, onApply }: Props) {
-  const meta = sectionTypeMeta(section.type);
-  const family = sectionFamilyOf(section.type);
+export default function SectionEditor({ section, onClose, onSaved, onApply, pageSlug }: Props) {
+  const editorSection = editorSectionOf(section, pageSlug);
+  const meta = sectionTypeMeta(editorSection.type);
+  const family = sectionFamilyOf(editorSection.type);
+  const upgradedType = editorSection.type !== section.type;
   const [title, setTitle] = useState(section.title || '');
   const [sectionKey, setSectionKey] = useState(section.section_key || '');
-  const [content, setContent] = useState<Record<string, unknown>>(() => initialContent(section));
+  const [content, setContent] = useState<Record<string, unknown>>(() => initialContent(editorSection));
   const [extraClass, setExtraClass] = useState(String((section.style_json as { className?: string })?.className || ''));
   const [customCss, setCustomCss] = useState(String((section.style_json as { css?: string })?.css || ''));
   const [jsonMode, setJsonMode] = useState(false);
@@ -234,7 +247,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
   const [error, setError] = useState('');
   const fields = { title, sectionKey, extraClass, customCss };
   const [savedSnapshot] = useState(() => editorSnapshot(fields, content, null));
-  const dirty = editorSnapshot(fields, content, jsonMode ? jsonText : null) !== savedSnapshot;
+  const dirty = upgradedType || editorSnapshot(fields, content, jsonMode ? jsonText : null) !== savedSnapshot;
   useUnsavedChanges(dirty);
 
   function requestClose() {
@@ -278,19 +291,25 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
       if (jsonMode) {
         content_json = JSON.parse(jsonText || '{}');
       }
-      if (section.type === 'timeline') {
+      if (editorSection.type === 'timeline' || section.type === 'timeline') {
         content_json = migrateTimelineContent(content_json);
       }
-      if (section.type === 'split') {
+      if (editorSection.type === 'split' || section.type === 'split') {
         content_json = migrateSplitContent(content_json);
       }
-      if (section.type === 'eco' && Array.isArray(content_json.groups)) {
+      if ((editorSection.type === 'eco' || section.type === 'eco') && Array.isArray(content_json.groups)) {
         content_json = {
           ...content_json,
           groups: (content_json.groups as EcoCapabilityGroup[]).map((g) => ({
             ...g,
             items: (g.items || []).map((i) => i.trim()).filter(Boolean),
           })),
+        };
+      }
+      if (upgradedType) {
+        content_json = {
+          ...content_json,
+          _previous: { type: section.type, content: section.content_json || {} },
         };
       }
       const patch: SectionEditorPatch = {
@@ -301,6 +320,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
           className: extraClass || undefined,
           css: customCss || undefined,
         },
+        ...(upgradedType ? { type: editorSection.type } : {}),
       };
       if (onApply) {
         onApply(patch);
@@ -485,7 +505,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
         <div className="admin-modal-header">
           <div className="admin-modal-header-text">
             <p className="section-editor-kicker">
-              {meta.group} · <code>{section.type}</code>
+              {meta.group} · <code>{editorSection.type}</code>
             </p>
             <h2 id="section-editor-title">{title.trim() || meta.title}</h2>
             {meta.hint ? <p>{meta.hint}</p> : null}
@@ -513,7 +533,7 @@ export default function SectionEditor({ section, onClose, onSaved, onApply }: Pr
           ) : (
             <div>
               {family ? (
-                <family.Editor type={section.type} content={content} onChange={setContent} />
+                <family.Editor type={editorSection.type} content={content} onChange={setContent} />
               ) : (
                 <div className="az-admin lz-admin">
                   <GroupProvider>

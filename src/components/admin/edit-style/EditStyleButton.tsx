@@ -40,7 +40,13 @@ export default function EditStyleButton<T extends object>({
       <span className="es-trigger-mark es-trigger-mark-style" aria-hidden="true" />
       <div className="es-trigger-copy">
         <strong>{title}</strong>
-        <span>{count ? `${count} override${count === 1 ? '' : 's'}` : 'Design default'}</span>
+        <span>
+          {previewText?.trim()
+            ? `${previewText.trim()}${count ? ` · ${count} override${count === 1 ? '' : 's'}` : ''}`
+            : count
+              ? `${count} override${count === 1 ? '' : 's'}`
+              : 'Design default'}
+        </span>
       </div>
       <button type="button" className="admin-btn admin-btn-secondary es-trigger-btn" onClick={() => setOpen(true)}>
         Style

@@ -247,6 +247,7 @@ export default function PageSectionsManager({ pageId, pageSlug, sections, reload
         <SectionEditor
           key={editing.id}
           section={editing}
+          pageSlug={pageSlug}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

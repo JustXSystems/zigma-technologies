@@ -1874,6 +1874,7 @@ export default function CatalogSettingsPage() {
                         section_key: patch.section_key,
                         content_json: patch.content_json,
                         style_json: JSON.parse(JSON.stringify(patch.style_json)),
+                        ...(patch.type ? { type: patch.type } : {}),
                       }
                     : s
                 ),

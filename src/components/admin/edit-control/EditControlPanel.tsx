@@ -327,7 +327,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
         <img className="ec-preview-img" src={src} alt={caption} />
       );
     }
-    return <span>{caption}</span>;
+    return <span>No image selected</span>;
   }
   if (profile.id === 'button' || profile.id === 'productButton' || profile.id === 'homeButton') {
     const ghost = draft.variant === 'ghost' || draft.variant === 'ghost-dark' || draft.variant === 'line';
@@ -355,7 +355,7 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
     const video = mediaSrc(draft.bgVideo);
     const background = str(draft.background) || str(draft.bgGradient) || '#fff';
     const color = str(draft.textColor) || previewStageColor(undefined, background) || '#0F1F3D';
-    const copy = str(draft.title) || str(draft.label) || str(draft.text) || str(draft.background) || title;
+    const copy = str(draft.title) || str(draft.label) || str(draft.text) || str(draft.background) || str(draft.bgColor) || 'Design default';
     return (
       <span
         className="ec-preview-card"
@@ -385,7 +385,12 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
   if (profile.id === 'box') {
     const image = mediaSrc(draft.bgImage);
     const video = mediaSrc(draft.bgVideo);
-    const caption = str(draft.bgColor) || str(draft.bgGradient) || title;
+    const caption =
+      str(draft.bgColor) ||
+      str(draft.bgGradient) ||
+      str(draft.textColor) ||
+      str(draft.paddingTop) ||
+      (image || video ? 'Background media' : 'Design default');
     return (
       <span
         className="ec-preview-card"
@@ -468,12 +473,12 @@ function ControlPreview({ profile, draft, title }: { profile: EditControlProfile
   if (profile.id === 'link' || profile.id === 'action') {
     return (
       <span className="ec-preview-link">
-        {str(draft.label) || str(draft.href) || title}
-        {str(draft.href) ? <small>{String(draft.href)}</small> : null}
+        {str(draft.label) || str(draft.linkLabel) || str(draft.title) || str(draft.subject) || str(draft.href) || 'Design default'}
+        {str(draft.href) ? <small>{String(draft.href)}</small> : str(draft.subject) ? <small>{String(draft.subject)}</small> : null}
       </span>
     );
   }
-  return <span>{str(draft.label) || str(draft.alt) || str(draft.title) || str(draft.text) || title}</span>;
+  return <span>{str(draft.label) || str(draft.linkLabel) || str(draft.alt) || str(draft.title) || str(draft.text) || str(draft.href) || 'Design default'}</span>;
 }
 
 export default function EditControlPanel({

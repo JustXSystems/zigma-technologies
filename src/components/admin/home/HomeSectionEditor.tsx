@@ -527,7 +527,7 @@ function HomeHeroEditor({ content: c, onChange }: EditorProps<HomeHeroContent>) 
           </Field>
           <ColorInput label="Hover color" value={tags.hoverColor} onChange={(hoverColor) => set({ tags: { ...tags, hoverColor } })} fallback="" hint="Empty = slide accent." />
         </div>
-        <StyleEditor title="Pill style (color, background, border, font…)" value={tags.style} onChange={(style) => set({ tags: { ...tags, style } })} allowHide={false} previewFrom={tags} previewKey="style" />
+        <StyleEditor title="Pill style (color, background, border, font…)" value={tags.style} onChange={(style) => set({ tags: { ...tags, style } })} allowHide={false} previewFrom={c} previewKey="style" />
       </Group>
       <Group title="Content layout">
         <div className="admin-form-grid">

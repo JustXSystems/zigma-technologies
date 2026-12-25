@@ -98,11 +98,9 @@ export function Panel({
         </button>
         {actions ? <div className="az-admin-panel-actions">{actions}</div> : null}
       </div>
-      {open ? (
-        <div className="az-admin-panel-body">
-          <GroupProvider>{children}</GroupProvider>
-        </div>
-      ) : null}
+      <div className="az-admin-panel-body" hidden={!open}>
+        <GroupProvider>{children}</GroupProvider>
+      </div>
     </div>
   );
 }
@@ -239,7 +237,7 @@ function previewAliases(key: string, title = ''): string[] {
 }
 
 function findPreviewCopy(node: unknown, aliases: string[], depth: number, seen: Set<unknown>): string {
-  if (node == null || depth > 5) return '';
+  if (node == null || depth > 8) return '';
   if (typeof node === 'string' || typeof node === 'number') return '';
   if (typeof node !== 'object') return '';
   if (seen.has(node)) return '';
@@ -463,7 +461,7 @@ export function TextElementEditor({
         onChange={(style) => onChange({ ...v, style })}
         title={`${label} style`}
         fontSizePlaceholder={fontSizePlaceholder}
-        previewText={stylePreviewText(v.text, label)}
+        previewText={stylePreviewText(v.text) || (String(v.text || '').trim() ? label : 'Empty = hidden')}
       />
     </div>
   );
@@ -704,7 +702,7 @@ export function PillsEditor({ value, onChange, label = 'Pills' }: { value: Pills
         value={p.style}
         onChange={(style) => set({ style })}
         allowHide={false}
-        previewText={stylePreviewText(p.items, 'Pill')}
+        previewText={stylePreviewText(p.items, 'No pills yet')}
       />
     </div>
   );
@@ -726,7 +724,7 @@ export function CtaListEditor({ value, onChange }: { value: CtaButton[]; onChang
 
 export function ImageEditor({ value, onChange, label = 'Image' }: { value: ImageEl; onChange: (next: ImageEl) => void; label?: string }) {
   const img = value || { src: '' };
-  return <EditControlButton title={label} profile="image" value={img} onChange={onChange} />;
+  return <EditControlButton title={img.alt || img.src || label} profile="image" value={img} onChange={onChange} />;
 }
 
 export function IconEditor({
