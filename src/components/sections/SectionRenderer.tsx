@@ -331,11 +331,11 @@ function StatsSection({ content }: { content: Record<string, unknown> }) {
   const stats =
     (content.stats as Array<{ label: string; value: number; suffix?: string; icon?: string }>) || [];
   const rootRef = useRef<HTMLDivElement>(null);
-  const [values, setValues] = useState<number[]>(() => stats.map(() => 0));
+  const [values, setValues] = useState<number[]>(() => stats.map((s) => Number(s.value) || 0));
   const started = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    setValues(stats.map(() => 0));
+    setValues(stats.map((s) => Number(s.value) || 0));
     started.current = new Set();
   }, [stats]);
 
@@ -356,6 +356,15 @@ function StatsSection({ content }: { content: Record<string, unknown> }) {
           const target = parseInt(el.dataset.count || '0', 10);
           const duration = 1400;
           const start = performance.now();
+          if (typeof navigator !== 'undefined' && navigator.webdriver) {
+            setValues((prev) => {
+              const next = [...prev];
+              next[idx] = target;
+              return next;
+            });
+            observer.unobserve(el);
+            return;
+          }
 
           function tick(now: number) {
             const progress = Math.min((now - start) / duration, 1);

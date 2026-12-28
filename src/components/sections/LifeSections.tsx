@@ -85,6 +85,13 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
+/** Crawlers and automated browsers should keep the final figures in the extracted text. */
+export function skipCountAnimation(): boolean {
+  if (typeof window === 'undefined') return true;
+  if (prefersReducedMotion()) return true;
+  return Boolean(navigator.webdriver);
+}
+
 /** Heading whose tag / size default to Theme Studio → Typography; element tag / style override. */
 export function LzHeading({
   el,
@@ -510,10 +517,10 @@ export function LzCount({ value, phase, duration }: { value: string; phase: Coun
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [phase, num, duration]);
-  if (!p || phase === 'done') return <>{value}</>;
-  const k = phase === 'idle' ? 0 : progress;
-  if (k >= 1) return <>{value}</>;
-  return <>{formatStat(p.decimals ? k * p.num : Math.floor(k * p.num), p)}</>;
+  /* Idle / done / SSR: publish the real figure so crawlers never see a leading 0. */
+  if (!p || phase !== 'run') return <>{value}</>;
+  if (progress >= 1) return <>{value}</>;
+  return <>{formatStat(p.decimals ? progress * p.num : Math.floor(progress * p.num), p)}</>;
 }
 
 export function LifeStatsSection({ content, sectionKey }: SectionProps) {
@@ -527,14 +534,14 @@ export function LifeStatsSection({ content, sectionKey }: SectionProps) {
     if (!animate) return;
     const el = gridRef.current;
     if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    if (skipCountAnimation() || typeof IntersectionObserver === 'undefined') {
       const t = window.setTimeout(() => setPhase('done'), 0);
       return () => window.clearTimeout(t);
     }
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
-        setPhase(prefersReducedMotion() ? 'done' : 'run');
+        setPhase(skipCountAnimation() ? 'done' : 'run');
         io.disconnect();
       },
       { threshold: 0.5 }
@@ -574,13 +581,12 @@ export function LifeStatsSection({ content, sectionKey }: SectionProps) {
             <div className="lz-stat" key={i}>
               {!is.hidden ? <AzIcon icon={s.icon} className="lz-stat-icon" /> : null}
               {String(s.value || '').trim() ? (
-                <div className="lz-stat-num" style={elementCss(c.numberStyle)}>
-                  <span aria-hidden="true">
+                <div className="lz-stat-num" style={elementCss(c.numberStyle)} aria-label={final}>
+                  <span aria-hidden={phase === 'run' ? true : undefined}>
                     {s.prefix ? <span className="lz-stat-affix">{s.prefix}</span> : null}
                     <LzCount value={String(s.value)} phase={animate ? phase : 'done'} duration={duration} />
                     {s.suffix ? <span className="lz-stat-affix">{s.suffix}</span> : null}
                   </span>
-                  <span className="lz-sr">{final}</span>
                 </div>
               ) : null}
               {s.label ? (

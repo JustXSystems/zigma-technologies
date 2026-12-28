@@ -395,13 +395,13 @@ function prefersReducedMotion(): boolean {
 }
 
 function useCountUp(ref: RefObject<HTMLElement | null>, enabled: boolean, durationMs: number): number {
-  const [progress, setProgress] = useState(enabled ? 0 : 1);
+  const [progress, setProgress] = useState(1);
   useEffect(() => {
     if (!enabled) return;
     const el = ref.current;
     if (!el) return;
     let raf = 0;
-    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+    if (prefersReducedMotion() || navigator.webdriver || typeof IntersectionObserver === 'undefined') {
       raf = requestAnimationFrame(() => setProgress(1));
       return () => cancelAnimationFrame(raf);
     }

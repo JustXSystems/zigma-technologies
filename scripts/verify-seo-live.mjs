@@ -310,6 +310,49 @@ async function checkRedirects() {
   }
 }
 
+function htmlToText(html) {
+  return decodeEntities(
+    String(html || '')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
+async function checkVisibleContent() {
+  console.log(`\n→ visible content (industries + home counters)`);
+  const pages = [
+    { path: '/industries', mustInclude: ['EV Charging Infrastructure'] },
+    { path: '/', mustInclude: [] },
+  ];
+  const bad = [
+    { re: /IndustEV Charging Infrastructurery name/i, label: 'corrupted EV industry title' },
+    { re: /\b0 24 Industries Served\b/, label: 'malformed counter 0 24' },
+    { re: /\b0\+\s*1500\+\s*Projects/, label: 'malformed counter 0+1500+' },
+    { re: /\b0\+\s*12\+\s*Cities/, label: 'malformed counter 0+12+' },
+    { re: /\b0\+\s*20\+\s*Years/, label: 'malformed counter 0+20+' },
+    { re: /\b0%\+\s*99%\+\s*Client/, label: 'malformed counter 0%+99%+' },
+  ];
+  for (const page of pages) {
+    const res = await fetchText(`${base}${page.path === '/' ? '/' : page.path}`);
+    if (res.status !== 200) {
+      fail(`${page.path}: HTTP ${res.status}`);
+      continue;
+    }
+    const text = htmlToText(res.body);
+    for (const needle of page.mustInclude) {
+      if (!text.includes(needle)) fail(`${page.path}: missing "${needle}"`);
+      else pass(`${page.path}: contains "${needle}"`);
+    }
+    for (const rule of bad) {
+      if (rule.re.test(text) || rule.re.test(res.body)) fail(`${page.path}: ${rule.label}`);
+      else pass(`${page.path}: no ${rule.label}`);
+    }
+  }
+}
+
 async function checkHomeExtras() {
   if (!indexable) return;
   console.log(`\n→ home extras (OG, JSON-LD, GA4)`);
@@ -357,6 +400,7 @@ async function main() {
   await checkRobotsAndSitemap();
   await checkRedirects();
   await checkHomeExtras();
+  await checkVisibleContent();
 
   if (AS_JSON) {
     const payload = {

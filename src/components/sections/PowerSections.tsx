@@ -650,18 +650,16 @@ function PowerStatsSection({
   const cols = Math.max(1, Math.min(6, Math.round(Number(c.columns) || items.length || 4)));
   const duration = Math.max(200, Number(c.durationMs) || 1400);
   const animate = c.animateCount !== false;
-  const [counts, setCounts] = useState<number[]>(() => items.map((s) => (animate ? 0 : Number(s.value) || 0)));
+  const [counts, setCounts] = useState<number[]>(() => items.map((s) => Number(s.value) || 0));
   const statsRef = useRef<HTMLDivElement>(null);
   const animatedRef = useRef(false);
   const st = c.styles;
 
   useEffect(() => {
     animatedRef.current = false;
-    setCounts(items.map((s) => (animate ? 0 : Number(s.value) || 0)));
     const el = statsRef.current;
     if (!el || !items.length) return;
-    if (!animate) {
-      setCounts(items.map((s) => Number(s.value) || 0));
+    if (!animate || (typeof navigator !== 'undefined' && navigator.webdriver)) {
       return;
     }
     const io = new IntersectionObserver(

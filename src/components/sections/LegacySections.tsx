@@ -24,6 +24,7 @@ import {
   clampCols,
   colVars,
   prefersReducedMotion,
+  skipCountAnimation,
   useCycle,
   useStaggerReveal,
   type CountPhase,
@@ -95,14 +96,14 @@ export function useCountPhase(ref: RefObject<HTMLElement | null>, enabled: boole
     if (!enabled) return;
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    if (skipCountAnimation() || typeof IntersectionObserver === 'undefined') {
       const t = window.setTimeout(() => setPhase('done'), 0);
       return () => window.clearTimeout(t);
     }
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
-        setPhase(prefersReducedMotion() ? 'done' : 'run');
+        setPhase(skipCountAnimation() ? 'done' : 'run');
         io.disconnect();
       },
       { threshold: 0.4 }
@@ -330,14 +331,14 @@ export function StatNumber({
   className: string;
   style?: ElementStyle;
 }) {
+  const final = `${prefix || ''}${value}${suffix || ''}`;
   return (
-    <div className={className} style={elementCss(style)}>
-      <span aria-hidden="true">
+    <div className={className} style={elementCss(style)} aria-label={final}>
+      <span aria-hidden={phase === 'run' ? true : undefined}>
         {prefix ? <span className="lgy-affix">{prefix}</span> : null}
         <LzCount value={value} phase={phase} duration={duration} />
         {suffix ? <span className="lgy-affix">{suffix}</span> : null}
       </span>
-      <span className="lz-sr">{`${prefix || ''}${value}${suffix || ''}`}</span>
     </div>
   );
 }

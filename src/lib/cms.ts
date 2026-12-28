@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { parseJsonField, slugify } from '@/lib/types';
 import type { CmsPage, CmsSection } from '@/lib/cms-types';
 import { enqueueSeoUrlRemovalSafe, leftIndexableSet } from '@/lib/seo-url-queue';
+import { persistCmsContentRepairs, repairCmsJson } from '@/lib/cms-content-repair';
 
 export type { CmsPage, CmsSection } from '@/lib/cms-types';
 export { SECTION_TYPES } from '@/lib/cms-types';
@@ -24,6 +25,8 @@ function mapPage(row: RowDataPacket): CmsPage {
 }
 
 function mapSection(row: RowDataPacket): CmsSection {
+  const content = repairCmsJson(parseJsonField<Record<string, unknown>>(row.content_json, {}));
+  const style = repairCmsJson(parseJsonField<Record<string, unknown>>(row.style_json, {}));
   return {
     id: row.id,
     page_id: row.page_id,
@@ -32,8 +35,8 @@ function mapSection(row: RowDataPacket): CmsSection {
     title: row.title,
     sort_order: row.sort_order,
     enabled: row.enabled,
-    content_json: parseJsonField<Record<string, unknown>>(row.content_json, {}),
-    style_json: parseJsonField<Record<string, unknown>>(row.style_json, {}),
+    content_json: content.value,
+    style_json: style.value,
   };
 }
 
@@ -196,6 +199,7 @@ export async function deletePage(id: number) {
 }
 
 export async function listSections(pageId: number, admin = false) {
+  await persistCmsContentRepairs();
   const where = ['page_id = ?'];
   const params: unknown[] = [pageId];
   if (!admin) where.push('enabled = 1');
@@ -207,6 +211,7 @@ export async function listSections(pageId: number, admin = false) {
 }
 
 export async function getSectionById(id: number) {
+  await persistCmsContentRepairs();
   const [rows] = await pool.query<RowDataPacket[]>(
     'SELECT * FROM page_sections WHERE id = ? LIMIT 1',
     [id]
