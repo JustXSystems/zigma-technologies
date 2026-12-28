@@ -158,6 +158,13 @@ export default function AdminDashboardPage() {
           <h2 style={{ marginTop: 0, marginBottom: '0.25rem', fontSize: '1.05rem' }}>Where to edit what</h2>
           <p style={{ margin: '0 0 0.9rem', color: 'var(--admin-muted)', fontSize: '0.88rem' }}>
             Or press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere in the admin and type what you are looking for.
+            {user.role === 'admin' ? (
+              <>
+                {' '}
+                Full admins can also use <Link href="/admin/search">Sitewide Search</Link> to find a keyword in the database or
+                in files under this deployment.
+              </>
+            ) : null}
           </p>
           {navGroupsFromScreens(user.screens)
             .filter((g) => g.label !== 'Overview')

@@ -25,7 +25,8 @@ export type AdminScreenKey =
   | 'ztools'
   | 'users'
   | 'roles'
-  | 'account';
+  | 'account'
+  | 'search';
 
 export type AdminScreenDef = {
   key: AdminScreenKey;
@@ -48,6 +49,14 @@ export type AdminScreenDef = {
 /** Sidebar order: what admins edit most comes first; the site frame and look next; platform last. */
 export const ADMIN_SCREEN_DEFS: AdminScreenDef[] = [
   { key: 'dashboard', label: 'Dashboard', href: '/admin', exact: true, group: 'Overview', summary: 'Counts, setup checklist and shortcuts' },
+  {
+    key: 'search',
+    label: 'Sitewide Search',
+    href: '/admin/search',
+    group: 'Overview',
+    summary: 'Find a keyword in the database and in files under this deployment',
+    superAdminOnly: true,
+  },
   { key: 'guide', label: 'Guide', href: '/admin/guide', group: 'Overview', summary: 'How-to articles for every admin screen' },
   {
     key: 'pages',

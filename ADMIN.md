@@ -8,7 +8,7 @@ Independent control portal at **`/admin`** for the public marketing site. This d
 
 | Resource | Location |
 |----------|----------|
-| **In-app guide** | [/admin/guide](/admin/guide) — architecture, flows, 21 module references, playbooks |
+| **In-app guide** | [/admin/guide](/admin/guide) — architecture, flows, 23 module references, playbooks |
 | **KVM 2 production setup** | [/admin/guide/hostinger-prod](/admin/guide/hostinger-prod) — Zigma VPS `deploy@200.234.45.106` · selective GitHub Actions (`PROD_*`) |
 | **justxsystems PreProd (subdir)** | [/admin/guide/justxsystems](/admin/guide/justxsystems) — JustXSystems VPS `deploy@193.203.161.219` · auto-deploy on `master` (`PREPROD_*`) |
 | **Hostinger migration / DNS** | [/admin/guide/migration](/admin/guide/migration) |
@@ -507,6 +507,7 @@ CRM webhook, partner portal, video case studies, availability/lead time, press/n
 | `/api/admin/resources`, `/press`, `/testimonials` | Editorial (`/resources/{id}/preview` signs a draft link) |
 | `/api/admin/blog-settings`, `/blog-settings/apply-hub` | Blog designs; recolour the /blog sections |
 | `/api/admin/redirects`, `/newsletter`, `/partners`, `/users` | Platform (admin) |
+| `/api/admin/search` | Sitewide keyword locator across MySQL and deployment files (admin) |
 
 ### Public (no auth)
 
@@ -541,6 +542,7 @@ CRM webhook, partner portal, video case studies, availability/lead time, press/n
 | Screens, sidebar groups, RBAC | `src/lib/admin-screens.ts` |
 | Hub tabs (`?tab=`) | `src/lib/admin-hub-tabs.ts`, `src/components/admin/AdminHub.tsx` |
 | Quick-find | `src/components/admin/AdminQuickFind.tsx` |
+| Sitewide search | `src/app/(admin)/admin/search/page.tsx`, `src/lib/sitewide-search.ts` |
 | Page section list | `src/components/admin/PageSectionsManager.tsx` |
 | Section editor | `src/components/admin/SectionEditor.tsx`; page-family editors resolved by `src/components/admin/section-families.ts` |
 | Section editor kit | `src/components/admin/section-kit` — fields (`controls`), groups, media, shared blocks (header, background media, split layout, card style, paragraphs) and `createSectionFamilyEditor` |

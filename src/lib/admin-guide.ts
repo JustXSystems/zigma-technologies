@@ -327,7 +327,7 @@ export const GUIDE_ROLES: Array<{ area: string; editor: boolean; admin: boolean 
   { area: 'Header & Footer, Site Settings, Media', editor: true, admin: true },
   { area: 'Account (own password)', editor: true, admin: true },
   { area: 'Site Copy (write), Theme Studio (write/publish)', editor: false, admin: true },
-  { area: 'New Client, Newsletter, SEO redirects, Partners, Users', editor: false, admin: true },
+  { area: 'New Client, Newsletter, SEO redirects, Partners, Users, Sitewide Search', editor: false, admin: true },
 ];
 
 export function modulesForSection(sectionId: string): GuideModuleDetail[] {

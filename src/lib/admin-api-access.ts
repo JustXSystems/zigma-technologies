@@ -39,6 +39,7 @@ const CATALOG_SCREENS: readonly AdminScreenKey[] = ['inventory', 'catalogSetting
 export const ADMIN_API_RULES: readonly ApiRule[] = [
   { prefix: '/auth', read: 'anySession' },
   { prefix: '/dashboard', read: ['dashboard'] },
+  { prefix: '/search', read: ['search'] },
   { prefix: '/setup', read: ['dashboard'] },
 
   { prefix: '/pages', read: ['pages'] },
