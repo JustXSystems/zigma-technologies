@@ -5,6 +5,7 @@ import { parseJsonField, slugify } from '@/lib/types';
 import type { CmsPage, CmsSection } from '@/lib/cms-types';
 import { enqueueSeoUrlRemovalSafe, leftIndexableSet } from '@/lib/seo-url-queue';
 import { persistCmsContentRepairs, repairCmsJson } from '@/lib/cms-content-repair';
+import { persistCertificationsRegisterSection } from '@/lib/certs-register-persist';
 
 export type { CmsPage, CmsSection } from '@/lib/cms-types';
 export { SECTION_TYPES } from '@/lib/cms-types';
@@ -200,6 +201,7 @@ export async function deletePage(id: number) {
 
 export async function listSections(pageId: number, admin = false) {
   await persistCmsContentRepairs();
+  await persistCertificationsRegisterSection();
   const where = ['page_id = ?'];
   const params: unknown[] = [pageId];
   if (!admin) where.push('enabled = 1');

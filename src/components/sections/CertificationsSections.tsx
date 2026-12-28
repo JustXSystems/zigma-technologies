@@ -8,7 +8,14 @@ import { LgHeader, LgShell, cardVars } from '@/components/sections/LegacySection
 import { ContactHeroSection } from '@/components/sections/ContactSections';
 import { elementCss } from '@/lib/about-sections';
 import { visibleMedia, type LifeMediaItem } from '@/lib/life-sections';
-import { withCertsDefaults, type CertsCtaContent, type CertsGalleryContent, type CertsItem } from '@/lib/certifications-sections';
+import {
+  CERTS_KIND_LABELS,
+  withCertsDefaults,
+  type CertsCtaContent,
+  type CertsGalleryContent,
+  type CertsItem,
+  type CertsRegisterContent,
+} from '@/lib/certifications-sections';
 
 type SectionProps = { content: Record<string, unknown>; sectionKey?: string | null };
 
@@ -271,6 +278,70 @@ export function CertsGallerySection({ content, sectionKey }: SectionProps) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Credential register (issuer, scope, dates, verification)            */
+/* ------------------------------------------------------------------ */
+
+function RegisterField({ label, value, href }: { label: string; value?: string; href?: string }) {
+  const text = t(value);
+  if (!text) return null;
+  return (
+    <div className="cer-reg-field">
+      <dt>{label}</dt>
+      <dd>
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            {text}
+          </a>
+        ) : (
+          text
+        )}
+      </dd>
+    </div>
+  );
+}
+
+export function CertsRegisterSection({ content, sectionKey }: SectionProps) {
+  const c = withCertsDefaults<CertsRegisterContent>('certs_register', content);
+  const items = (c.items || []).filter((it) => !it.hidden && (t(it.name) || t(it.documentName)));
+  if (!items.length) return null;
+  const box = c.section || {};
+  return (
+    <LgShell box={box} bg={c.background} className="cer-register" id={sectionKey || 'cert-register'}>
+      {!c.header?.hidden ? <LgHeader header={c.header} /> : null}
+      <AzText el={c.intro} defaultTag="p" className="cer-reg-intro" />
+      <div className="cer-reg-list">
+        {items.map((item, i) => {
+          const kindLabel = t(item.kindLabel) || CERTS_KIND_LABELS[item.kind] || 'Credential';
+          const verifyHref = t(item.verifyHref);
+          return (
+            <article key={`${item.name}-${i}`} className={`cer-reg-card cer-reg-card--${item.kind || 'oem'}`}>
+              <p className="cer-reg-kind">{kindLabel}</p>
+              <h3 className="cer-reg-name">{item.name}</h3>
+              <dl className="cer-reg-dl">
+                <RegisterField label="Issuing organisation" value={item.issuer} />
+                <RegisterField label="Certificate or authorization name" value={item.documentName} />
+                <RegisterField label="Scope" value={item.scope} />
+                <RegisterField label="Issued" value={item.issued} />
+                <RegisterField label="Valid from" value={item.validFrom} />
+                <RegisterField label="Validity" value={item.validUntil} />
+                <RegisterField label="Reference" value={item.reference} />
+                <RegisterField
+                  label="Verification"
+                  value={item.verification}
+                  href={verifyHref || undefined}
+                />
+              </dl>
+              {t(item.statusNote) ? <p className="cer-reg-status">{item.statusNote}</p> : null}
+            </article>
+          );
+        })}
+      </div>
+      <AzText el={c.note} defaultTag="p" className="cer-reg-note" />
+    </LgShell>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* CTA band                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -331,6 +402,8 @@ export function renderCertsSection(type: string, props: SectionProps & { key?: n
       return <CertsHeroSection key={key} {...rest} />;
     case 'certs_gallery':
       return <CertsGallerySection key={key} {...rest} />;
+    case 'certs_register':
+      return <CertsRegisterSection key={key} {...rest} />;
     case 'certs_cta':
       return <CertsCtaSection key={key} {...rest} />;
     default:

@@ -89,6 +89,7 @@ export const SECTION_TYPES = [
   { type: 'careers_application', label: 'Careers · Application form + side panel' },
   { type: 'certs_hero', label: 'Certifications · Page hero (slideshow, sub-line, tagline)' },
   { type: 'certs_gallery', label: 'Certifications · Certificates gallery (marquee / grid + lightbox)' },
+  { type: 'certs_register', label: 'Certifications · Credential register (issuer, scope, dates, verification)' },
   { type: 'certs_cta', label: 'Certifications · CTA band (buttons, background media)' },
   { type: 'privacy_hero', label: 'Privacy · Page hero (slideshow, breadcrumb, lead)' },
   { type: 'privacy_policy', label: 'Privacy · Policy text (blocks, table of contents, media)' },

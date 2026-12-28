@@ -528,27 +528,27 @@ export const CERTIFICATIONS_SEED_SECTIONS = [
       items: [
         {
           name: 'Kirloskar Solar Technologies',
-          image: '/assets/images/kirloskar-solar-technologies-authorizati.jpg',
+          image: '/assets/images/certifications-img-0.jpg',
         },
         {
           name: 'OCV — ISO 9001:2015',
-          image: '/assets/images/ocv-iso-9001-2015-certificate-of-registr.jpg',
+          image: '/assets/images/kirloskar-solar-technologies-authorizati.jpg',
         },
         {
           name: 'ABB Channel Partner',
-          image: '/assets/images/abb-channel-partner-certificate.jpg',
+          image: '/assets/images/ocv-iso-9001-2015-certificate-of-registr.jpg',
         },
         {
           name: 'Schneider Electric',
-          image: '/assets/images/schneider-electric-certificate-of-author.jpg',
+          image: '/assets/images/abb-channel-partner-certificate.jpg',
         },
         {
           name: 'Avetta Consortium Member',
-          image: '/assets/images/avetta-consortium-membership-certificate.jpg',
+          image: '/assets/images/schneider-electric-certificate-of-author.jpg',
         },
         {
           name: 'Karnataka Annual Solar Awards 2025',
-          image: '/assets/images/certifications-img-0.jpg',
+          image: '/assets/images/avetta-consortium-membership-certificate.jpg',
         },
       ],
     },

@@ -2293,6 +2293,7 @@ export function renderCmsSection(section: CmsSection) {
       return wrap(renderCareersSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'certs_hero':
     case 'certs_gallery':
+    case 'certs_register':
     case 'certs_cta':
       return wrap(renderCertsSection(section.type, { key, content, sectionKey: section.section_key }));
     case 'privacy_hero':

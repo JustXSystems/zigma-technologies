@@ -16,14 +16,14 @@ import type { HeroPlacement } from '@/lib/hero-placement';
 
 /**
  * Fully configurable Certifications page section family (page /certifications):
- * certs_hero, certs_gallery, certs_cta.
+ * certs_hero, certs_gallery, certs_register, certs_cta.
  *
  * The hero reuses the Contact hero renderer with certifications defaults; the certificate gallery
  * (marquee or grid + lightbox) and the CTA band render with scoped `.cer-*` CSS whose defaults mirror
  * the live certifications design. Headings / eyebrows follow Theme Studio → Typography.
  */
 
-export const CERTS_SECTION_TYPES = ['certs_hero', 'certs_gallery', 'certs_cta'] as const;
+export const CERTS_SECTION_TYPES = ['certs_hero', 'certs_gallery', 'certs_register', 'certs_cta'] as const;
 export type CertsSectionType = (typeof CERTS_SECTION_TYPES)[number];
 
 export function isCertsSectionType(type: string): type is CertsSectionType {
@@ -109,6 +109,44 @@ export type CertsGalleryContent = {
   showCount?: boolean;
 };
 
+export const CERTS_CREDENTIAL_KINDS = ['iso', 'oem', 'channel', 'registration', 'award'] as const;
+export type CertsCredentialKind = (typeof CERTS_CREDENTIAL_KINDS)[number];
+
+export const CERTS_KIND_LABELS: Record<CertsCredentialKind, string> = {
+  iso: 'ISO certification',
+  oem: 'OEM authorization',
+  channel: 'Channel partnership',
+  registration: 'Consortium registration',
+  award: 'Award',
+};
+
+export type CertsCredential = {
+  hidden?: boolean;
+  kind: CertsCredentialKind;
+  kindLabel?: string;
+  name: string;
+  issuer: string;
+  documentName: string;
+  scope: string;
+  issued?: string;
+  validFrom?: string;
+  validUntil?: string;
+  reference?: string;
+  verification?: string;
+  verifyHref?: string;
+  statusNote?: string;
+  image?: string;
+};
+
+export type CertsRegisterContent = {
+  section: SectionBox;
+  background: LegacyBgMedia;
+  header: LegacySectionHeader;
+  intro: TextEl;
+  items: CertsCredential[];
+  note: TextEl;
+};
+
 export type CertsCtaContent = {
   section: SectionBox;
   background: LegacyBgMedia;
@@ -153,16 +191,61 @@ const certsIcon = (key: string) => CERTS_ICON_PRESETS.find((p) => p.key === key)
 /* Defaults (mirror the live certifications page)                      */
 /* ------------------------------------------------------------------ */
 
-export const CERTS_DEFAULT_ITEMS: Array<{ name: string; image: string }> = [
-  { name: 'Kirloskar Solar Technologies', image: '/assets/images/kirloskar-solar-technologies-authorizati.jpg' },
-  { name: 'OCV — ISO 9001:2015', image: '/assets/images/ocv-iso-9001-2015-certificate-of-registr.jpg' },
-  { name: 'ABB Channel Partner', image: '/assets/images/abb-channel-partner-certificate.jpg' },
-  { name: 'Schneider Electric', image: '/assets/images/schneider-electric-certificate-of-author.jpg' },
-  { name: 'Avetta Consortium Member', image: '/assets/images/avetta-consortium-membership-certificate.jpg' },
-  { name: 'Karnataka Annual Solar Awards 2025', image: '/assets/images/certifications-img-0.jpg' },
+/**
+ * Live scans keep historical filenames. Pair each card with the file that actually
+ * shows that document (the static HTML template already uses this mapping).
+ */
+export const CERTS_DEFAULT_ITEMS: Array<{ name: string; image: string; meta: string }> = [
+  {
+    name: 'Kirloskar Solar Technologies',
+    image: '/assets/images/certifications-img-0.jpg',
+    meta: 'OEM authorization · Authorised distributor',
+  },
+  {
+    name: 'OCV — ISO 9001:2015',
+    image: '/assets/images/kirloskar-solar-technologies-authorizati.jpg',
+    meta: 'ISO certification · Optimum Certifications Inc.',
+  },
+  {
+    name: 'ABB Channel Partner',
+    image: '/assets/images/ocv-iso-9001-2015-certificate-of-registr.jpg',
+    meta: 'Channel partnership · ABB India Ltd',
+  },
+  {
+    name: 'Schneider Electric',
+    image: '/assets/images/abb-channel-partner-certificate.jpg',
+    meta: 'OEM authorization · Certified Service Sub-Contractor',
+  },
+  {
+    name: 'Avetta Consortium Member',
+    image: '/assets/images/schneider-electric-certificate-of-author.jpg',
+    meta: 'Consortium registration · Avetta',
+  },
+  {
+    name: 'Karnataka Annual Solar Awards 2025',
+    image: '/assets/images/avetta-consortium-membership-certificate.jpg',
+    meta: 'Award · EPC Company of the Year (Gold)',
+  },
 ];
 
-const certItem = (name: string, image?: string): CertsItem => ({ name, media: image ? [{ src: image, title: name }] : [] });
+const CERTS_META_BY_IMAGE: Record<string, string> = Object.fromEntries(
+  CERTS_DEFAULT_ITEMS.map((it) => [it.image, it.meta])
+);
+
+const certItem = (name: string, image?: string, meta?: string): CertsItem => ({
+  name,
+  meta: meta || (image ? CERTS_META_BY_IMAGE[image] : undefined),
+  media: image ? [{ src: image, title: name }] : [],
+});
+
+export function certsGalleryMetaForItem(item: { name?: string; meta?: string; media?: Array<{ src?: string }> }): string {
+  const existing = typeof item.meta === 'string' ? item.meta.trim() : '';
+  if (existing) return existing;
+  const src = item.media?.find((m) => typeof m?.src === 'string' && m.src.trim())?.src?.trim() || '';
+  if (src && CERTS_META_BY_IMAGE[src]) return CERTS_META_BY_IMAGE[src];
+  const byName = CERTS_DEFAULT_ITEMS.find((it) => it.name === item.name);
+  return byName?.meta || '';
+}
 
 const TAGLINE_STYLE: ElementStyle = {
   fontFamily: 'mono',
@@ -233,7 +316,7 @@ export function defaultCertsGalleryContent(): CertsGalleryContent {
       subtitle: { text: '' },
       bar: { hidden: true },
     },
-    items: CERTS_DEFAULT_ITEMS.map((it) => certItem(it.name, it.image)),
+    items: CERTS_DEFAULT_ITEMS.map((it) => certItem(it.name, it.image, it.meta)),
     layout: 'marquee',
     minHeight: '360px',
     minHeightMobile: '',
@@ -246,6 +329,123 @@ export function defaultCertsGalleryContent(): CertsGalleryContent {
     badgeIcon: { hidden: true, svg: certsIcon('certs-shield-check') },
     hint: { text: 'Click to enlarge' },
     showCount: true,
+  };
+}
+
+export const CERTS_DEFAULT_CREDENTIALS: CertsCredential[] = [
+  {
+    kind: 'oem',
+    name: 'Kirloskar Solar Technologies authorised distributor',
+    issuer: 'Kirloskar Solar Technologies Private Limited (KSTPL), a Kirloskar Group company',
+    documentName: 'Authorization Letter',
+    scope:
+      'Authorised distributor of Kirloskar Solar Technologies Private Limited in Bengaluru (Bangalore) Urban, for business development and sale of solar products: solar modules, solar on-grid and off-grid inverters, solar combo packs, and any new solar products introduced by KSTPL. The letter allows direct business development and a dealer network. The same letter states that this authorization does not permit installation of a solar power plant or project.',
+    issued: '23 June 2021',
+    validUntil: '31 March 2022 (printed on the displayed letter)',
+    reference: 'CS/SL/AD/23062021/02',
+    verification:
+      'No public online register is printed on the letter. Confirm the current authorization with Kirloskar Solar Technologies Private Limited, Laxmanrao Kirloskar Road, Khadki, Pune 411003, or re.kirloskar.com.',
+    statusNote: 'The scan on this page is the 23 June 2021 letter. Ask us for the current copy if you need a later authorization for a tender.',
+    image: '/assets/images/certifications-img-0.jpg',
+  },
+  {
+    kind: 'iso',
+    name: 'ISO 9001:2015 Quality Management System',
+    issuer: 'Optimum Certifications Inc. (OCV)',
+    documentName: 'Certificate of Registration',
+    scope:
+      'Engineering services of electrical / electronics and automation products and sales, services, AMC of solar and UPS.',
+    issued: '16 August 2022',
+    validUntil: '15 August 2025 (printed on the displayed certificate)',
+    reference: 'Q/1608221917',
+    verification:
+      'The certificate prints www.ocicert.com. The Optimum Certifications client register lists certificate Q/1608221917 for Zigma Technologies, ISO 9001-2015, issue date 16/08/2022, expiry date 15/08/2025, status Expire.',
+    verifyHref: 'https://www.ocicert.in/verify-clients.php?client_id=Q/1608221917',
+    statusNote:
+      'Optimum Certifications Inc. is accredited by UKAS (UKAS certificate CB-009 on the scan). Request a current ISO certificate copy if your tender needs a document dated after 15 August 2025.',
+    image: '/assets/images/kirloskar-solar-technologies-authorizati.jpg',
+  },
+  {
+    kind: 'channel',
+    name: 'ABB Channel Partner',
+    issuer: 'ABB India Limited, Electrification Business',
+    documentName: 'Certificate — Channel Partner',
+    scope:
+      'Appointed Channel Partner for the Electrification business of ABB India Ltd and permitted for selling UPS products in Bengaluru. Subject to the terms of appointment.',
+    validFrom: '16 March 2022',
+    validUntil: '31 December 2023 (printed on the displayed certificate)',
+    verification:
+      'No certificate number or public register is printed on this scan. Confirm the current appointment with ABB India Limited.',
+    statusNote: 'The scan on this page is the 2022–2023 appointment. Ask us for the current copy if you need a later certificate.',
+    image: '/assets/images/ocv-iso-9001-2015-certificate-of-registr.jpg',
+  },
+  {
+    kind: 'oem',
+    name: 'Schneider Electric Certified Service Sub-Contractor',
+    issuer: 'Schneider Electric India Pvt. Ltd.',
+    documentName: 'Certificate of Authorization',
+    scope: 'Recognized as Certified Service Sub-Contractor for Industry.',
+    validFrom: '1 April 2022',
+    validUntil: '31 March 2025 (printed on the displayed certificate)',
+    verification:
+      'The scan carries a QR code for Schneider Electric verification. No separate certificate number is printed in text. Confirm the current authorization with Schneider Electric India Pvt. Ltd.',
+    statusNote: 'The scan on this page is valid from 1 April 2022 to 31 March 2025. Ask us for the current copy if you need a later authorization.',
+    image: '/assets/images/abb-channel-partner-certificate.jpg',
+  },
+  {
+    kind: 'registration',
+    name: 'Avetta Consortium Member',
+    issuer: 'Avetta',
+    documentName: 'Avetta Consortium membership certificate',
+    scope:
+      'Member of the Avetta Consortium. The certificate describes membership as part of a global effort to advance company and worker safety, sustainability, and operational excellence.',
+    issued: 'Member since 10/01/21 as printed (1 October 2021). Certificate dated 12/28/22 as printed (28 December 2022).',
+    verification:
+      'No public certificate number is printed. Confirm current membership with Avetta or request the current membership record from our team.',
+    statusNote: 'This is a consortium membership record, not an ISO certificate or an OEM product authorization.',
+    image: '/assets/images/schneider-electric-certificate-of-author.jpg',
+  },
+  {
+    kind: 'award',
+    name: 'Karnataka Annual Solar Awards 2025 — Gold',
+    issuer: 'EQ International and C2Z, presented at Suryacon Bengaluru-2025',
+    documentName: 'Karnataka Annual Solar Awards 2025 certificate',
+    scope: 'EPC Company of the Year in Commercial Solar Projects (Gold), awarded to Zigma Technologies.',
+    issued: '6 March 2025, Hotel The Lalit Ashok, Bengaluru',
+    verification: 'Award certificates are recognition of a completed year’s work. They are not a licence, ISO registration, or OEM authorization. Confirm with the organisers at eqmagpro.com or c2z.org.in if required.',
+    statusNote: 'This award does not carry a validity period.',
+    image: '/assets/images/avetta-consortium-membership-certificate.jpg',
+  },
+];
+
+export function defaultCertsRegisterContent(): CertsRegisterContent {
+  return {
+    section: {
+      tone: 'light',
+      bgColor: '#FFFFFF',
+      paddingTop: '2.4rem',
+      paddingBottom: '2.2rem',
+      paddingTopMobile: '1.8rem',
+      paddingBottomMobile: '1.6rem',
+    },
+    background: { hidden: false, items: [], mobileItems: [], intervalSeconds: 6, motion: 'none', overlay: '' },
+    header: {
+      hidden: false,
+      align: 'left',
+      eyebrow: { text: 'CREDENTIAL REGISTER', line: false, style: { color: 'var(--orange)' } },
+      title: { text: 'Issuer, scope, dates and how to verify each item' },
+      subtitle: {
+        text: 'ISO certification, OEM authorization, channel partnership, consortium registration and awards are listed separately. Details below are transcribed from the scans on this page.',
+      },
+      bar: { hidden: true },
+    },
+    intro: {
+      text: 'Use this register when you need the exact document name, coverage and dates for a tender, audit or vendor onboarding pack. Gallery cards above remain the visual copies of the same documents.',
+    },
+    items: CERTS_DEFAULT_CREDENTIALS,
+    note: {
+      text: 'Where a displayed scan prints an end date, that date is shown here. Ask our engineering team for the current copy of any document you need for a live tender or audit.',
+    },
   };
 }
 
@@ -277,6 +477,8 @@ export function defaultCertsSectionContent(type: string): Record<string, unknown
       return defaultCertsHeroContent();
     case 'certs_gallery':
       return defaultCertsGalleryContent();
+    case 'certs_register':
+      return defaultCertsRegisterContent();
     case 'certs_cta':
       return defaultCertsCtaContent();
     default:
@@ -311,11 +513,32 @@ export function withCertsDefaults<T extends object>(type: CertsSectionType, raw:
   };
   out.background = bgOf(out.background);
   if (type === 'certs_gallery') {
-    out.items = arr<CertsItem>(out.items).map((it) => ({ ...it, name: typeof it.name === 'string' ? it.name : String(it.name ?? ''), media: arr<LifeMediaItem>(it.media) }));
+    out.items = arr<CertsItem>(out.items).map((it) => {
+      const name = typeof it.name === 'string' ? it.name : String(it.name ?? '');
+      const media = arr<LifeMediaItem>(it.media);
+      return { ...it, name, media, meta: certsGalleryMetaForItem({ ...it, name, media }) };
+    });
     out.layout = out.layout === 'grid' ? 'grid' : 'marquee';
     const bi = out.badgeIcon;
     out.badgeIcon = bi && typeof bi === 'object' ? bi : { hidden: true, svg: typeof bi === 'string' ? bi : '' };
     out.card = out.card && typeof out.card === 'object' ? out.card : {};
+  }
+  if (type === 'certs_register') {
+    const kinds = new Set<string>(CERTS_CREDENTIAL_KINDS);
+    out.items = arr<CertsCredential>(out.items).map((it) => {
+      const kind = kinds.has(String(it.kind)) ? (it.kind as CertsCredentialKind) : 'oem';
+      return {
+        ...it,
+        kind,
+        kindLabel: typeof it.kindLabel === 'string' && it.kindLabel.trim() ? it.kindLabel : CERTS_KIND_LABELS[kind],
+        name: typeof it.name === 'string' ? it.name : String(it.name ?? ''),
+        issuer: typeof it.issuer === 'string' ? it.issuer : '',
+        documentName: typeof it.documentName === 'string' ? it.documentName : '',
+        scope: typeof it.scope === 'string' ? it.scope : '',
+      };
+    });
+    out.intro = out.intro && typeof out.intro === 'object' ? out.intro : { text: '' };
+    out.note = out.note && typeof out.note === 'object' ? out.note : { text: '' };
   }
   if (type === 'certs_cta') {
     out.ctas = arr<CtaButton>(out.ctas);
@@ -368,7 +591,7 @@ function upgradeGallery(o: Raw): CertsGalleryContent {
             const e = entry as Raw;
             const name = s(e.name || e.title);
             if (!name) return null;
-            return certItem(name, s(e.image || e.img || e.src) || undefined);
+            return certItem(name, s(e.image || e.img || e.src) || undefined, s(e.meta) || undefined);
           }
           return null;
         })
@@ -398,6 +621,7 @@ export function upgradeCertsSection(oldType: string, content: unknown): { type: 
   const map: Record<CertsSectionType, (o: Raw) => object> = {
     certs_hero: upgradeHero,
     certs_gallery: upgradeGallery,
+    certs_register: () => defaultCertsRegisterContent(),
     certs_cta: upgradeCta,
   };
   return { type: next, content: map[next](o) as Record<string, unknown> };
@@ -413,5 +637,35 @@ export const CERTIFICATIONS_SEED_SECTIONS_V2: Array<{
 }> = [
   { type: 'certs_hero', section_key: 'cert-hero', title: 'Certifications hero', content_json: defaultCertsHeroContent() },
   { type: 'certs_gallery', section_key: 'oem-marquee', title: 'Certificates gallery (marquee)', content_json: defaultCertsGalleryContent() },
+  { type: 'certs_register', section_key: 'cert-register', title: 'Credential register', content_json: defaultCertsRegisterContent() },
   { type: 'certs_cta', section_key: 'cert-cta', title: 'Certifications CTA', content_json: defaultCertsCtaContent() },
 ];
+
+export const CERTS_REGISTER_KEY = 'cert-register';
+
+export function pageHasCertsRegister(sections: Array<{ type?: string; section_key?: string | null }>): boolean {
+  return sections.some((s) => s.type === 'certs_register' || s.section_key === CERTS_REGISTER_KEY);
+}
+
+/** Insert the credential register after the gallery when a saved page does not have it yet. */
+export function withCertsRegisterSection<T extends { type: string; section_key?: string | null; sort_order?: number; content_json?: Record<string, unknown>; title?: string | null; enabled?: number; id?: number; page_id?: number; style_json?: Record<string, unknown> }>(
+  sections: T[]
+): T[] {
+  if (!sections.length || pageHasCertsRegister(sections)) return sections;
+  const galleryAt = sections.findIndex((s) => s.type === 'certs_gallery' || s.type === 'logo_marquee' || s.section_key === 'oem-marquee');
+  const ctaAt = sections.findIndex((s) => s.type === 'certs_cta' || s.type === 'cert_cta' || s.section_key === 'cert-cta');
+  const insertAt = galleryAt >= 0 ? galleryAt + 1 : ctaAt >= 0 ? ctaAt : sections.length;
+  const injected = {
+    id: -54,
+    page_id: sections[0]?.page_id ?? 0,
+    type: 'certs_register',
+    section_key: CERTS_REGISTER_KEY,
+    title: 'Credential register',
+    sort_order: insertAt,
+    enabled: 1,
+    content_json: defaultCertsRegisterContent() as unknown as Record<string, unknown>,
+    style_json: {},
+  } as T;
+  const next = [...sections.slice(0, insertAt), injected, ...sections.slice(insertAt)];
+  return next.map((s, i) => ({ ...s, sort_order: i }));
+}

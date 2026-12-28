@@ -27,10 +27,13 @@ import {
 import { ContactHeroEditor } from '@/components/admin/contact/ContactSectionEditor';
 import {
   CERTS_ALL_ICON_PRESETS,
+  CERTS_KIND_LABELS,
   withCertsDefaults,
   type CertsCtaContent,
+  type CertsCredential,
   type CertsGalleryContent,
   type CertsItem,
+  type CertsRegisterContent,
   type CertsSectionType,
 } from '@/lib/certifications-sections';
 
@@ -60,6 +63,14 @@ const CTA_LAYOUT_OPTIONS = [
 const FIT_OPTIONS = [
   { value: 'contain', label: 'Contain (whole certificate visible)' },
   { value: 'cover', label: 'Cover (fill the box, may crop)' },
+] as const;
+
+const KIND_OPTIONS = [
+  { value: 'iso', label: CERTS_KIND_LABELS.iso },
+  { value: 'oem', label: CERTS_KIND_LABELS.oem },
+  { value: 'channel', label: CERTS_KIND_LABELS.channel },
+  { value: 'registration', label: CERTS_KIND_LABELS.registration },
+  { value: 'award', label: CERTS_KIND_LABELS.award },
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -214,6 +225,75 @@ function CertsGalleryEditor({ content: c, onChange }: EditorProps<CertsGalleryCo
 }
 
 /* ------------------------------------------------------------------ */
+/* Credential register                                                 */
+/* ------------------------------------------------------------------ */
+
+function CertsRegisterEditor({ content: c, onChange }: EditorProps<CertsRegisterContent>) {
+  const set = (patch: Partial<CertsRegisterContent>) => onChange({ ...c, ...patch });
+  return (
+    <>
+      <SectionBoxGroup value={c.section} onChange={(section) => set({ section })} />
+      <BgMediaGroup value={c.background} onChange={(background) => set({ background })} title="Section background images / videos" />
+      <FamilyAccentHeadingGroup
+        description="Eyebrow, heading and intro above the credential cards"
+        value={c.header}
+        onChange={(header) => set({ header })}
+      />
+      <Group title="Intro">
+        <TextElementEditor label="Intro" multiline value={c.intro} onChange={(intro) => set({ intro })} hint="Empty = hidden" />
+      </Group>
+      <Group title="Credentials" open description="Each card is one ISO certificate, OEM authorization, channel partnership, registration or award">
+        <ListEditor<CertsCredential>
+          label="Credentials"
+          items={c.items || []}
+          onChange={(items) => set({ items })}
+          addLabel="Credential"
+          create={() => ({
+            kind: 'oem',
+            name: 'New credential',
+            issuer: '',
+            documentName: '',
+            scope: '',
+          })}
+          itemTitle={(it) => `${it.hidden ? '(hidden) ' : ''}${it.name || 'Credential'}`}
+          renderItem={(it, patch) => (
+            <>
+              <div className="admin-form-grid">
+                <Field label="Visibility">
+                  <Toggle label="Show this credential" checked={!it.hidden} onChange={(on) => patch({ ...it, hidden: !on })} />
+                </Field>
+                <SelectInput
+                  label="Kind"
+                  value={it.kind || 'oem'}
+                  options={KIND_OPTIONS}
+                  onChange={(kind) => patch({ ...it, kind: kind as CertsCredential['kind'], kindLabel: CERTS_KIND_LABELS[kind as CertsCredential['kind']] })}
+                />
+                <TextInput label="Kind label override" value={it.kindLabel} onChange={(kindLabel) => patch({ ...it, kindLabel })} />
+                <TextInput label="Name" value={it.name} onChange={(name) => patch({ ...it, name })} />
+                <TextInput label="Issuing organisation" value={it.issuer} onChange={(issuer) => patch({ ...it, issuer })} />
+                <TextInput label="Certificate or authorization name" value={it.documentName} onChange={(documentName) => patch({ ...it, documentName })} />
+                <TextInput label="Issued" value={it.issued} onChange={(issued) => patch({ ...it, issued })} />
+                <TextInput label="Valid from" value={it.validFrom} onChange={(validFrom) => patch({ ...it, validFrom })} />
+                <TextInput label="Validity" value={it.validUntil} onChange={(validUntil) => patch({ ...it, validUntil })} />
+                <TextInput label="Reference" value={it.reference} onChange={(reference) => patch({ ...it, reference })} />
+                <TextInput label="Verification link" value={it.verifyHref} onChange={(verifyHref) => patch({ ...it, verifyHref })} placeholder="https://…" />
+                <TextInput label="Scan image path" value={it.image} onChange={(image) => patch({ ...it, image })} />
+              </div>
+              <TextInput label="Scope" value={it.scope} onChange={(scope) => patch({ ...it, scope })} />
+              <TextInput label="Verification details" value={it.verification} onChange={(verification) => patch({ ...it, verification })} />
+              <TextInput label="Status note" value={it.statusNote} onChange={(statusNote) => patch({ ...it, statusNote })} />
+            </>
+          )}
+        />
+      </Group>
+      <Group title="Note under the register">
+        <TextElementEditor label="Note" multiline value={c.note} onChange={(note) => set({ note })} hint="Empty = hidden" />
+      </Group>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* CTA band                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -268,6 +348,7 @@ export default createSectionFamilyEditor<CertsSectionType>({
   editors: {
     certs_hero: ContactHeroEditor,
     certs_gallery: CertsGalleryEditor,
+    certs_register: CertsRegisterEditor,
     certs_cta: CertsCtaEditor,
   },
 });

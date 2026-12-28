@@ -97,6 +97,37 @@
 .cer-meta{text-align:center;font-size:0.72rem;line-height:1.4;color:var(--graphite-500,#4A5565);margin-top:0.15rem;}
 .cer-hint{text-align:center;font-size:0.62rem;font-weight:600;color:var(--orange-dim,#c9540f);margin-top:0.15rem;}
 
+/* ---------- Credential register ---------- */
+.cer-register{padding:var(--az-pt,2.4rem) 0 var(--az-pb,2.2rem);background:var(--az-bg,#FFFFFF);}
+.cer-reg-intro{max-width:760px;margin:0 0 1.4rem;font-size:0.95rem;line-height:1.6;color:var(--graphite-500,#4A5565);}
+.cer-reg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;}
+.cer-reg-card{
+  background:#FFFFFF;border:1px solid var(--gray-200,#E7EBF1);border-radius:12px;padding:1.05rem 1.15rem 1.15rem;
+  box-shadow:0 8px 22px rgba(10,22,40,0.06);
+}
+.cer-reg-kind{
+  display:inline-flex;margin:0 0 0.45rem;padding:0.18rem 0.55rem;border-radius:100px;
+  font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--navy-900,#0F1F3D);background:rgba(255,107,26,0.12);border:1px solid rgba(255,107,26,0.28);
+}
+.cer-reg-card--iso .cer-reg-kind{background:rgba(18,183,106,0.12);border-color:rgba(18,183,106,0.3);color:#0B6B3A;}
+.cer-reg-card--channel .cer-reg-kind{background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.32);color:#0A4E66;}
+.cer-reg-card--registration .cer-reg-kind{background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.28);color:#3730A3;}
+.cer-reg-card--award .cer-reg-kind{background:rgba(234,179,8,0.16);border-color:rgba(202,138,4,0.32);color:#854D0E;}
+.cer-reg-name{margin:0 0 0.75rem;font-size:1.05rem;line-height:1.35;color:var(--navy-950,#0A1628);}
+.cer-reg-dl{margin:0;display:grid;gap:0.55rem;}
+.cer-reg-field dt{font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--graphite-500,#4A5565);}
+.cer-reg-field dd{margin:0.12rem 0 0;font-size:0.86rem;line-height:1.5;color:var(--graphite-800,#1E2530);}
+.cer-reg-field a{color:var(--orange-dim,#c9540f);text-decoration:underline;text-underline-offset:2px;}
+.cer-reg-status{margin:0.8rem 0 0;font-size:0.8rem;line-height:1.5;color:var(--graphite-500,#4A5565);}
+.cer-reg-note{margin:1.2rem 0 0;font-size:0.84rem;line-height:1.55;color:var(--graphite-500,#4A5565);}
+@media (max-width:860px){
+  .cer-reg-list{grid-template-columns:1fr;}
+}
+@media (max-width:760px){
+  .cer-register{padding:var(--az-pt-m,1.8rem) 0 var(--az-pb-m,1.6rem);}
+}
+
 /* ---------- CTA band (extends .lz-cta) ---------- */
 .cer-cta.lz-cta{background-color:transparent;padding:var(--az-pt,1rem) 0 var(--az-pb,1rem);}
 .cer-cta .lz-cta-title{margin-top:0;}

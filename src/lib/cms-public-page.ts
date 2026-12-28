@@ -7,7 +7,7 @@ import {
   type CareersJobsContent,
   type CareersRoleOption,
 } from '@/lib/careers-sections';
-import { CERTIFICATIONS_SEED_SECTIONS_V2 } from '@/lib/certifications-sections';
+import { CERTIFICATIONS_SEED_SECTIONS_V2, withCertsRegisterSection } from '@/lib/certifications-sections';
 import { INDUSTRIES_SEED_SECTIONS_V2 } from '@/lib/industries-sections';
 import { PRIVACY_SEED_SECTIONS_V2 } from '@/lib/privacy-sections';
 import { TERMS_SEED_SECTIONS_V2 } from '@/lib/terms-sections';
@@ -150,12 +150,20 @@ export async function loadPublicCmsPage(
   const page = await getPageBySlug(slug, allowPreview);
 
   if (page?.sections?.length) {
-    return { page: await hydrateCareersHiring(page), source: 'database', preview: allowPreview };
+    const hydrated = await hydrateCareersHiring(page);
+    if (slug === 'certifications') {
+      return { page: { ...hydrated, sections: withCertsRegisterSection(hydrated.sections || []) }, source: 'database', preview: allowPreview };
+    }
+    return { page: hydrated, source: 'database', preview: allowPreview };
   }
 
   const seed = seedForSlug(slug);
   if (seed) {
-    return { page: await hydrateCareersHiring(seedPage(slug, seed)), source: 'seed', preview: allowPreview };
+    const hydrated = await hydrateCareersHiring(seedPage(slug, seed));
+    if (slug === 'certifications') {
+      return { page: { ...hydrated, sections: withCertsRegisterSection(hydrated.sections || []) }, source: 'seed', preview: allowPreview };
+    }
+    return { page: hydrated, source: 'seed', preview: allowPreview };
   }
 
   return null;
