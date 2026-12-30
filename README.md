@@ -791,7 +791,9 @@ Import `scripts/schema.sql` via phpMyAdmin, then seed via `/admin/login`.
 cd /var/www/zigma-technologies
 pm2 start npm --name "zigma" -- start
 pm2 save
-pm2 startup   # follow printed instructions to enable boot restart
+bash scripts/ensure-pm2-boot.sh --install prod
+# Installs a reboot hook + one-minute watchdog. Uses systemd when possible,
+# and the deploy crontab when passwordless sudo is unavailable.
 ```
 
 Verify:

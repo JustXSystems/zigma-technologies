@@ -161,6 +161,18 @@ npm run db:import -- path/to/database.sql --force --skip-media
 
 Change admin passwords after import from shared environments.
 
+### 5. Survive a VPS reboot
+
+Nginx and MySQL start with systemd. The Next.js app starts with PM2, so a reboot leaves the public site on 502 unless a boot hook brings `zigma` back.
+
+```bash
+cd /var/www/zigma-technologies
+pm2 save
+bash scripts/ensure-pm2-boot.sh --install prod
+```
+
+That installer saves the PM2 process list, enables linger, and registers a reboot hook plus a one-minute watchdog. Production deploys run the same installer after `scripts/pm2-start-app.sh`. Recovery logs go to `storage/pm2-boot.log`.
+
 ---
 
 ## Roles & access

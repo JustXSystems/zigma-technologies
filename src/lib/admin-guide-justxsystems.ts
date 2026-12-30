@@ -660,9 +660,9 @@ pm2 status
     phase: 'Step 11',
     title: 'PM2 persist — save + startup (systemd)',
     summary:
-      'Make zigma-preprod survive reboots. pm2 save snapshots the process list; pm2 startup prints a systemd command you must run with sudo.',
+      'Make zigma-preprod survive reboots. pm2 save snapshots the process list; ensure-pm2-boot.sh installs the boot hook and watchdog.',
     steps: [
-      'What to do: If the app is not running yet, pm2 start npm --name zigma-preprod -- start from the app dir. Then pm2 save and pm2 startup.',
+      'What to do: If the app is not running yet, pm2 start npm --name zigma-preprod -- start from the app dir. Then pm2 save and bash scripts/ensure-pm2-boot.sh --install preprod.',
       'Why: Without startup, a VPS reboot leaves PreProd down until someone SSHs in.',
       'What success looks like: pm2 status online; curl -I http://127.0.0.1:3001/zigma-technologies returns HTTP 200/307/308; after running the printed sudo env PATH=… command, systemd unit is installed.',
       'Copy the exact sudo command pm2 prints — do not invent a different one.',
@@ -671,7 +671,7 @@ pm2 status
     checklist: [
       'zigma-preprod online',
       'pm2 save done',
-      'pm2 startup systemd command executed',
+      'ensure-pm2-boot.sh --install preprod completed',
       'curl localhost:3001/zigma-technologies responds',
     ],
     warning:
@@ -690,10 +690,8 @@ curl -sI http://127.0.0.1:${PREPROD.appPort}/zigma-technologies | head -n 5
 pm2 save
 # Expect: successfully saved
 
-pm2 startup
-# Expect: a line starting with: sudo env PATH=...
-# COPY that entire sudo line and paste/run it now
-# Expect: after sudo: Command successfully executed / startup script exists
+bash scripts/ensure-pm2-boot.sh --install preprod
+# Expect: boot hook + watchdog installed so a VPS reboot restores PreProd without SSH
 
 pm2 logs ${PREPROD.pm2Name} --lines 40
 # Expect: no repeated "ECONNREFUSED" / MySQL access denied

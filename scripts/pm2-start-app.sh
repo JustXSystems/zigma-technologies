@@ -201,6 +201,15 @@ EOF
   pm2 save
 }
 
+install_boot_hooks() {
+  # Keep reboot recovery in place after every successful start/deploy.
+  if [[ -f "$APP_DIR/scripts/ensure-pm2-boot.sh" ]]; then
+    chmod +x "$APP_DIR/scripts/ensure-pm2-boot.sh" 2>/dev/null || true
+    bash "$APP_DIR/scripts/ensure-pm2-boot.sh" --install "$ENV_NAME" \
+      || echo "==> WARNING: PM2 boot hook install failed — site may stay down after a VPS reboot" >&2
+  fi
+}
+
 wait_online() {
   sleep 3
   pm2 status "$PM2_NAME"
@@ -253,6 +262,7 @@ bootstrap_once() {
 
 # --- main: try once, on EADDRINUSE / failed bind retry with a harder free ---
 if bootstrap_once; then
+  install_boot_hooks
   exit 0
 fi
 
@@ -266,3 +276,4 @@ free_listen_port "$APP_PORT"
 start_via_ecosystem
 wait_online
 echo "==> OK — $PM2_NAME on 127.0.0.1:${APP_PORT} (after retry)"
+install_boot_hooks

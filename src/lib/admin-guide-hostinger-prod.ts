@@ -725,10 +725,10 @@ ls -la scripts/deploy-prod.sh scripts/deploy.sh
       'pm2 start npm --name zigma -- start',
       'pm2 status — online',
       'curl -I http://127.0.0.1:3000 — 200 or 307/308',
-      'pm2 save && pm2 startup (run the printed sudo command as root/deploy with sudo)',
+      'pm2 save && bash scripts/ensure-pm2-boot.sh --install prod (reboot hook + watchdog)',
       'pm2 logs zigma --lines 50 — no DB connection errors',
     ],
-    checklist: ['PM2 zigma online', ':3000 responds', 'startup on boot', 'no DB errors'],
+    checklist: ['PM2 zigma online', ':3000 responds', 'reboot hook installed', 'no DB errors'],
     code: `# ============================================================
 # ON VPS as deploy@200.234.45.106
 # ============================================================
@@ -745,13 +745,11 @@ pm2 status
 curl -I http://127.0.0.1:3000
 # Expect: HTTP/1.1 200 OK or 307/308 redirect — connection refused means app not listening
 
-# what this does: persist process list and enable start-on-boot
+# what this does: persist process list and install reboot recovery
 pm2 save
-pm2 startup
-# Expect: pm2 prints a sudo command like: sudo env PATH=… pm2 startup systemd -u deploy --hp /home/deploy
-# ACTION: copy-paste and run that exact sudo command, then:
-pm2 save
-# Expect: [PM2] Successfully saved
+bash scripts/ensure-pm2-boot.sh --install prod
+# Expect: boot hook + watchdog installed (systemd user/system when available, else crontab)
+# After a VPS reboot the site should return without a manual deploy
 
 # what this does: scan recent logs for MySQL / env mistakes
 pm2 logs zigma --lines 50 --nostream
