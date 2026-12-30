@@ -184,6 +184,8 @@ After=default.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+# Leave the PM2 daemon running when this unit stops.
+KillMode=process
 ExecStart=/bin/bash ${APP_DIR}/scripts/ensure-pm2-boot.sh --boot ${ENV_NAME}
 TimeoutStartSec=180
 
@@ -197,6 +199,8 @@ Description=Watch Zigma PM2 app health
 
 [Service]
 Type=oneshot
+# Default control-group mode would kill the PM2 daemon we just revived.
+KillMode=process
 ExecStart=/bin/bash ${APP_DIR}/scripts/ensure-pm2-boot.sh --watch ${ENV_NAME}
 TimeoutStartSec=180
 EOF
